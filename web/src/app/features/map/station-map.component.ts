@@ -25,6 +25,9 @@ import { MapLocationController } from './map-location-controller';
 import { PairingService } from '../../core/pairing/pairing.service';
 import { CatalogEntry } from '../../core/catalog/viewport-catalog.mjs';
 import { MapPointIndex } from '../../core/catalog/map-points.mjs';
+import { CountryLocationService } from '../../core/localization/country-location.service';
+import countryRegions from '../../shared/data/country-regions.json';
+import { boundsContain, locationCountry } from './location-country.mjs';
 
 import { FOCUS_ZOOM, LOCATION_ZOOM, MAP_LAYERS, WORLD_BOUNDS, worldZoom } from './map-layers';
 
@@ -37,6 +40,7 @@ import { FOCUS_ZOOM, LOCATION_ZOOM, MAP_LAYERS, WORLD_BOUNDS, worldZoom } from '
 })
 export class StationMapComponent implements AfterViewInit, OnDestroy {
   private readonly pairing = inject(PairingService);
+  private readonly countryLocation = inject(CountryLocationService);
   readonly i18n = inject(LocalizationService);
   readonly stations = input<Station[]>([]);
   readonly overviewCountries = input<CatalogEntry[]>([]);
@@ -49,6 +53,7 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
   readonly browseArea = output<void>();
   readonly locationSelected = output<void>();
   private automaticMove = false;
+  private destroyed = false;
   private browsing = false;
   private explored = false;
   private focusedStationId?: string;
@@ -186,9 +191,11 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
   }
 
   private focusCountry(code: string) {
-    if (!this.map) return;
     const country = COUNTRIES.find((c) => c.code === code);
-    const [west, south, east, north] = country?.bounds || [-180, -70, 180, 80];
+    this.fitArea(country?.bounds || [-180, -70, 180, 80]);
+  }
+  private fitArea([west, south, east, north]: number[]) {
+    if (!this.map) return;
     this.automaticMove = true;
     this.explored = true;
     try {
@@ -245,11 +252,10 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
   private showLocation(point: LocationPoint, automatic: boolean) {
     if (!this.map) return;
     const coordinates: L.LatLngExpression = [point.latitude, point.longitude];
-    // A late location response must not override a station or a user-selected area.
-    if (!automatic || (!this.hasStationFocus() && !this.explored)) {
+    if (!automatic) {
       this.setAutomaticView(coordinates, LOCATION_ZOOM);
       this.explored = true;
-    }
+    } else void this.frameCountry(point);
     this.locationMarker?.remove();
     this.locationMarker = L.circleMarker(coordinates, {
       radius: 7,
@@ -262,7 +268,28 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
     if (!automatic) this.locationSelected.emit();
     else this.autoplayReady.emit(point);
   }
+  /** An already granted location opens the map on the visitor's country. */
+  private async frameCountry(point: LocationPoint) {
+    // The IP lookup is shared with the catalog; it only settles overlapping border boxes.
+    await this.countryLocation.detect();
+    // A late location response must not override a user-selected area.
+    if (!this.map || this.destroyed || this.explored) return;
+    const country = locationCountry(point, COUNTRIES, countryRegions, {
+      hint: this.countryLocation.country(),
+      stations: [...(this.overviewPoints()?.points || []), ...this.stations()],
+    });
+    const station = this.focusedStation();
+    const stationPoint = station && mapLocation(station, COUNTRIES);
+    // Nor may it move the playing station off the map.
+    if (country && (!stationPoint || boundsContain(country.bounds, stationPoint)))
+      this.fitArea(country.bounds);
+    else if (!country && !stationPoint) {
+      this.setAutomaticView([point.latitude, point.longitude], LOCATION_ZOOM);
+      this.explored = true;
+    }
+  }
   ngOnDestroy() {
+    this.destroyed = true;
     if (this.markerFrame !== undefined) cancelAnimationFrame(this.markerFrame);
     this.location.destroy();
     this.markerRenderer?.destroy();

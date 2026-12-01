@@ -18,25 +18,24 @@ export class MapLocationController {
   ) {}
 
   async restore() {
-    if (this.callbacks.hasStationFocus()) {
-      this.callbacks.ready(null);
-      return;
-    }
+    // A restored station keeps playback priority, but a granted location still frames the map.
+    const focused = this.callbacks.hasStationFocus();
+    if (focused) this.callbacks.ready(null);
     try {
       if (!this.browser.permissions || !this.browser.geolocation) {
-        this.callbacks.ready(null);
+        if (!focused) this.callbacks.ready(null);
         return;
       }
       const permission = await this.browser.permissions.query({ name: 'geolocation' });
       if (this.destroyed) return;
       this.permission = permission;
       permission.onchange = () => {
-        if (permission.state === 'granted' && !this.callbacks.hasStationFocus()) this.locate(true);
+        if (permission.state === 'granted') this.locate(true);
       };
-      if (permission.state === 'granted' && !this.callbacks.hasStationFocus()) this.locate(true);
-      else this.callbacks.ready(null);
+      if (permission.state === 'granted') this.locate(true);
+      else if (!focused) this.callbacks.ready(null);
     } catch {
-      if (!this.destroyed) this.callbacks.ready(null);
+      if (!this.destroyed && !focused) this.callbacks.ready(null);
     }
   }
   locate(automatic = false) {
