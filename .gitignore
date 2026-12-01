@@ -6,3 +6,4 @@ web/.angular/
 !.env.example
 .idea/
 .DS_Store
+.claude/worktrees/
