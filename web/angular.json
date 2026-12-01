@@ -18,19 +18,31 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "src/styles.css"
-            ],
+            "styles": ["src/styles.css"],
             "outputPath": "dist/web",
             "outputHashing": "all",
-            "allowedCommonJsDependencies": [
-              "leaflet",
-              "qrcode"
-            ]
+            "allowedCommonJsDependencies": ["leaflet", "qrcode", "dijkstrajs"]
           },
           "configurations": {
             "production": {
-              "optimization": true
+              "optimization": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "920kB",
+                  "maximumError": "1050kB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "8kB",
+                  "maximumError": "16kB"
+                }
+              ]
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
             }
           }
         },
@@ -39,6 +51,14 @@
           "options": {
             "buildTarget": "web:build",
             "proxyConfig": "proxy.conf.json"
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tsconfig.spec.json",
+            "buildTarget": "::development",
+            "runner": "vitest"
           }
         }
       }

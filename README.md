@@ -20,7 +20,7 @@ npm run build
 npm start
 ```
 
-Open http://localhost:3000. The Node server serves Angular assets plus `/api/health`, `/api/stations` and `/api/map-points`. `npm test` checks the API, CORS, route/method boundaries, catalog normalization/mirror failover, retired audio-session events, ICY block parsing and metadata request safety. `npm run format:check` verifies source formatting; `npm run format` applies it. Unused TypeScript locals and parameters fail the build.
+Open http://localhost:3000. The Node server serves Angular assets plus `/api/health`, `/api/stations` and `/api/map-points`. `npm test` runs the Node API tests and the Angular component tests (Vitest with jsdom, no real browser). The Node tests check the API, CORS, route/method boundaries, catalog normalization/mirror failover, retired audio-session events, ICY block parsing and metadata request safety. `npm run format:check` verifies source formatting; `npm run format` applies it. Unused TypeScript locals and parameters fail the build.
 
 Configuration lives in `web/public/config.json`. `/` uses the same-origin API. Empty `apiBaseUrl` disables API access; an absolute HTTPS API URL allows separate hosting (set server `WEB_ORIGIN` to the exact frontend origin). Store URLs remain reserved configuration fields; no download buttons are currently shown. No Android application is implemented here.
 
@@ -153,7 +153,7 @@ References: https://render.com/docs/deploying-an-image and https://render.com/do
 
 ## Verification limits
 
-The production Angular build and API integration tests (including audio relay bytes, upstream failures and disconnect cleanup) are the local checks. Docker image publication, hosted deployment, store destinations, individual stream availability and broad device QA require separate verification. The iOS build requires full Xcode; Command Line Tools alone cannot compile the existing targets.
+The production Angular build (with initial-bundle and component-style budgets), Angular component tests (jsdom, not a real browser) and API integration tests (including audio relay bytes, upstream failures and disconnect cleanup) are the local checks. Docker image publication, hosted deployment, store destinations, individual stream availability and broad device QA require separate verification. The iOS build requires full Xcode; Command Line Tools alone cannot compile the existing targets.
 
 ## Interface languages
 
