@@ -20,7 +20,7 @@ npm run build
 npm start
 ```
 
-Open http://localhost:3000. The Node server serves Angular assets plus `/api/health` and `/api/stations`. `npm test` checks the API, CORS, route/method boundaries, catalog normalization/mirror failover, retired audio-session events, ICY block parsing and metadata request safety. `npm run format:check` verifies source formatting; `npm run format` applies it. Unused TypeScript locals and parameters fail the build.
+Open http://localhost:3000. The Node server serves Angular assets plus `/api/health`, `/api/stations` and `/api/map-points`. `npm test` checks the API, CORS, route/method boundaries, catalog normalization/mirror failover, retired audio-session events, ICY block parsing and metadata request safety. `npm run format:check` verifies source formatting; `npm run format` applies it. Unused TypeScript locals and parameters fail the build.
 
 Configuration lives in `web/public/config.json`. `/` uses the same-origin API. Empty `apiBaseUrl` disables API access; an absolute HTTPS API URL allows separate hosting (set server `WEB_ORIGIN` to the exact frontend origin). Store URLs remain reserved configuration fields; no download buttons are currently shown. No Android application is implemented here.
 
@@ -102,11 +102,19 @@ References: https://developer.chrome.com/blog/automatic-picture-in-picture-media
 
 ## Viewport-based live catalog
 
-The browser requests the lightweight Radio Browser `/json/countrycodes` summary instead of paging through the worldwide station catalog. At wide zoom, markers show live country entry counts at capitals; these are country summaries rather than counts at that exact location. Selecting a country or moving into a closer map area loads that country's live station list, retaining original UUIDs, streams and coordinates. New stations do not require a build, deployment or regenerated files. Even countries with no previous stations are represented geographically and become discoverable after their count changes.
+The browser requests the lightweight Radio Browser `/json/countrycodes` summary instead of paging through the worldwide station catalog. At wide zoom the map shows where stations actually broadcast from (see below); without the API it falls back to live country entry counts at capitals, which are country summaries rather than counts at that exact location. Selecting a country or moving into a closer map area loads that country's live station list, retaining original UUIDs, streams and coordinates. New stations do not require a build, deployment or regenerated files. Even countries with no previous stations are represented geographically and become discoverable after their count changes.
 
 Country-count freshness lasts five minutes; country-detail freshness lasts fifteen minutes. A count change invalidates that country's details earlier, even when its old cache is still fresh. While the page is visible, a minute timer checks whether refreshes are due; returning to the tab also checks. Expiry works within the same open page, not just after a reload. Upstream updates and mirror propagation still affect when a newly submitted station becomes available.
 
 Movement waits 350 ms, requests at most two countries concurrently, and aborts countries no longer needed. Cached countries appear immediately. Failed requests retain existing data and stop until a later refresh/navigation retries. Country responses replace their previous rows, so removed entries do not accumulate. Favorite IDs and the separate last-played station preference remain local and unchanged. The localStorage cache targets 3 MB, prioritizes favorite/last-station metadata and recently used countries, and migrates older array/static-snapshot caches as stale data requiring live revalidation.
+
+### World overview positions
+
+The browser never pages through the worldwide catalog itself: that would be roughly 70 MB of uncompressed Radio Browser JSON in over 200 requests per visit, and most entries have no coordinates anyway. Instead the Node API builds one shared index at `/api/map-points`: it requests only stations with coordinates (`has_geo_info=true`, about 17,000 of roughly 58,000 entries), rounds positions to about 1 km and merges stations in the same place. The result is about 130 KB (about 50 KB gzipped) and carries no station identities, names or streams.
+
+The server warms the index at startup and rebuilds it lazily at most hourly, keeping the last good index when Radio Browser fails and retrying no sooner than five minutes later. Responses are gzipped, cacheable for 15 minutes and support `ETag` revalidation; before the first build completes the route answers `503`. The browser loads the index in the background after startup and refreshes it hourly.
+
+At overview zoom, positions are grouped on a screen grid; selecting a group zooms in, and the closer view loads full country lists as before. Stations without coordinates remain a dashed country summary beside the capital (the live country count minus located stations); selecting it loads that country. Without the API, or until the index arrives, the map keeps the capital-count overview, so static hosting and the demo fallback still work.
 
 There are no bundled country station files. The small `country-regions.json` contains geographic bounds only, generated from [Natural Earth admin-0 geometry](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_0_countries.geojson), including multipart countries such as Alaska/Hawaii. Countries absent from that map use the existing bundled country bounds. This geography selects candidate countries without relying on old station positions. Geographic boxes can overfetch nearby countries, and incorrectly assigned broadcaster coordinates can still be shown once their country is loaded. Country selection always fetches that country's full live catalog, including missing-coordinate stations placed at capitals. Cached data and the bundled demo remain usable when the API is unavailable.
 
@@ -160,7 +168,7 @@ The station panel includes a localized country selector with 250 countries and t
 - `explorer.service` coordinates catalog filters, selection, map browsing and autoplay. Pure selection/queue rules live in `station-selection.mjs`.
 - `station-map.component` owns Leaflet navigation. `station-markers` renders groups and labels, `map-location-controller` manages location permissions and request lifetimes, and `map-layers` holds tile configuration and focus zoom.
 - `catalog`, `playback`, `now-playing`, favorites and storage modules retain separate responsibilities and browser-local persistence.
-- Server `public-stream.mjs` validates public network destinations, `station-stream.mjs` resolves catalog IDs, `icy-metadata.mjs` parses stream metadata, and `stream-metadata.mjs` coordinates metadata caching/polling. The audio relay remains in `stream-relay.mjs`.
+- Server `public-stream.mjs` validates public network destinations, `station-stream.mjs` resolves catalog IDs, `icy-metadata.mjs` parses stream metadata, and `stream-metadata.mjs` coordinates metadata caching/polling. The audio relay remains in `stream-relay.mjs`. Server `catalog/map-points.mjs` builds the shared world-overview position index; the web decoder lives in `core/catalog/map-points.mjs`.
 
 Run `npm run build`, `npm test`, and `npm run format:check` after refactoring.
 
@@ -187,6 +195,7 @@ web/src/app/
     ui/                 Reusable icons and station images
 server/
   app.mjs, index.mjs    HTTP routes and server entry point
+  catalog/             Shared world-overview position index
   streaming/           Public stream access, catalog lookup and audio relay
   metadata/            ICY parsing and metadata provider
   tests/               Unit and integration tests

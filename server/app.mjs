@@ -6,8 +6,10 @@ import { createStreamRelay } from './streaming/stream-relay.mjs';
 import { createPairingRoutes } from './pairing/routes.mjs';
 import { createPairingCoordinator } from './pairing/coordinator.mjs';
 import { attachPairingWebSocket } from './pairing/websocket.mjs';
+import { createMapPointsIndex } from './catalog/map-points.mjs';
 export function createApp(stations, config = {}) {
   const metadata = config.metadataProvider || createMetadataProvider();
+  const mapPoints = config.mapPoints || createMapPointsIndex();
   const relay = createStreamRelay(config.streamRelay);
   const coordinator = config.pairing?.coordinator || createPairingCoordinator();
   const pairing = createPairingRoutes({ ...config.pairing, coordinator });
@@ -55,6 +57,28 @@ export function createApp(stations, config = {}) {
     if (path === '/api/stations') {
       res.setHeader('Cache-Control', 'public, max-age=60');
       res.end(JSON.stringify(stations));
+      return;
+    }
+    if (path === '/api/map-points') {
+      const index = await mapPoints.get();
+      if (!index) {
+        // Clients keep their country overview and retry later.
+        res.writeHead(503, { 'Cache-Control': 'no-store', 'Retry-After': '60' });
+        res.end(JSON.stringify({ error: 'Map index unavailable' }));
+        return;
+      }
+      res.setHeader('Cache-Control', 'public, max-age=900');
+      res.setHeader('ETag', index.etag);
+      res.setHeader('Vary', [res.getHeader('Vary'), 'Accept-Encoding'].filter(Boolean).join(', '));
+      if (req.headers['if-none-match'] === index.etag) {
+        res.writeHead(304);
+        res.end();
+        return;
+      }
+      if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+        res.setHeader('Content-Encoding', 'gzip');
+        res.end(index.gzip);
+      } else res.end(index.body);
       return;
     }
     if (config.staticRoot && !path.startsWith('/api/')) {

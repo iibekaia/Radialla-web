@@ -12,6 +12,7 @@ import {
 } from './live-catalog.mjs';
 import { COUNTRIES } from '../../shared/data/countries';
 import { fetchRadioStation } from './radio-browser.mjs';
+import { MAP_POINTS_TTL, MapPointIndex, fetchMapPoints } from './map-points.mjs';
 import countryRegions from '../../shared/data/country-regions.json';
 import {
   CATALOG_TTL,
@@ -45,6 +46,10 @@ export class CatalogService {
   private readonly detailsLoading = signal(false);
   readonly loading = computed(() => this.initializing() || this.detailsLoading());
   readonly index = signal<MapCatalogIndex>(createLiveIndex(COUNTRIES, countryRegions));
+  /** Real station positions for the world overview; null keeps the per-country summary. */
+  readonly mapPoints = signal<MapPointIndex | null>(null);
+  private mapPointsRequest?: Promise<void>;
+  private mapPointsLoadedAt = 0;
   readonly playbackReady = signal(false);
   readonly isDemo = signal(true);
   readonly config = signal<Config>({ apiBaseUrl: '', iosUrl: '', androidUrl: '' });
@@ -79,8 +84,10 @@ export class CatalogService {
   });
   private indexRequest?: Promise<void>;
   private readonly refresh = () => {
-    if (this.ready && document.visibilityState === 'visible')
+    if (this.ready && document.visibilityState === 'visible') {
       void this.refreshIndex().finally(() => this.scheduleViewport());
+      void this.refreshMapPoints();
+    }
   };
   constructor() {
     const refreshTimer = setInterval(this.refresh, 60000);
@@ -130,6 +137,8 @@ export class CatalogService {
         });
       } catch {}
       this.playbackReady.set(true);
+      // Positions arrive in the background; the country overview is shown until then.
+      void this.refreshMapPoints();
       // The Node API remains optional: catalog and browsing also work on static hosting.
       if (this.config().apiBaseUrl && this.isDemo()) {
         try {
@@ -200,6 +209,22 @@ export class CatalogService {
       })
       .finally(() => {
         this.indexRequest = undefined;
+      }));
+  }
+  private refreshMapPoints(): Promise<void> {
+    const api = this.config().apiBaseUrl;
+    if (this.destroyed || !api || freshTimestamp(this.mapPointsLoadedAt, MAP_POINTS_TTL))
+      return Promise.resolve();
+    // Failures keep the previous positions (or the country overview); the minute timer retries.
+    return (this.mapPointsRequest ||= fetchMapPoints(api, fetch, this.controller.signal)
+      .then((index) => {
+        if (this.destroyed) return;
+        this.mapPoints.set(index);
+        this.mapPointsLoadedAt = Date.now();
+      })
+      .catch(() => {})
+      .finally(() => {
+        this.mapPointsRequest = undefined;
       }));
   }
   private replaceCountry(entry: CatalogEntry, page: Station[]) {

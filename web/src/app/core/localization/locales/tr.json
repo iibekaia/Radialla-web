@@ -105,6 +105,7 @@
   "returnToTab": "Sekmeye dön",
   "returnPlayer": "Oynatıcıyı bu sekmeye taşı",
   "countryOverview": "%@ katalog kaydı — ülkeyi yüklemek için seçin",
+  "countryUnlocated": "Tam konumu olmayan %@ istasyon — ülkeyi yüklemek için seçin",
   "findOnYouTube": "YouTube’da %@ ara",
   "shareStation": "İstasyonu paylaş",
   "stationLinkCopied": "İstasyon bağlantısı kopyalandı",

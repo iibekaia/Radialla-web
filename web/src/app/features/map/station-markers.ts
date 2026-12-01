@@ -3,6 +3,8 @@ import { Station } from '../../shared/models/station';
 import { mapLocation } from '../../shared/stations/map-location.mjs';
 import { COUNTRIES } from '../../shared/data/countries';
 import { CatalogEntry } from '../../core/catalog/viewport-catalog.mjs';
+import { MapPointIndex, unlocatedCount } from '../../core/catalog/map-points.mjs';
+import { ClusterItem, clusterPoints } from './point-clusters.mjs';
 
 import { LocalizationService } from '../../core/localization/localization.service';
 import { createStationPicker, fitStationPicker } from './map-station-picker';
@@ -26,37 +28,22 @@ export class StationMarkers {
   ) {
     this.markers = L.layerGroup().addTo(map);
   }
-  render(stations: Station[], active?: string, overview: CatalogEntry[] = []) {
+  render(
+    stations: Station[],
+    active?: string,
+    overview: CatalogEntry[] = [],
+    points: MapPointIndex | null = null,
+  ) {
     this.markers.clearLayers();
     const map = this.map,
       bounds = map.getBounds().pad(0.1),
       groups = new Map<string, Placement[]>();
     const center = map.getCenter().lng;
-    for (const country of overview) {
-      if (!COUNTRIES.some((c) => c.code === country.code)) continue;
-      const longitude = country.longitude + 360 * Math.round((center - country.longitude) / 360);
-      if (!bounds.contains([country.latitude, longitude]) || country.count <= 0) continue;
-      const label = `${this.i18n.country(country.name, country.code)} — ${this.i18n.t('countryOverview', country.count)}`;
-      const content = document.createElement('span');
-      content.textContent = this.i18n.number(country.count);
-      const marker = L.marker([country.latitude, longitude], {
-        title: label,
-        alt: label,
-        icon: L.divIcon({
-          className: 'station-pin cluster country-overview',
-          html: content,
-          iconSize: [40, 40],
-          iconAnchor: [20, 20],
-        }),
-      });
-      const tooltip = document.createElement('span');
-      tooltip.textContent = label;
-      marker.bindTooltip(tooltip, { direction: 'top' });
-      marker.on('click', () => this.onSelectCountry(country.code));
-      marker.addTo(this.markers);
-    }
+    if (points) this.renderPoints(points, overview, bounds, center);
+    else for (const country of overview) this.renderCountry(country, bounds, center);
+    const overviewMode = overview.length > 0 || points !== null;
     for (const station of stations) {
-      if (overview.length && (station.id !== active || !station.streamUrl)) continue;
+      if (overviewMode && (station.id !== active || !station.streamUrl)) continue;
       const location = mapLocation(station, COUNTRIES);
       if (!location) continue;
       const longitude = location.longitude + 360 * Math.round((center - location.longitude) / 360);
@@ -143,6 +130,94 @@ export class StationMarkers {
       }
       marker.addTo(this.markers);
     }
+  }
+
+  /** World overview from real broadcaster positions, clustered so markers never overlap. */
+  private renderPoints(
+    index: MapPointIndex,
+    countries: CatalogEntry[],
+    bounds: L.LatLngBounds,
+    center: number,
+  ) {
+    const items: ClusterItem[] = [];
+    const add = (latitude: number, lng: number, count: number, located: number, code: string) => {
+      const longitude = lng + 360 * Math.round((center - lng) / 360);
+      if (!bounds.contains([latitude, longitude])) return;
+      const { x, y } = this.map.latLngToContainerPoint([latitude, longitude]);
+      items.push({ x, y, latitude, longitude, count, located, countryCode: code });
+    };
+    for (const point of index.points)
+      add(point.latitude, point.longitude, point.count, point.count, point.countryCode);
+    // Stations without coordinates count at the capital, where the loaded country places them.
+    for (const country of countries) {
+      const count = unlocatedCount(country, index);
+      if (count > 0 && COUNTRIES.some((c) => c.code === country.code))
+        add(country.latitude, country.longitude, count, 0, country.code);
+    }
+    for (const cluster of clusterPoints(items)) {
+      const unlocated = cluster.located === 0;
+      const country =
+        unlocated && cluster.countries.length === 1
+          ? countries.find((c) => c.code === cluster.countries[0])
+          : undefined;
+      const label = country
+        ? `${this.i18n.country(country.name, country.code)} — ${this.i18n.t('countryUnlocated', cluster.count)}`
+        : this.i18n.t('%@ რადიოსადგური — მიახლოება', cluster.count);
+      const content = document.createElement('span');
+      content.textContent = this.i18n.number(cluster.count);
+      const marker = L.marker([cluster.latitude, cluster.longitude], {
+        title: label,
+        alt: label,
+        icon: L.divIcon({
+          className: 'station-pin cluster' + (unlocated ? ' approximate' : ''),
+          html: content,
+          iconSize: [40, 40],
+          iconAnchor: [20, 20],
+        }),
+      });
+      const tooltip = document.createElement('span');
+      tooltip.textContent = label;
+      marker.bindTooltip(tooltip, { direction: 'top' });
+      // Only unlocated stations here: zooming cannot spread them, so load the country.
+      // Otherwise zoom in; past the overview the closer view loads full country lists.
+      marker.on('click', () =>
+        country
+          ? this.onSelectCountry(country.code)
+          : this.map.fitBounds(
+              [
+                [cluster.south, cluster.west],
+                [cluster.north, cluster.east],
+              ],
+              { maxZoom: Math.min(18, this.map.getZoom() + 3), padding: [30, 30] },
+            ),
+      );
+      marker.addTo(this.markers);
+    }
+  }
+
+  /** Fallback overview without the position index: one live count per country capital. */
+  private renderCountry(country: CatalogEntry, bounds: L.LatLngBounds, center: number) {
+    if (country.count <= 0 || !COUNTRIES.some((c) => c.code === country.code)) return;
+    const longitude = country.longitude + 360 * Math.round((center - country.longitude) / 360);
+    if (!bounds.contains([country.latitude, longitude])) return;
+    const label = `${this.i18n.country(country.name, country.code)} — ${this.i18n.t('countryOverview', country.count)}`;
+    const content = document.createElement('span');
+    content.textContent = this.i18n.number(country.count);
+    const marker = L.marker([country.latitude, longitude], {
+      title: label,
+      alt: label,
+      icon: L.divIcon({
+        className: 'station-pin cluster country-overview',
+        html: content,
+        iconSize: [40, 40],
+        iconAnchor: [20, 20],
+      }),
+    });
+    const tooltip = document.createElement('span');
+    tooltip.textContent = label;
+    marker.bindTooltip(tooltip, { direction: 'top' });
+    marker.on('click', () => this.onSelectCountry(country.code));
+    marker.addTo(this.markers);
   }
 
   destroy() {

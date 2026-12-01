@@ -41,11 +41,13 @@ export class ExplorerService {
   readonly onlyFavorites = signal(false);
   readonly area = signal<MapArea | null>(null);
   readonly followArea = signal(false);
-  readonly overviewCountries = computed(() =>
-    !this.selectedCountry() && !this.onlyFavorites() && overviewArea(this.area())
-      ? this.catalog.index().countries.filter((c) => c.count >= 0)
-      : [],
+  private readonly overview = computed(
+    () => !this.selectedCountry() && !this.onlyFavorites() && overviewArea(this.area()),
   );
+  readonly overviewCountries = computed(() =>
+    this.overview() ? this.catalog.index().countries.filter((c) => c.count >= 0) : [],
+  );
+  readonly overviewPoints = computed(() => (this.overview() ? this.catalog.mapPoints() : null));
   private manualPlayback = false;
   private readonly sharedStationId = signal(stationIdFromLink(window.location.href));
   readonly sharedStationNotice = signal('');

@@ -24,6 +24,7 @@ import { mapLocation } from '../../shared/stations/map-location.mjs';
 import { MapLocationController } from './map-location-controller';
 import { PairingService } from '../../core/pairing/pairing.service';
 import { CatalogEntry } from '../../core/catalog/viewport-catalog.mjs';
+import { MapPointIndex } from '../../core/catalog/map-points.mjs';
 
 import { FOCUS_ZOOM, LOCATION_ZOOM, MAP_LAYERS } from './map-layers';
 
@@ -39,6 +40,7 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
   readonly i18n = inject(LocalizationService);
   readonly stations = input<Station[]>([]);
   readonly overviewCountries = input<CatalogEntry[]>([]);
+  readonly overviewPoints = input<MapPointIndex | null>(null);
   readonly selectCountry = output<string>();
   readonly activeId = input<string>();
   readonly focusedStation = input<Station | null>(null);
@@ -92,6 +94,7 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
       const stations = this.stations(),
         active = this.activeId();
       this.overviewCountries();
+      this.overviewPoints();
       this.i18n.language();
       untracked(() => this.renderMarkers(stations, active));
     });
@@ -155,9 +158,10 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
   private renderMarkers(stations: Station[], active?: string) {
     if (this.markerFrame !== undefined) cancelAnimationFrame(this.markerFrame);
     const overview = this.overviewCountries();
+    const points = this.overviewPoints();
     this.markerFrame = requestAnimationFrame(() => {
       this.markerFrame = undefined;
-      this.markerRenderer?.render(stations, active, overview);
+      this.markerRenderer?.render(stations, active, overview, points);
     });
   }
 

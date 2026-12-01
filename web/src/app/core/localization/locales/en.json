@@ -105,6 +105,7 @@
   "returnToTab": "Back to tab",
   "returnPlayer": "Return player to this tab",
   "countryOverview": "%@ catalog entries — select to load this country",
+  "countryUnlocated": "%@ stations without an exact location — select to load this country",
   "findOnYouTube": "Search for %@ on YouTube",
   "shareStation": "Share station",
   "stationLinkCopied": "Station link copied",
