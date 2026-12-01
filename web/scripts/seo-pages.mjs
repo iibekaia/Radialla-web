@@ -2,8 +2,8 @@
  * Build-time SEO pages. The Angular app has a single page, so the build writes one
  * indexable copy of index.html per interface language (/en/, /ka/, ...) plus the
  * language-neutral root, each with its own title, description, canonical URL,
- * hreflang alternates, structured data and crawlable text inside <app-root>.
- * Angular replaces that text when it starts.
+ * hreflang alternates, structured data and a no-JavaScript text fallback.
+ * Angular replaces the initial loading screen when it starts.
  */
 export const SITE_URL = 'https://radialla.ge';
 export const DEFAULT_CONTENT_LANGUAGE = 'ka';
@@ -123,10 +123,23 @@ export function seoHead(page, pages, dictionaries, site = SITE_URL) {
     <meta name="twitter:description" content="${escapeHtml(description)}">
     <meta name="twitter:image" content="${site}${LOGO}">
     <script type="application/ld+json">${json}</script>
-    <style id="seo-shell-style">.seo-shell{max-width:36rem;margin:12vh auto;padding:0 1.5rem;font:16px/1.55 'Noto Sans Georgian',system-ui,sans-serif;color:#1d1d1f}.seo-shell h1{font-size:1.5rem;margin:.75rem 0 .25rem}.seo-shell ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1rem}.seo-shell a{color:#f15a22}@media (prefers-color-scheme:dark){.seo-shell{color:#f6f6f7}}</style>`;
+    <style id="seo-shell-style">
+      .app-loading{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#f4f4f4;color:#171719;font:16px/1.55 system-ui,sans-serif}
+      .app-loading img,.seo-shell img{object-fit:contain}
+      .app-loading strong{font-size:22px}
+      .app-loading p{margin:0}
+      .app-loading-spinner{width:24px;height:24px;border:3px solid #f15a2233;border-top-color:#f15a22;border-radius:50%;animation:app-loading-spin 1s linear infinite}
+      @keyframes app-loading-spin{to{transform:rotate(360deg)}}
+      @media(prefers-reduced-motion:reduce){.app-loading-spinner{animation:none}}
+      .seo-shell{max-width:36rem;margin:12vh auto;padding:0 1.5rem;font:16px/1.55 'Noto Sans Georgian',system-ui,sans-serif;color:#1d1d1f}
+      .seo-shell h1{font-size:1.5rem;margin:.75rem 0 .25rem}
+      .seo-shell ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1rem}
+      .seo-shell a{color:#f15a22}
+      @media(prefers-color-scheme:dark){.app-loading{background:#0d0e0f;color:#f6f6f7}.seo-shell{color:#f6f6f7}}
+    </style>`;
 }
 
-/** Crawlable page text; Angular replaces it on startup. */
+/** A loading screen for script-enabled browsers and real content when scripts are disabled. */
 export function seoShell(page, languages, dictionaries) {
   const title = text(dictionaries, page.language, 'seoTitle');
   const links = languages
@@ -135,7 +148,8 @@ export function seoShell(page, languages, dictionaries) {
         `<li><a href="${languageSegment(id)}/" hreflang="${id}" lang="${id}">${escapeHtml(name)}</a></li>`,
     )
     .join('');
-  return `<main class="seo-shell"><img src="radio-logo.png" alt="" width="56" height="56"><h1>Radialla · ${escapeHtml(title)}</h1><p><strong>${escapeHtml(text(dictionaries, page.language, 'tagline'))}</strong></p><p>${escapeHtml(text(dictionaries, page.language, 'seoDescription'))}</p><nav aria-label="${escapeHtml(text(dictionaries, page.language, 'chooseLanguage'))}"><ul>${links}</ul></nav></main>`;
+  const loading = escapeHtml(text(dictionaries, page.language, 'ვამზადებთ რუკას'));
+  return `<main class="app-loading" role="status"><img src="radio-logo.png" alt="" width="56" height="56"><strong>Radialla</strong><span class="app-loading-spinner" aria-hidden="true"></span><p>${loading}</p></main><noscript><style>.app-loading{display:none}</style><main class="seo-shell"><img src="radio-logo.png" alt="" width="56" height="56"><h1>Radialla · ${escapeHtml(title)}</h1><p><strong>${escapeHtml(text(dictionaries, page.language, 'tagline'))}</strong></p><p>${escapeHtml(text(dictionaries, page.language, 'seoDescription'))}</p><nav aria-label="${escapeHtml(text(dictionaries, page.language, 'chooseLanguage'))}"><ul>${links}</ul></nav></main></noscript>`;
 }
 
 const SEO_TAGS = [

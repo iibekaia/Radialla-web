@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { JSDOM } from 'jsdom';
 import { LANGUAGES } from '../src/app/core/localization/localization.mjs';
 import { applySeo, escapeHtml, seoHead, seoPages, seoShell, sitemapXml } from './seo-pages.mjs';
 
@@ -97,6 +98,46 @@ test('crawlable text and language links live inside app-root', () => {
   assert.ok(root.includes(dictionaries.en.seoDescription));
   for (const { id } of LANGUAGES)
     assert.ok(root.includes(`href="${id.toLowerCase()}/" hreflang="${id}"`), id);
+});
+
+test('with JavaScript enabled the initial page shows a loader without flashing the article', () => {
+  const dom = new JSDOM(render(pages[1]), { runScripts: 'dangerously' });
+  try {
+    const document = dom.window.document;
+    assert.equal(document.querySelector('.app-loading')?.getAttribute('role'), 'status');
+    assert.equal(
+      document.querySelector('.app-loading p')?.textContent,
+      dictionaries.en['ვამზადებთ რუკას'],
+    );
+    assert.equal(document.querySelector('.seo-shell'), null);
+    assert.equal(document.querySelector('h1'), null);
+    // Angular owns app-root: replacing its children removes the loader too.
+    document.querySelector('app-root').replaceChildren(document.createElement('app-station-map'));
+    assert.equal(document.querySelector('.app-loading'), null);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('without JavaScript the description and language links remain visible instead of a spinner', () => {
+  const dom = new JSDOM(render(pages[1]));
+  try {
+    const document = dom.window.document;
+    assert.equal(
+      dom.window.getComputedStyle(document.querySelector('.app-loading')).display,
+      'none',
+    );
+    assert.equal(
+      document.querySelector('noscript h1')?.textContent,
+      `Radialla · ${dictionaries.en.seoTitle}`,
+    );
+    assert.equal(document.querySelectorAll('noscript nav a').length, LANGUAGES.length);
+    assert.ok(
+      document.querySelector('.seo-shell').textContent.includes(dictionaries.en.seoDescription),
+    );
+  } finally {
+    dom.window.close();
+  }
 });
 
 test('structured data is valid JSON and cannot close its script element', () => {
