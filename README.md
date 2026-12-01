@@ -92,6 +92,10 @@ When playback reports a terminal `streamError`, the explorer waits three seconds
 
 Use the player's Share station button to choose Facebook, copy the station link, or open more sharing options in the system share sheet. Facebook opens its share composer in a new tab; publishing remains a separate action there. If clipboard access is blocked, a selectable link appears in the player. Links use `?station=<station ID>` and preserve the hosting path, so they also work on static hosting. Opening a link selects that station, ahead of the last-played station and location-based autoplay; press Play to listen. The app checks the local/demo catalog first and resolves uncached Radio Browser UUIDs directly without the Node API. Unavailable links show a message and leave browsing usable. A manual station or map selection takes priority over an unfinished link lookup.
 
+## Keyboard and media keys
+
+When focus is not in a text field, a list, a map or a button, Space or K plays and pauses, ArrowRight or N selects the next station, ArrowLeft or P the previous one, and M mutes. Next and previous need at least two visible stations. Operating system media keys, lock screen and headset controls show the current station or track and can play, pause, and skip stations; the browser hides skip controls when only one station is visible.
+
 ## Floating player
 
 Browsers supporting automatic Document Picture-in-Picture can move the existing player into an always-on-top window when switching tabs during playback. Station selection, metadata, volume and playback stay synchronized. Back to tab focuses the original tab and restores the player; closing the floating window restores the player without stopping audio. Unsupported browsers keep the regular player. There is no manual floating-player launch button.

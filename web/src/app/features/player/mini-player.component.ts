@@ -19,6 +19,8 @@ import {
   shareStationLink,
   stationLink,
 } from '../../core/sharing/station-link.mjs';
+import { MediaSessionController } from '../../core/playback/media-session.mjs';
+import { shortcutAction } from './keyboard-shortcuts.mjs';
 
 @Component({
   selector: 'app-mini-player',
@@ -26,9 +28,22 @@ import {
   imports: [StationImageComponent, IconComponent],
   templateUrl: './mini-player.component.html',
   styleUrl: './mini-player.component.css',
+  host: { '(document:keydown)': 'onKeydown($event)' },
 })
 export class MiniPlayerComponent implements AfterViewInit, OnDestroy {
   readonly vm = inject(ExplorerService);
+  private readonly media: MediaSessionController;
+  private readonly mediaState = computed(() => {
+    const station = this.vm.selected() ?? null;
+    return {
+      station,
+      track: this.vm.player.metadata.track(),
+      country: station ? this.vm.i18n.country(station.country, station.countryCode) : '',
+      playing: this.vm.player.playing(),
+      loading: this.vm.player.loading(),
+      visibleCount: this.vm.visible().length,
+    };
+  });
   readonly youtubeSearch = computed(() => {
     const track = this.vm.player.metadata.track();
     if (!this.vm.player.playing() || !track) return null;
@@ -48,6 +63,16 @@ export class MiniPlayerComponent implements AfterViewInit, OnDestroy {
   });
   private pip?: PictureInPictureController;
   constructor() {
+    this.media = new MediaSessionController(
+      typeof navigator !== 'undefined' ? navigator.mediaSession : null,
+      typeof MediaMetadata !== 'undefined' ? MediaMetadata : null,
+      {
+        toggle: () => this.vm.togglePlayback(),
+        skip: (delta) => this.vm.skip(delta),
+      },
+      document.baseURI,
+    );
+    effect(() => this.media.sync(this.mediaState()));
     effect(() => {
       this.vm.selected()?.id;
       this.shareStatus.set('');
@@ -71,6 +96,17 @@ export class MiniPlayerComponent implements AfterViewInit, OnDestroy {
   }
   ngOnDestroy() {
     this.pip?.destroy();
+    this.media.dispose();
+  }
+
+  onKeydown(event: KeyboardEvent) {
+    const action = shortcutAction(event, { canSkip: this.vm.visible().length >= 2 });
+    if (!action) return;
+    event.preventDefault();
+    if (action === 'toggle') this.vm.togglePlayback();
+    else if (action === 'next') this.vm.skip(1);
+    else if (action === 'previous') this.vm.skip(-1);
+    else this.vm.player.toggleMute();
   }
   changeVolume(event: Event) {
     this.vm.player.setVolume(Number((event.target as HTMLInputElement).value) / 100);

@@ -124,12 +124,14 @@
       <button
         class="icon-button"
         [attr.aria-label]="vm.i18n.t('წინა რადიოსადგური')"
+        aria-keyshortcuts="ArrowLeft P"
         [disabled]="vm.visible().length < 2"
         (click)="vm.skip(-1)"
       >
         <app-icon name="previous" /></button
       ><button
         class="play-button"
+        aria-keyshortcuts="Space K"
         [attr.aria-label]="
           vm.i18n.t(vm.player.playing() || vm.player.loading() ? 'პაუზა' : 'დაკვრა')
         "
@@ -143,6 +145,7 @@
       ><button
         class="icon-button"
         [attr.aria-label]="vm.i18n.t('შემდეგი რადიოსადგური')"
+        aria-keyshortcuts="ArrowRight N"
         [disabled]="vm.visible().length < 2"
         (click)="vm.skip(1)"
       >
@@ -155,6 +158,7 @@
         [attr.aria-label]="vm.i18n.t(vm.player.muted() ? 'unmute' : 'mute')"
         [attr.title]="vm.i18n.t(vm.player.muted() ? 'unmute' : 'mute')"
         [attr.aria-pressed]="vm.player.muted()"
+        aria-keyshortcuts="M"
         (click)="vm.player.toggleMute()"
       >
         <app-icon [name]="vm.player.muted() ? 'muted' : 'volume'" />
