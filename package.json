@@ -10,8 +10,8 @@
     "start": "npm start -w server",
     "dev": "npm run start -w web",
     "test": "node --test server/tests/*.test.mjs && npm run test -w web",
-    "format": "prettier --write \"web/src/**/*.{ts,mts,mjs,html,css}\" \"server/**/*.mjs\"",
-    "format:check": "prettier --check \"web/src/**/*.{ts,mts,mjs,html,css}\" \"server/**/*.mjs\""
+    "format": "prettier --write \"web/src/**/*.{ts,mts,mjs,html,css}\" \"web/scripts/**/*.mjs\" \"server/**/*.mjs\"",
+    "format:check": "prettier --check \"web/src/**/*.{ts,mts,mjs,html,css}\" \"web/scripts/**/*.mjs\" \"server/**/*.mjs\""
   },
   "engines": {
     "node": ">=22.12 <23"

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   LANGUAGES,
+  languageFromPath,
+  languagePath,
   resolveLanguage,
   translate,
   translateCountry,
@@ -100,4 +102,26 @@ test('country translations normalize codes and safely fall back for unknown loca
   assert.equal(translateCountry(countryNames, 'unsupported', 'GE', 'Fallback'), 'Georgia');
   assert.equal(translateCountry(countryNames, 'ka', undefined, 'Demo country'), 'Demo country');
   assert.equal(translateCountry(countryNames, 'ka', 'INVALID', 'Fallback'), 'Fallback');
+});
+
+test('language pages map their first path segment to an interface language', () => {
+  assert.equal(languageFromPath('/ru/'), 'ru');
+  assert.equal(languageFromPath('/ru'), 'ru');
+  assert.equal(languageFromPath('/zh-hans/'), 'zh-Hans');
+  assert.equal(languageFromPath('/ZH-HANS/'), 'zh-Hans');
+  assert.equal(languageFromPath('/en/index.html'), 'en');
+  assert.equal(languageFromPath('/'), null);
+  assert.equal(languageFromPath('/de/'), null);
+  assert.equal(languageFromPath('/russia/'), null);
+  assert.equal(languageFromPath('/app/ka/', '/app/'), 'ka');
+  assert.equal(languageFromPath('/ka/', '/app/'), null);
+  assert.equal(languageFromPath(undefined), null);
+});
+
+test('language page paths round-trip and automatic language uses the base path', () => {
+  for (const { id } of LANGUAGES) assert.equal(languageFromPath(languagePath('/', id)), id);
+  assert.equal(languagePath('/', 'zh-Hans'), '/zh-hans/');
+  assert.equal(languagePath('/app', 'tr'), '/app/tr/');
+  assert.equal(languagePath('/', null), '/');
+  assert.equal(languagePath('/', 'de'), '/');
 });

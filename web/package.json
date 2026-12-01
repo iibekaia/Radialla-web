@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "start": "ng serve --host 127.0.0.1",
-    "build": "ng build",
+    "build": "ng build && node scripts/generate-seo-pages.mjs",
     "test": "ng test --watch=false"
   },
   "dependencies": {

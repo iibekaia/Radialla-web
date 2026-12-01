@@ -1,7 +1,14 @@
-import { Injectable, computed, effect, inject, DestroyRef } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, DestroyRef } from '@angular/core';
 import { LanguagePreferenceService } from '../storage/language-preference.service';
 import { CountryLocationService } from './country-location.service';
-import { LANGUAGES, resolveLanguage, translate, translateCountry } from './localization.mjs';
+import {
+  LANGUAGES,
+  languageFromPath,
+  languagePath,
+  resolveLanguage,
+  translate,
+  translateCountry,
+} from './localization.mjs';
 import countryNames from './country-names.json';
 import en from './locales/en.json';
 import ka from './locales/ka.json';
@@ -26,8 +33,11 @@ export class LocalizationService {
   readonly preference = inject(LanguagePreferenceService);
   readonly languages = LANGUAGES;
   private readonly location = inject(CountryLocationService);
-  readonly language = computed(() =>
-    resolveLanguage(this.preference.value(), this.location.country()),
+  private readonly basePath = new URL(document.baseURI).pathname;
+  /** A language page URL (/ru/, /en/, ...) wins over saved and automatic choices. */
+  private readonly pathLanguage = signal(languageFromPath(window.location.pathname, this.basePath));
+  readonly language = computed(
+    () => this.pathLanguage() || resolveLanguage(this.preference.value(), this.location.country()),
   );
   constructor() {
     const storage = (e: StorageEvent) => {
@@ -38,11 +48,14 @@ export class LocalizationService {
       window.removeEventListener('storage', storage);
     });
     effect(() => {
-      if (this.preference.value() === 'auto') void this.location.detect();
+      if (!this.pathLanguage() && this.preference.value() === 'auto') void this.location.detect();
     });
     effect(() => {
       document.documentElement.lang = this.language();
-      document.title = `Radialla · ${this.t('live')}`;
+      document.title = `Radialla · ${this.t('seoTitle')}`;
+      document
+        .querySelector('meta[name="description"]')
+        ?.setAttribute('content', this.t('seoDescription'));
     });
   }
   t(key: string, ...args: Array<string | number>) {
@@ -60,6 +73,13 @@ export class LocalizationService {
     return translateCountry(countryNames, this.language(), code, fallback);
   }
   choose(value: string) {
-    if (value === 'auto' || LANGUAGES.some((l) => l.id === value)) this.preference.save(value);
+    if (value !== 'auto' && !LANGUAGES.some((l) => l.id === value)) return;
+    this.preference.save(value);
+    if (!this.pathLanguage()) return;
+    // Keep a language page URL in step with the manual choice so reloads and shared links match.
+    const next = value === 'auto' ? null : value;
+    this.pathLanguage.set(next);
+    const { search, hash } = window.location;
+    history.replaceState(history.state, '', languagePath(this.basePath, next) + search + hash);
   }
 }

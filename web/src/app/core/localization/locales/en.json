@@ -158,5 +158,7 @@
   "analyticsDecline": "Decline",
   "analyticsSettings": "Analytics settings",
   "analyticsStatusGranted": "Analytics is currently on.",
-  "analyticsStatusDenied": "Analytics is currently off."
+  "analyticsStatusDenied": "Analytics is currently off.",
+  "seoTitle": "Live online radio from around the world",
+  "seoDescription": "Listen to live radio stations from around the world. Find them on the map, browse by country and save your favorites. No sign-up needed."
 }

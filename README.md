@@ -163,6 +163,18 @@ References: https://render.com/docs/deploying-an-image and https://render.com/do
 
 The production Angular build (with initial-bundle and component-style budgets), Angular component tests (jsdom, not a real browser) and API integration tests (including audio relay bytes, upstream failures and disconnect cleanup) are the local checks. Docker image publication, hosted deployment, store destinations, individual stream availability and broad device QA require separate verification. The iOS build requires full Xcode; Command Line Tools alone cannot compile the existing targets.
 
+## Search engines
+
+`npm run build` runs `web/scripts/generate-seo-pages.mjs` after `ng build`. It writes one indexable page per interface language (`/en/`, `/ka/`, `/ru/`, `/uk/`, `/zh-hans/`, `/ko/`, `/hy/`, `/tr/`) next to the root page, plus `sitemap.xml`. Each page has its own translated title and description (`seoTitle`/`seoDescription` in the locale files), a self-referencing canonical URL, hreflang alternates for every language, Open Graph/Twitter tags, schema.org JSON-LD (WebSite, Organization, WebApplication) and crawlable text with links to all language pages inside `<app-root>`, which Angular replaces when it starts. The root `/` is the `x-default` page with Georgian content and keeps automatic language detection. A language page opens the app in its language ahead of saved or automatic choices; choosing another language there updates the URL. Edit SEO tags through the locale files and the generator, not `index.html`.
+
+`web/public/robots.txt` allows every crawler, keeps bots out of `/api/` (relay bandwidth) and points to the sitemap. The Node server serves `/xx/` from `xx/index.html` and redirects `/xx` to `/xx/`, like GitHub Pages. After each GitHub Pages deployment, CI submits the sitemap URLs to IndexNow (Bing, Yandex, Naver, Seznam and other participating engines) using the public key file in `web/public/`; a failed submission does not fail the deployment.
+
+Google does not use IndexNow. Ownership verification is a one-time manual step for the site owner:
+
+1. [Google Search Console](https://search.google.com/search-console): add a Domain property for `radialla.ge` (DNS TXT verification), then submit `https://radialla.ge/sitemap.xml`.
+2. [Bing Webmaster Tools](https://www.bing.com/webmasters): import the site from Search Console (Bing also feeds Yahoo, DuckDuckGo and Ecosia).
+3. Optional: [Yandex Webmaster](https://webmaster.yandex.com/) for Russian-speaking visitors and [Naver Search Advisor](https://searchadvisor.naver.com/) for Korea, each with the same sitemap.
+
 ## Interface languages
 
 The globe icon in the header selects English, Georgian, Russian, Ukrainian, Simplified Chinese, Korean, Armenian or Turkish, matching the iOS language set. Existing app translations were copied into independent web dictionaries, with additional browser-specific strings. No iOS files are required at build time or runtime.

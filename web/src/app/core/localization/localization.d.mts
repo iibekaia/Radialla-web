@@ -1,5 +1,7 @@
 export const LANGUAGES: { id: string; name: string }[];
 export function resolveLanguage(preference: string, countryCode?: string | null): string;
+export function languageFromPath(pathname: string, basePath?: string): string | null;
+export function languagePath(basePath: string, language: string | null): string;
 export function translate(
   dictionaries: Record<string, Record<string, string>>,
   language: string,

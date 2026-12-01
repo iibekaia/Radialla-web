@@ -158,5 +158,7 @@
   "analyticsDecline": "拒绝",
   "analyticsSettings": "分析设置",
   "analyticsStatusGranted": "分析目前已开启。",
-  "analyticsStatusDenied": "分析目前已关闭。"
+  "analyticsStatusDenied": "分析目前已关闭。",
+  "seoTitle": "全球在线电台直播",
+  "seoDescription": "在线收听来自世界各地的电台直播。在地图上发现电台，按国家浏览，并收藏你喜欢的电台。无需注册。"
 }

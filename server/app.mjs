@@ -96,8 +96,10 @@ export function createApp(stations, config = {}) {
         res.end('{}');
         return;
       }
+      // Directory URLs such as / and /ru/ serve their index.html (per-language SEO pages).
+      const target = path.endsWith('/') ? resolve(file, 'index.html') : file;
       try {
-        const body = await readFile(path === '/' ? resolve(root, 'index.html') : file);
+        const body = await readFile(target);
         const mime = {
           '.html': 'text/html; charset=utf-8',
           '.js': 'text/javascript',
@@ -105,16 +107,23 @@ export function createApp(stations, config = {}) {
           '.json': 'application/json',
           '.svg': 'image/svg+xml',
           '.png': 'image/png',
+          '.jpg': 'image/jpeg',
           '.ico': 'image/x-icon',
           '.webmanifest': 'application/manifest+json',
+          '.xml': 'application/xml; charset=utf-8',
+          '.txt': 'text/plain; charset=utf-8',
         };
-        res.setHeader(
-          'Content-Type',
-          mime[extname(path === '/' ? 'index.html' : file)] || 'application/octet-stream',
-        );
+        res.setHeader('Content-Type', mime[extname(target)] || 'application/octet-stream');
         res.end(body);
         return;
-      } catch {}
+      } catch (error) {
+        // Like static hosts, /ru redirects to /ru/ so relative links and canonical URLs match.
+        if (error?.code === 'EISDIR' && /^\/(?!\/)/.test(path)) {
+          res.writeHead(301, { Location: path + '/' + requestUrl.search });
+          res.end();
+          return;
+        }
+      }
     }
     res.writeHead(404);
     res.end(JSON.stringify({ error: 'Not found' }));

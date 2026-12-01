@@ -48,3 +48,40 @@ test('now-playing exposes metadata only by station UUID and degrades to empty', 
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test('static hosting serves language pages, SEO files and directory redirects', async () => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const root = await mkdtemp(join(tmpdir(), 'radialla-static-'));
+  await mkdir(join(root, 'ru'));
+  await writeFile(join(root, 'index.html'), '<html lang="ka"></html>');
+  await writeFile(join(root, 'ru', 'index.html'), '<html lang="ru"></html>');
+  await writeFile(join(root, 'robots.txt'), 'User-agent: *\n');
+  await writeFile(join(root, 'sitemap.xml'), '<urlset/>');
+  const server = createApp([], { staticRoot: root });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const home = await fetch(base + '/?station=x');
+    assert.equal(home.headers.get('content-type'), 'text/html; charset=utf-8');
+    assert.equal(await home.text(), '<html lang="ka"></html>');
+    const ru = await fetch(base + '/ru/');
+    assert.equal(ru.status, 200);
+    assert.equal(await ru.text(), '<html lang="ru"></html>');
+    const redirect = await fetch(base + '/ru?station=x', { redirect: 'manual' });
+    assert.equal(redirect.status, 301);
+    assert.equal(redirect.headers.get('location'), '/ru/?station=x');
+    const robots = await fetch(base + '/robots.txt');
+    assert.equal(robots.headers.get('content-type'), 'text/plain; charset=utf-8');
+    const sitemap = await fetch(base + '/sitemap.xml');
+    assert.equal(sitemap.headers.get('content-type'), 'application/xml; charset=utf-8');
+    assert.equal((await fetch(base + '/de/')).status, 404);
+    // An encoded slash must never become a protocol-relative (off-site) redirect.
+    const encoded = await fetch(base + '/%2Fru', { redirect: 'manual' });
+    assert.ok(!encoded.headers.get('location')?.startsWith('//'));
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    await rm(root, { recursive: true, force: true });
+  }
+});

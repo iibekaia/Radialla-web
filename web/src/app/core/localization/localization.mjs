@@ -22,6 +22,22 @@ export function resolveLanguage(preference, countryCode) {
   const code = typeof countryCode === 'string' ? countryCode.trim().toUpperCase() : '';
   return /^[A-Z]{2}$/.test(code) ? countryLanguages[code] || 'en' : 'en';
 }
+/** Language pages live at <base>/<lowercase id>/, e.g. /ru/ or /zh-hans/. */
+export function languageFromPath(pathname, basePath = '/') {
+  if (typeof pathname !== 'string' || typeof basePath !== 'string') return null;
+  const base = basePath.endsWith('/') ? basePath : basePath + '/';
+  if (!pathname.startsWith(base)) return null;
+  const segment = pathname.slice(base.length).split('/')[0].toLowerCase();
+  return LANGUAGES.find((l) => l.id.toLowerCase() === segment)?.id || null;
+}
+
+/** The path of a language page, or the base path for automatic language. */
+export function languagePath(basePath, language) {
+  const base = basePath.endsWith('/') ? basePath : basePath + '/';
+  const known = LANGUAGES.find((l) => l.id === language);
+  return known ? `${base}${known.id.toLowerCase()}/` : base;
+}
+
 export function translate(dictionaries, language, key, args = []) {
   const format = dictionaries[language]?.[key] ?? dictionaries.en[key] ?? key;
   let index = 0;

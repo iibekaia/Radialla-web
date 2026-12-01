@@ -1,0 +1,7 @@
+# Radialla welcomes every search engine and crawler.
+User-agent: *
+Allow: /
+# API routes (audio relay, metadata, pairing) are not pages and use server bandwidth.
+Disallow: /api/
+
+Sitemap: https://radialla.ge/sitemap.xml
