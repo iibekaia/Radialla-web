@@ -26,7 +26,7 @@ import { PairingService } from '../../core/pairing/pairing.service';
 import { CatalogEntry } from '../../core/catalog/viewport-catalog.mjs';
 import { MapPointIndex } from '../../core/catalog/map-points.mjs';
 
-import { FOCUS_ZOOM, LOCATION_ZOOM, MAP_LAYERS } from './map-layers';
+import { FOCUS_ZOOM, LOCATION_ZOOM, MAP_LAYERS, WORLD_BOUNDS, worldZoom } from './map-layers';
 
 @Component({
   selector: 'app-station-map',
@@ -108,12 +108,16 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
     });
   }
   ngAfterViewInit() {
-    this.map = L.map(this.canvas().nativeElement, {
+    const canvas = this.canvas().nativeElement;
+    const zoom = worldZoom(canvas.clientWidth, canvas.clientHeight);
+    this.map = L.map(canvas, {
       zoomControl: false,
       worldCopyJump: true,
-      minZoom: 2,
+      minZoom: zoom,
       maxZoom: 18,
-    }).setView([30, 35], 2);
+      maxBounds: WORLD_BOUNDS,
+      maxBoundsViscosity: 1,
+    }).setView([30, 35], zoom);
     this.markerRenderer = new StationMarkers(
       this.map,
       this.i18n,
@@ -135,8 +139,11 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
         this.browseArea.emit();
       }
     });
-    this.observer = new ResizeObserver(() => this.map?.invalidateSize());
-    this.observer.observe(this.canvas().nativeElement);
+    this.observer = new ResizeObserver(() => {
+      this.map?.invalidateSize();
+      this.map?.setMinZoom(worldZoom(canvas.clientWidth, canvas.clientHeight));
+    });
+    this.observer.observe(canvas);
     this.renderMarkers(this.stations(), this.activeId());
     this.emitArea();
     const station = this.focusedStation();
