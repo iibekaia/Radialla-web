@@ -105,6 +105,38 @@
   font-size: 10px;
   margin: 8px 0 12px;
 }
+.favorites-file {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 10px 2px 0;
+  flex-shrink: 0;
+}
+.favorites-file button {
+  min-width: 0;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: #f15a221a;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s;
+}
+.favorites-file button:not(:disabled):hover {
+  background: #f15a222e;
+}
+.favorites-file-status {
+  margin: 8px 0 0;
+  color: var(--text);
+  flex-shrink: 0;
+}
+.favorites-file-status.idle {
+  margin: 0;
+}
 .station-scroll {
   height: auto;
   min-height: 0 !important;
@@ -196,6 +228,9 @@
   .station-tabs button {
     font-size: 9px;
   }
+  .favorites-file button {
+    font-size: 10px;
+  }
   .list-heading {
     flex-wrap: wrap;
     gap: 5px;
@@ -210,6 +245,9 @@
     display: none;
   }
   .station-tabs {
+    display: none;
+  }
+  .favorites-file {
     display: none;
   }
   .catalog-status {

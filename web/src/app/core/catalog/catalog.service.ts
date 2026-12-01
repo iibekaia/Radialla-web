@@ -178,6 +178,14 @@ export class CatalogService {
       return this.stations().find((station) => station.id === id) || null;
     }
   }
+  /** Keeps stations resolved outside the viewport (imported/synced favorites) listed and cached. */
+  retain(found: Station[]) {
+    const known = new Set(this.stations().map((station) => station.id));
+    const fresh = found.filter((station) => !known.has(station.id));
+    if (this.destroyed || !fresh.length) return;
+    this.merge(fresh);
+    this.persist();
+  }
   private scheduleViewport() {
     const { area, country, favorites } = this.viewport;
     const entries = this.index().countries;

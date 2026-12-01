@@ -41,6 +41,27 @@
     <h2>{{ vm.i18n.t(vm.onlyFavorites() ? 'ფავორიტები' : 'სადგურები ამ არეში') }}</h2>
     <span class="count">{{ vm.i18n.t('%@ სადგური', vm.visible().length) }}</span>
   </div>
+  @if (vm.onlyFavorites()) {
+    <div class="favorites-file" role="group" [attr.aria-label]="vm.i18n.t('favoritesFile')">
+      <button type="button" (click)="exportFavorites()" [disabled]="!vm.favorites.ids().length">
+        {{ vm.i18n.t('exportFavorites') }}</button
+      ><button type="button" (click)="importInput.click()">
+        {{ vm.i18n.t('importFavorites') }}
+      </button>
+      <input
+        #importInput
+        type="file"
+        accept="application/json,.json"
+        hidden
+        (change)="importFavorites(importInput)"
+      />
+    </div>
+    <p class="catalog-status favorites-file-status" role="status" [class.idle]="!transfer()">
+      @if (transfer(); as status) {
+        {{ vm.i18n.t(status.key, status.count) }}
+      }
+    </p>
+  }
   <p class="catalog-status">{{ vm.catalog.mode() }}</p>
   <div class="station-scroll">
     @for (s of vm.visible().slice(0, displayLimit()); track s.id) {
