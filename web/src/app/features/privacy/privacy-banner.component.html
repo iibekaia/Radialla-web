@@ -1,0 +1,30 @@
+@if (consent.bannerVisible()) {
+  <section
+    class="consent-banner"
+    role="region"
+    tabindex="-1"
+    [id]="bannerId"
+    [attr.aria-label]="i18n.t('analyticsConsentLabel')"
+    aria-describedby="analytics-consent-text"
+    (keydown.escape)="dismiss()"
+  >
+    <app-privacy-icon class="consent-icon" />
+    <div class="consent-copy">
+      <p id="analytics-consent-text" class="consent-text">
+        {{ i18n.t('analyticsConsentText') }}
+        <a [href]="privacyUrl" target="_blank" rel="noopener noreferrer">{{
+          i18n.t('analyticsLearnMore')
+        }}</a>
+      </p>
+      @if (consent.consent(); as current) {
+        <p class="consent-status">
+          {{ i18n.t(current === 'granted' ? 'analyticsStatusGranted' : 'analyticsStatusDenied') }}
+        </p>
+      }
+    </div>
+    <div class="consent-actions">
+      <button type="button" (click)="choose('granted')">{{ i18n.t('analyticsAccept') }}</button>
+      <button type="button" (click)="choose('denied')">{{ i18n.t('analyticsDecline') }}</button>
+    </div>
+  </section>
+}

@@ -150,5 +150,13 @@
   "pairRetry": "重试",
   "pairServerOutdated": "请使用更新后的版本重启服务器。",
   "settings": "设置",
-  "chooseLanguage": "选择语言"
+  "chooseLanguage": "选择语言",
+  "analyticsConsentLabel": "分析授权",
+  "analyticsConsentText": "允许使用 Microsoft Clarity 分析及其 Cookie 吗？这能帮助我们了解 Radialla 的使用情况并加以改进。",
+  "analyticsLearnMore": "了解详情",
+  "analyticsAccept": "接受",
+  "analyticsDecline": "拒绝",
+  "analyticsSettings": "分析设置",
+  "analyticsStatusGranted": "分析目前已开启。",
+  "analyticsStatusDenied": "分析目前已关闭。"
 }

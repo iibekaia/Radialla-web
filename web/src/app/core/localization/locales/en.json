@@ -150,5 +150,13 @@
   "pairRetry": "Retry",
   "pairServerOutdated": "The server needs to be restarted with the updated version.",
   "settings": "Settings",
-  "chooseLanguage": "Choose language"
+  "chooseLanguage": "Choose language",
+  "analyticsConsentLabel": "Analytics consent",
+  "analyticsConsentText": "Allow Microsoft Clarity analytics and its cookies? It helps us see how Radialla is used and improve it.",
+  "analyticsLearnMore": "Learn more",
+  "analyticsAccept": "Accept",
+  "analyticsDecline": "Decline",
+  "analyticsSettings": "Analytics settings",
+  "analyticsStatusGranted": "Analytics is currently on.",
+  "analyticsStatusDenied": "Analytics is currently off."
 }

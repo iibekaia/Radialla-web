@@ -150,5 +150,13 @@
   "pairRetry": "Повторить",
   "pairServerOutdated": "Перезапустите сервер с обновлённой версией.",
   "settings": "Настройки",
-  "chooseLanguage": "Выберите язык"
+  "chooseLanguage": "Выберите язык",
+  "analyticsConsentLabel": "Согласие на аналитику",
+  "analyticsConsentText": "Разрешить аналитику Microsoft Clarity и её файлы cookie? Это поможет нам понять, как используется Radialla, и улучшить сайт.",
+  "analyticsLearnMore": "Подробнее",
+  "analyticsAccept": "Принять",
+  "analyticsDecline": "Отклонить",
+  "analyticsSettings": "Настройки аналитики",
+  "analyticsStatusGranted": "Сейчас аналитика включена.",
+  "analyticsStatusDenied": "Сейчас аналитика выключена."
 }

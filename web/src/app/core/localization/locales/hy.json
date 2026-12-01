@@ -150,5 +150,13 @@
   "pairRetry": "Կրկին փորձել",
   "pairServerOutdated": "Վերագործարկեք սերվերը թարմացված տարբերակով։",
   "settings": "Կարգավորումներ",
-  "chooseLanguage": "Ընտրեք լեզուն"
+  "chooseLanguage": "Ընտրեք լեզուն",
+  "analyticsConsentLabel": "Համաձայնություն վերլուծությանը",
+  "analyticsConsentText": "Թույլատրե՞լ Microsoft Clarity-ի վերլուծությունը և դրա cookie ֆայլերը։ Դա կօգնի մեզ հասկանալ, թե ինչպես է օգտագործվում Radialla-ն, և բարելավել այն։",
+  "analyticsLearnMore": "Մանրամասն",
+  "analyticsAccept": "Ընդունել",
+  "analyticsDecline": "Մերժել",
+  "analyticsSettings": "Վերլուծության կարգավորումներ",
+  "analyticsStatusGranted": "Վերլուծությունը հիմա միացված է։",
+  "analyticsStatusDenied": "Վերլուծությունը հիմա անջատված է։"
 }

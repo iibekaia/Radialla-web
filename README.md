@@ -128,6 +128,10 @@ There are no bundled country station files. The small `country-regions.json` con
 
 To regenerate geographic bounds (not radio data): `python3 scripts/generate-country-regions.py /path/to/ne_110m_admin_0_countries.geojson`. To try locally: `npm run build`, then `PORT=4301 npm start` and open http://localhost:4301. Local changes do not publish automatically.
 
+## Analytics consent
+
+Microsoft Clarity (project `zmdtnmucu9`) loads only after a visitor accepts the small banner shown above the player; nothing is loaded until a choice is made, and every country sees the same question. The choice is stored in `localStorage` as `radialla.analyticsConsent` (`granted`/`denied`, kept in memory for the visit when storage is blocked) and syncs across tabs. Accepting injects the Clarity tag and sends `clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' })`; declining later in the same page sends `analytics_Storage: 'denied'` plus `clarity('consent', false)` to erase Clarity cookies, and the tag is not loaded on later visits. The shield button in the explorer header reopens the choice. Consent logic lives in `web/src/app/core/privacy/`; the banner in `web/src/app/features/privacy/`. Static Open Graph/Twitter tags in `web/src/index.html` describe the site; per-station link previews are not possible on static hosting.
+
 ## Current song information
 
 While playback is active, the bottom player requests `/api/now-playing?station=<Radio Browser UUID>` immediately, then 20 seconds after each response. The API resolves the UUID through Radio Browser and reads a bounded sample of ICY metadata from the stream. It shares cached lookups for 20 seconds and limits concurrent reads. Stream destinations and redirects must resolve to public IP addresses; client-supplied stream URLs are not accepted. Pausing, playback failure or changing stations clears the displayed track and cancels frontend requests.

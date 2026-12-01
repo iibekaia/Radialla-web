@@ -150,5 +150,13 @@
   "pairRetry": "Tekrar dene",
   "pairServerOutdated": "Sunucuyu güncel sürümle yeniden başlatın.",
   "settings": "Ayarlar",
-  "chooseLanguage": "Dil seçin"
+  "chooseLanguage": "Dil seçin",
+  "analyticsConsentLabel": "Analiz izni",
+  "analyticsConsentText": "Microsoft Clarity analizine ve çerezlerine izin veriyor musunuz? Radialla’nın nasıl kullanıldığını görüp geliştirmemize yardımcı olur.",
+  "analyticsLearnMore": "Daha fazla bilgi",
+  "analyticsAccept": "Kabul et",
+  "analyticsDecline": "Reddet",
+  "analyticsSettings": "Analiz ayarları",
+  "analyticsStatusGranted": "Analiz şu anda açık.",
+  "analyticsStatusDenied": "Analiz şu anda kapalı."
 }

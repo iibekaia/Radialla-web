@@ -150,5 +150,13 @@
   "pairRetry": "ხელახლა ცდა",
   "pairServerOutdated": "სერვერი განახლებული ვერსიით უნდა გადაიტვირთოს.",
   "settings": "პარამეტრები",
-  "chooseLanguage": "აირჩიე ენა"
+  "chooseLanguage": "აირჩიე ენა",
+  "analyticsConsentLabel": "თანხმობა ანალიტიკაზე",
+  "analyticsConsentText": "ნებას გვრთავ, გამოვიყენოთ Microsoft Clarity-ის ანალიტიკა და მისი ქუქი-ფაილები? ეს დაგვეხმარება გავიგოთ, როგორ გამოიყენება Radialla, და გავაუმჯობესოთ ის.",
+  "analyticsLearnMore": "დაწვრილებით",
+  "analyticsAccept": "თანხმობა",
+  "analyticsDecline": "უარი",
+  "analyticsSettings": "ანალიტიკის პარამეტრები",
+  "analyticsStatusGranted": "ანალიტიკა ახლა ჩართულია.",
+  "analyticsStatusDenied": "ანალიტიკა ახლა გამორთულია."
 }
