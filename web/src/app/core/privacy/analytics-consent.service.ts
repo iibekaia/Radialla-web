@@ -11,7 +11,8 @@ import { installClarity, signalClarityConsent } from './clarity-tag.mjs';
 @Injectable({ providedIn: 'root' })
 export class AnalyticsConsentService {
   private readonly store = createConsentStore();
-  readonly consent = signal<AnalyticsConsent | null>(this.store.read());
+  private readonly consentState = signal<AnalyticsConsent | null>(this.store.read());
+  readonly consent = this.consentState.asReadonly();
   private readonly reopened = signal(false);
   readonly bannerVisible = computed(() => this.consent() === null || this.reopened());
   /** Last consent sent to the Clarity tag in this page; null while it is not loaded. */
@@ -43,7 +44,7 @@ export class AnalyticsConsentService {
   }
 
   private apply(consent: AnalyticsConsent | null) {
-    this.consent.set(consent);
+    this.consentState.set(consent);
     const action = analyticsAction(consent, this.signaled);
     if (action === 'none') return;
     if (action === 'load') installClarity(window, document);

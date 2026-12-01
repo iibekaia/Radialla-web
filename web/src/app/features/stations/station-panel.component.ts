@@ -4,7 +4,7 @@ import { Component, effect, inject, signal } from '@angular/core';
 import { ExplorerService } from '../explorer/explorer.service';
 import { StationImageComponent } from '../../shared/ui/station-image.component';
 import { IconComponent } from '../../shared/ui/icon.component';
-import { FAVORITES_FILE, MAX_IMPORT_BYTES } from '../../core/storage/favorites.mjs';
+import { FAVORITES_FILE, MAX_IMPORT_BYTES } from '../../core/favorites/favorites-storage.mjs';
 
 @Component({
   selector: 'app-station-panel',

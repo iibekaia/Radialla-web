@@ -1,8 +1,5 @@
 import { Component, Input, inject } from '@angular/core';
-import {
-  STATION_IMAGE_FALLBACK,
-  StationImageService,
-} from '../../core/catalog/station-image.service';
+import { STATION_IMAGE_FALLBACK, StationImageService } from './station-image.service';
 
 @Component({
   selector: 'app-station-image',

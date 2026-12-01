@@ -3,8 +3,8 @@ import { AudioSession, PlaybackStatus } from './audio-session.mjs';
 import { NowPlayingService } from './now-playing.service';
 import { CatalogService } from '../catalog/catalog.service';
 import { Station } from '../../shared/models/station';
-import { readLastStation, writeLastStation } from '../storage/last-station.mjs';
-import { readVolume, writeVolume } from '../storage/volume.mjs';
+import { readLastStation, writeLastStation } from './last-station.mjs';
+import { readVolume, writeVolume } from './volume.mjs';
 import { PairingService } from '../pairing/pairing.service';
 
 const STATUS_MESSAGES: Record<PlaybackStatus, string> = {

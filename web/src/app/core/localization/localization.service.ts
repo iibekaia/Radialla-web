@@ -1,5 +1,5 @@
 import { Injectable, computed, effect, inject, signal, DestroyRef } from '@angular/core';
-import { LanguagePreferenceService } from '../storage/language-preference.service';
+import { LanguagePreferenceService } from './language-preference.service';
 import { CountryLocationService } from './country-location.service';
 import {
   LANGUAGES,

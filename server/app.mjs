@@ -1,6 +1,5 @@
-import { readFile } from 'node:fs/promises';
-import { resolve, extname, sep } from 'node:path';
 import { createServer } from 'node:http';
+import { createStaticFiles } from './http/static-files.mjs';
 import { createMetadataProvider } from './metadata/stream-metadata.mjs';
 import { createStreamRelay } from './streaming/stream-relay.mjs';
 import { createPairingRoutes } from './pairing/routes.mjs';
@@ -11,6 +10,7 @@ export function createApp(stations, config = {}) {
   const metadata = config.metadataProvider || createMetadataProvider();
   const mapPoints = config.mapPoints || createMapPointsIndex();
   const relay = createStreamRelay(config.streamRelay);
+  const serveStatic = createStaticFiles(config.staticRoot);
   const coordinator = config.pairing?.coordinator || createPairingCoordinator();
   const pairing = createPairingRoutes({ ...config.pairing, coordinator });
   const server = createServer(async (req, res) => {
@@ -81,50 +81,7 @@ export function createApp(stations, config = {}) {
       } else res.end(index.body);
       return;
     }
-    if (config.staticRoot && !path.startsWith('/api/')) {
-      const root = resolve(config.staticRoot);
-      let file;
-      try {
-        file = resolve(root, '.' + decodeURIComponent(path));
-      } catch {
-        res.writeHead(400);
-        res.end('{}');
-        return;
-      }
-      if (file !== root && !file.startsWith(root + sep)) {
-        res.writeHead(403);
-        res.end('{}');
-        return;
-      }
-      // Directory URLs such as / and /ru/ serve their index.html (per-language SEO pages).
-      const target = path.endsWith('/') ? resolve(file, 'index.html') : file;
-      try {
-        const body = await readFile(target);
-        const mime = {
-          '.html': 'text/html; charset=utf-8',
-          '.js': 'text/javascript',
-          '.css': 'text/css',
-          '.json': 'application/json',
-          '.svg': 'image/svg+xml',
-          '.png': 'image/png',
-          '.jpg': 'image/jpeg',
-          '.ico': 'image/x-icon',
-          '.webmanifest': 'application/manifest+json',
-          '.xml': 'application/xml; charset=utf-8',
-          '.txt': 'text/plain; charset=utf-8',
-        };
-        res.setHeader('Content-Type', mime[extname(target)] || 'application/octet-stream');
-        res.end(body);
-        return;
-      } catch (error) {
-        // Like static hosts, /ru redirects to /ru/ so relative links and canonical URLs match.
-        if (error?.code === 'EISDIR' && /^\/(?!\/)/.test(path)) {
-          res.writeHead(301, { Location: path + '/' + requestUrl.search });
-          res.end();
-          return;
-        }
-      }
-    }
+    if (await serveStatic(requestUrl, res)) return;
     res.writeHead(404);
     res.end(JSON.stringify({ error: 'Not found' }));
   });

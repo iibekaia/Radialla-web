@@ -1,8 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  STATION_IMAGE_FALLBACK,
-  StationImageService,
-} from '../../core/catalog/station-image.service';
+import { STATION_IMAGE_FALLBACK, StationImageService } from './station-image.service';
 import { StationImageComponent } from './station-image.component';
 
 const URL_OK = 'https://img.example.com/logo.png';

@@ -11,7 +11,7 @@ import {
   readFavorites,
   serializeFavorites,
   writeFavorites,
-} from '../storage/favorites.mjs';
+} from './favorites-storage.mjs';
 
 export type FavoritesImportResult =
   | { ok: true; added: number }
@@ -25,7 +25,8 @@ const LOOKUP_CONCURRENCY = 4;
 @Injectable({ providedIn: 'root' })
 export class FavoritesService {
   private readonly catalog = inject(CatalogService);
-  readonly ids = signal<string[]>(readFavorites());
+  private readonly favoriteIds = signal<string[]>(readFavorites());
+  readonly ids = this.favoriteIds.asReadonly();
   readonly notice = signal('');
   private readonly pending = signal<string[]>([]);
   private readonly attempted = new Set<string>();
@@ -64,7 +65,7 @@ export class FavoritesService {
     return serializeFavorites(this.ids(), this.catalog.stations(), now);
   }
   private save(next: string[]) {
-    this.ids.set(next);
+    this.favoriteIds.set(next);
     if (!writeFavorites(next)) this.notice.set('sessionFavorites');
   }
   /** Another tab changed (or cleared) saved favorites. */
@@ -72,7 +73,7 @@ export class FavoritesService {
     const previous = this.ids();
     const next = readFavorites();
     if (next.length === previous.length && next.every((id, i) => id === previous[i])) return;
-    this.ids.set(next);
+    this.favoriteIds.set(next);
     const known = new Set(previous);
     this.queueLookup(next.filter((id) => !known.has(id)));
   }

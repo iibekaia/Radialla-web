@@ -1,5 +1,5 @@
 import { DestroyRef, Injectable, inject, signal, computed } from '@angular/core';
-import { CatalogCacheService } from '../storage/catalog-cache.service';
+import { CatalogCacheService } from './catalog-cache.service';
 import { LocalizationService } from '../localization/localization.service';
 import { CountryLocationService } from '../localization/country-location.service';
 import { Station } from '../../shared/models/station';

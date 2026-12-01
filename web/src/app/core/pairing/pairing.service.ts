@@ -1,7 +1,7 @@
 import { Injectable, DestroyRef, effect, inject, signal, computed, untracked } from '@angular/core';
 import { CatalogService } from '../catalog/catalog.service';
 import { PairingState, PairingClient } from './pairing-client.mjs';
-import { readPairing, writePairing } from '../storage/pairing.mjs';
+import { readPairing, writePairing } from './pairing-storage.mjs';
 import { pairingPayload } from './pairing-qr.mjs';
 
 @Injectable({ providedIn: 'root' })

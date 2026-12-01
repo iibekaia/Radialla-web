@@ -5,3 +5,5 @@ web/dist
 .env
 
 server/node_modules
+.git
+.claude

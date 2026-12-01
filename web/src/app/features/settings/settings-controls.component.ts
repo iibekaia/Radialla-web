@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { LanguagePickerComponent } from '../../core/localization/language-picker.component';
+import { LanguagePickerComponent } from './language-picker.component';
 import { PairingComponent } from '../pairing/pairing.component';
 
 @Component({

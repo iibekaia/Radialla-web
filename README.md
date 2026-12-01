@@ -150,7 +150,7 @@ The Pages artifact sets `apiBaseUrl` to `https://radialla-web-production.up.rail
 
 `.github/workflows/web.yml` verifies PRs; main-branch pushes also build a Linux Docker image and publish it to `ghcr.io/<lowercase-owner>/radialla-platform` with latest and commit SHA tags. GitHub Actions performs the build; Render runs the image.
 
-1. Push this independent project into its own GitHub repository. No GitHub remote has been configured yet.
+1. Push this independent project to its configured `origin` repository (`iibekaia/Radialla-web`).
 2. After the first successful workflow, create a Render Web Service using Existing Image and `ghcr.io/<owner>/radialla-platform:latest`. For a private package, configure a Render registry credential with `read:packages` permission. Choose a region close to listeners, for example Frankfurt when offered. Set the health check path to `/api/health`.
 3. Save the Render deploy hook as the GitHub Actions secret `RENDER_DEPLOY_HOOK`. Later successful image builds trigger this hook. The hook response starts deployment; it does not certify successful rollout. Check Render deployment status and `/api/health` after rollout.
 4. Connect your domain in Render and apply its provided DNS records. HTTPS terminates at Render. `PORT` is supplied by the host. Choose a paid always-on service for a public launch; check current compute/bandwidth pricing before purchase.
@@ -191,39 +191,74 @@ The station panel includes a localized country selector with 250 countries and t
 - `station-panel.component` owns the list UI and pagination; `mini-player.component` owns playback presentation, loading and equalizer styles.
 - `explorer.service` coordinates catalog filters, selection, map browsing and autoplay. Pure selection/queue rules live in `station-selection.mjs`.
 - `station-map.component` owns Leaflet navigation. `station-markers` renders groups and labels, `map-location-controller` manages location permissions and request lifetimes, and `map-layers` holds tile configuration and focus zoom.
-- `catalog`, `playback`, `now-playing`, favorites and storage modules retain separate responsibilities and browser-local persistence.
+- Core domains own their services, pure rules and persistence adapters in separate files. Catalog caching lives with catalog loading; favorites import/export and persistence live with favorites; playback owns volume and last-station persistence. Moving these files does not change localStorage keys or stored formats.
+- `shared/ui` owns reusable presentation, including station-image loading/fallback state. It does not import application services. The language picker belongs to the settings feature; translation and preference services stay in core localization.
+- `server/app.mjs` is the composition root for HTTP routes and injected providers. `server/http/static-files.mjs` serves assets and language pages without mixing filesystem handling into API routing.
 - Server `public-stream.mjs` validates public network destinations, `station-stream.mjs` resolves catalog IDs, `icy-metadata.mjs` parses stream metadata, and `stream-metadata.mjs` coordinates metadata caching/polling. The audio relay remains in `stream-relay.mjs`. Server `catalog/map-points.mjs` builds the shared world-overview position index; the web decoder lives in `core/catalog/map-points.mjs`.
 
-Run `npm run build`, `npm test`, and `npm run format:check` after refactoring.
+Run `npm run build`, `npm test`, and `npm run format:check` after refactoring. `npm test` runs architecture checks, all Node tests and Angular component tests. `npm run test:node` runs only Node tests; `npm run test:node -- web/src web/scripts` limits these to the frontend and SEO tooling. Test discovery uses explicit source directories and never traverses agent worktrees, node_modules or build output.
 
 ### Folder layout
 
 ```text
-web/src/app/
-  app.component.*       Application shell
-  core/
-    catalog/            Catalog loading and Radio Browser access
-    favorites/          Favorite station state
-    localization/       Translations, locale dictionaries and language picker
-    playback/           Audio session, playback and now-playing metadata
-    storage/            Browser-local persistence
-  features/
-    explorer/           Filters, selection and autoplay coordination
-    map/                Map component, markers, layers and geolocation
-    player/             Mini player template and styles
-    stations/           Station list template, pagination and styles
-  shared/
-    data/               Country list and map bounds
-    models/             Station model
-    stations/           Coordinate and viewport helpers
-    ui/                 Reusable icons and station images
+web/
+  src/app/
+    app.component.*     Application shell
+    core/               Shared application capabilities, grouped by domain
+      catalog/          Radio Browser, viewport loading and catalog cache
+      favorites/        Favorite state, storage and import/export rules
+      localization/     Translation, dictionaries and language preference
+      pairing/          Pairing client, protocol, QR payload and credentials
+      playback/         Audio, metadata, failover, volume and last station
+      privacy/          Analytics consent and Clarity adapter
+      sharing/          Station links and native/clipboard sharing
+    features/           User-facing views and their controllers
+      explorer/         Filters, selection and autoplay facade
+      map/              Leaflet, layers, markers and geolocation
+      pairing/          Device-pairing dialog
+      player/           Mini player, PiP and keyboard controls
+      privacy/          Consent banner and settings button
+      settings/         Settings controls and language picker
+      stations/         Station list, pagination and favorites transfer UI
+    shared/             No dependencies on core or features
+      data/             Bundled countries and map bounds
+      models/           Station model
+      stations/         Pure coordinate/viewport/record rules
+      ui/               Icons and station images, including image fallback
+  scripts/              Build-time SEO generation and its Node tests
+  public/               Served assets, demo catalog and crawler files
 server/
-  app.mjs, index.mjs    HTTP routes and server entry point
-  catalog/             Shared world-overview position index
+  app.mjs, index.mjs    Composition root and server entry point
+  http/                Static file adapter and language-page redirects
+  catalog/             World-overview position index
   streaming/           Public stream access, catalog lookup and audio relay
   metadata/            ICY parsing and metadata provider
-  tests/               Unit and integration tests
+  pairing/             Pairing coordinator, HTTP routes and WebSocket adapter
+  tests/               Server API and streaming tests
+tests/integration/     Client/server contracts (map index and pairing)
+scripts/               Data maintenance, architecture check and Node test runner
+docs/                  Technical documentation (including the pairing protocol)
 ```
+
+Frontend Node tests (`*.test.mjs`) live beside the domain they exercise; Angular component tests (`*.spec.ts`) live beside their component. Cross-application contract tests belong in `tests/integration/`, not in either application's unit tests. Server API tests remain in `server/tests/` because they exercise the assembled HTTP server.
+
+### Architecture rules and design patterns
+
+This is a feature-oriented, layered application, not an implementation of every design pattern. Existing `.component`/`.service` filenames are retained consistently. The structure follows the [Angular style guide](https://angular.dev/style-guide), [Angular 21 dependency injection](https://v21.angular.dev/guide/di) and [Node 22 test runner](https://nodejs.org/download/release/latest-v22.x/docs/api/test.html). No framework upgrade is needed for this organization.
+
+| Concern | Pattern and boundary |
+| --- | --- |
+| View composition | Standalone components render UI and call a feature facade or core service. Feature components may compose other feature components. |
+| Explorer coordination | `ExplorerService` is a facade coordinating selection, filters and autoplay; pure selection rules stay in `station-selection.mjs`. |
+| State | Angular signals/computed values derive UI state. Favorites and consent expose readonly signals so callers use their persistence-aware commands. |
+| Dependencies | Angular `inject()` supplies shared services. Server factory parameters and browser controller parameters allow test doubles without global monkey-patching. |
+| External systems | AudioSession, PairingClient, PiP, Clarity and static-file handlers adapt browser/network/filesystem APIs behind focused interfaces. |
+| Persistence | Domain-owned adapters validate/read/write localStorage and preserve in-memory/demo fallback. Components do not implement storage schemas. |
+| Pure rules | Parsing, deduplication, geometry and scheduling helpers stay framework-independent and run in Node tests. `.d.mts` declarations next to `.mjs` files supply TypeScript contracts. |
+
+`npm run check:architecture` parses runtime imports and exports with the web workspace's TypeScript compiler. It rejects unresolved relative imports, circular imports, UI components in `core`, `shared` imports of `core`/`features`, `core` imports of presentation, and frontend/server runtime imports across application boundaries. It runs inside `npm test`, including CI. Core domains may depend on each other where a use case requires it, but dependencies must remain acyclic. Shared UI can use its own presentation services and shared models/data.
+
+The check enforces module boundaries, not a proof of SOLID compliance, security, performance or every browser lifecycle path. Catalog orchestration and Leaflet rendering remain the largest modules; split them further when a concrete responsibility or test seam warrants it. Avoid adding generic repositories, event buses, barrel exports or a new state framework solely to satisfy a pattern checklist. Deployment, live stream availability and broad device QA still require the checks described under Verification limits.
 
 Country names for all 250 country/territory entries are bundled in `web/src/app/core/localization/country-names.json` for all eight supported languages. The dropdown and station country labels use this dictionary instead of relying on browser `Intl.DisplayNames` locale support. Regenerate from Node ICU/CLDR with `node scripts/generate-country-names.mjs`.
 
