@@ -3,7 +3,15 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { LANGUAGES } from '../src/app/core/localization/localization.mjs';
-import { applySeo, escapeHtml, seoHead, seoPages, seoShell, sitemapXml } from './seo-pages.mjs';
+import {
+  PREVIEW_IMAGE,
+  applySeo,
+  escapeHtml,
+  seoHead,
+  seoPages,
+  seoShell,
+  sitemapXml,
+} from './seo-pages.mjs';
 
 const dictionaries = Object.fromEntries(
   await Promise.all(
@@ -119,6 +127,58 @@ test('with JavaScript enabled the initial page shows a loader without flashing t
   }
 });
 
+function loaderWith(page, stored) {
+  const dom = new JSDOM(render(page), {
+    url: page.url,
+    runScripts: 'dangerously',
+    beforeParse(window) {
+      for (const [key, value] of Object.entries(stored)) window.localStorage.setItem(key, value);
+    },
+  });
+  try {
+    const loader = dom.window.document.querySelector('.app-loading p');
+    return { text: loader.textContent, lang: loader.getAttribute('lang') };
+  } finally {
+    dom.window.close();
+  }
+}
+
+test('the root loading screen follows the saved or last shown language', () => {
+  const root = pages[0];
+  const loading = (id) => dictionaries[id]['ვამზადებთ რუკას'];
+  assert.deepEqual(loaderWith(root, { 'radialla.language': 'ru' }), {
+    text: loading('ru'),
+    lang: 'ru',
+  });
+  // Automatic language: the one the root page showed last time.
+  assert.deepEqual(
+    loaderWith(root, { 'radialla.language': 'auto', 'radialla.displayedLanguage': 'tr' }),
+    { text: loading('tr'), lang: 'tr' },
+  );
+  // A saved choice wins over the last shown language (e.g. stored before this was remembered).
+  assert.deepEqual(
+    loaderWith(root, { 'radialla.language': 'zh-Hans', 'radialla.displayedLanguage': 'en' }),
+    { text: loading('zh-Hans'), lang: 'zh-Hans' },
+  );
+  // First visits and unknown values keep the prebuilt Georgian text.
+  for (const stored of [
+    {},
+    { 'radialla.language': 'auto' },
+    { 'radialla.language': 'constructor', 'radialla.displayedLanguage': '__proto__' },
+    { 'radialla.displayedLanguage': 'xx' },
+  ])
+    assert.deepEqual(loaderWith(root, stored), { text: loading('ka'), lang: null });
+});
+
+test('language pages keep their own loading language because their path wins', () => {
+  const english = pages.find((p) => p.language === 'en');
+  assert.ok(!render(english).includes('localStorage'));
+  assert.equal(
+    loaderWith(english, { 'radialla.language': 'ru' }).text,
+    dictionaries.en['ვამზადებთ რუკას'],
+  );
+});
+
 test('without JavaScript the description and language links remain visible instead of a spinner', () => {
   const dom = new JSDOM(render(pages[1]));
   try {
@@ -138,6 +198,24 @@ test('without JavaScript the description and language links remain visible inste
   } finally {
     dom.window.close();
   }
+});
+
+test('link previews use a wide image whose real size matches its tags', async () => {
+  const html = render(pages.find((p) => p.language === 'ru'));
+  const image = `${site}${PREVIEW_IMAGE.path}`;
+  assert.ok(html.includes(`<meta property="og:image" content="${image}">`));
+  assert.ok(html.includes(`<meta name="twitter:image" content="${image}">`));
+  assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'));
+  assert.ok(html.includes(`<meta property="og:image:width" content="${PREVIEW_IMAGE.width}">`));
+  assert.ok(html.includes(`<meta property="og:image:height" content="${PREVIEW_IMAGE.height}">`));
+  // PNG signature, then the IHDR chunk with big-endian width and height.
+  const png = await readFile(new URL(`../public${PREVIEW_IMAGE.path}`, import.meta.url));
+  assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a');
+  assert.equal(png.toString('ascii', 12, 16), 'IHDR');
+  assert.deepEqual(
+    [png.readUInt32BE(16), png.readUInt32BE(20)],
+    [PREVIEW_IMAGE.width, PREVIEW_IMAGE.height],
+  );
 });
 
 test('structured data is valid JSON and cannot close its script element', () => {

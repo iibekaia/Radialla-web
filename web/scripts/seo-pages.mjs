@@ -5,6 +5,11 @@
  * hreflang alternates, structured data and a no-JavaScript text fallback.
  * Angular replaces the initial loading screen when it starts.
  */
+import {
+  DISPLAYED_LANGUAGE_KEY,
+  LANGUAGE_KEY,
+} from '../src/app/core/localization/language-storage.mjs';
+
 export const SITE_URL = 'https://radialla.ge';
 export const DEFAULT_CONTENT_LANGUAGE = 'ka';
 const OG_LOCALES = {
@@ -18,6 +23,8 @@ const OG_LOCALES = {
   tr: 'tr_TR',
 };
 const LOGO = '/android-chrome-512x512.png';
+/** Link preview image (scripts/generate-og-image.ps1); square logos get cropped to 1.91:1. */
+export const PREVIEW_IMAGE = { path: '/og-image.png', width: 1200, height: 630 };
 
 export function languageSegment(id) {
   return String(id).toLowerCase();
@@ -112,16 +119,18 @@ export function seoHead(page, pages, dictionaries, site = SITE_URL) {
     <meta property="og:title" content="${escapeHtml(title)}">
     <meta property="og:description" content="${escapeHtml(description)}">
     <meta property="og:url" content="${page.url}">
-    <meta property="og:image" content="${site}${LOGO}">
-    <meta property="og:image:width" content="512">
-    <meta property="og:image:height" content="512">
+    <meta property="og:image" content="${site}${PREVIEW_IMAGE.path}">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="${PREVIEW_IMAGE.width}">
+    <meta property="og:image:height" content="${PREVIEW_IMAGE.height}">
     <meta property="og:image:alt" content="Radialla">
     <meta property="og:locale" content="${locale}">
     ${localeAlternates}
-    <meta name="twitter:card" content="summary">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${escapeHtml(title)}">
     <meta name="twitter:description" content="${escapeHtml(description)}">
-    <meta name="twitter:image" content="${site}${LOGO}">
+    <meta name="twitter:image" content="${site}${PREVIEW_IMAGE.path}">
+    <meta name="twitter:image:alt" content="Radialla">
     <script type="application/ld+json">${json}</script>
     <style id="seo-shell-style">
       .app-loading{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#f4f4f4;color:#171719;font:16px/1.55 system-ui,sans-serif}
@@ -139,6 +148,24 @@ export function seoHead(page, pages, dictionaries, site = SITE_URL) {
     </style>`;
 }
 
+const LOADING_KEY = 'ვამზადებთ რუკას';
+
+/**
+ * The language-neutral root is prebuilt in Georgian, but a returning visitor's saved language
+ * (or the one the root page last showed them) is in localStorage. This swaps the loading text
+ * before Angular starts; language pages need no script because their path language wins.
+ */
+function loadingLanguageScript(languages, dictionaries) {
+  const messages = Object.fromEntries(
+    languages.map(({ id }) => [id, text(dictionaries, id, LOADING_KEY)]),
+  );
+  const data = JSON.stringify([messages, LANGUAGE_KEY, DISPLAYED_LANGUAGE_KEY]).replace(
+    /</g,
+    '\\u003c',
+  );
+  return `<script>(function(d){try{var m=d[0],s=localStorage,l=s.getItem(d[1]);if(typeof m[l]!=="string")l=s.getItem(d[2]);var e=typeof m[l]==="string"&&document.querySelector(".app-loading p");if(e){e.textContent=m[l];e.lang=l}}catch(_){}})(${data})</script>`;
+}
+
 /** A loading screen for script-enabled browsers and real content when scripts are disabled. */
 export function seoShell(page, languages, dictionaries) {
   const title = text(dictionaries, page.language, 'seoTitle');
@@ -148,8 +175,10 @@ export function seoShell(page, languages, dictionaries) {
         `<li><a href="${languageSegment(id)}/" hreflang="${id}" lang="${id}">${escapeHtml(name)}</a></li>`,
     )
     .join('');
-  const loading = escapeHtml(text(dictionaries, page.language, 'ვამზადებთ რუკას'));
-  return `<main class="app-loading" role="status"><img src="radio-logo.png" alt="" width="56" height="56"><strong>Radialla</strong><span class="app-loading-spinner" aria-hidden="true"></span><p>${loading}</p></main><noscript><style>.app-loading{display:none}</style><main class="seo-shell"><img src="radio-logo.png" alt="" width="56" height="56"><h1>Radialla · ${escapeHtml(title)}</h1><p><strong>${escapeHtml(text(dictionaries, page.language, 'tagline'))}</strong></p><p>${escapeHtml(text(dictionaries, page.language, 'seoDescription'))}</p><nav aria-label="${escapeHtml(text(dictionaries, page.language, 'chooseLanguage'))}"><ul>${links}</ul></nav></main></noscript>`;
+  const loading = escapeHtml(text(dictionaries, page.language, LOADING_KEY));
+  const script =
+    page.hreflang === 'x-default' ? loadingLanguageScript(languages, dictionaries) : '';
+  return `<main class="app-loading" role="status"><img src="radio-logo.png" alt="" width="56" height="56"><strong>Radialla</strong><span class="app-loading-spinner" aria-hidden="true"></span><p>${loading}</p></main>${script}<noscript><style>.app-loading{display:none}</style><main class="seo-shell"><img src="radio-logo.png" alt="" width="56" height="56"><h1>Radialla · ${escapeHtml(title)}</h1><p><strong>${escapeHtml(text(dictionaries, page.language, 'tagline'))}</strong></p><p>${escapeHtml(text(dictionaries, page.language, 'seoDescription'))}</p><nav aria-label="${escapeHtml(text(dictionaries, page.language, 'chooseLanguage'))}"><ul>${links}</ul></nav></main></noscript>`;
 }
 
 const SEO_TAGS = [

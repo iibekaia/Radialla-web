@@ -3,6 +3,7 @@ export function stationSlug(name: string | null | undefined): string;
 export function stationLink(href: string, id: string, name?: string | null): string;
 export function linkWithoutStation(href: string): string;
 export function facebookShareLink(url: string): string;
+export function xShareLink(url: string, text?: string | null): string;
 export function copyStationLink(
   url: string,
   browser?: Pick<Navigator, 'clipboard'>,

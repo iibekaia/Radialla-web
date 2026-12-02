@@ -1,10 +1,12 @@
 import { Injectable, computed, effect, inject, signal, DestroyRef } from '@angular/core';
 import { LanguagePreferenceService } from './language-preference.service';
 import { CountryLocationService } from './country-location.service';
+import { LANGUAGE_KEY, writeDisplayedLanguage } from './language-storage.mjs';
 import {
   LANGUAGES,
   languageFromPath,
   languagePath,
+  localizedHref,
   resolveLanguage,
   translate,
   translateCountry,
@@ -41,7 +43,7 @@ export class LocalizationService {
   );
   constructor() {
     const storage = (e: StorageEvent) => {
-      if (e.key === 'radialla.language' || e.key === null) this.preference.refresh();
+      if (e.key === LANGUAGE_KEY || e.key === null) this.preference.refresh();
     };
     window.addEventListener('storage', storage);
     inject(DestroyRef).onDestroy(() => {
@@ -52,6 +54,8 @@ export class LocalizationService {
     });
     effect(() => {
       document.documentElement.lang = this.language();
+      // The root page's prebuilt loading screen reads this before the app starts next time.
+      if (!this.pathLanguage()) writeDisplayedLanguage(this.language());
       document.title = `Radialla · ${this.t('seoTitle')}`;
       document
         .querySelector('meta[name="description"]')
@@ -65,6 +69,10 @@ export class LocalizationService {
       key,
       args.map((a) => (typeof a === 'number' ? this.number(a) : a)),
     );
+  }
+  /** The current address on the shown language's page, for links shared with others. */
+  pageHref(href = window.location.href) {
+    return localizedHref(href, this.basePath, this.language());
   }
   number(value: number) {
     return new Intl.NumberFormat(this.language()).format(value);

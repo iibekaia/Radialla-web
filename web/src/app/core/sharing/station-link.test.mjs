@@ -7,6 +7,7 @@ import {
   linkWithoutStation,
   shareStationLink,
   facebookShareLink,
+  xShareLink,
 } from './station-link.mjs';
 import { fetchRadioStation } from '../catalog/radio-browser.mjs';
 
@@ -19,6 +20,17 @@ test('Facebook sharing preserves the complete station link, including encoded st
   assert.equal(facebook.pathname, '/sharer/sharer.php');
   assert.equal(facebook.searchParams.get('u'), station);
   assert.equal(stationIdFromLink(facebook.searchParams.get('u')), 'რადიო & სხვა');
+});
+
+test('X sharing attaches the complete station link and the station name as post text', () => {
+  const station = stationLink('https://radialla.ge/ru/#map', 'რადიო & სხვა', 'Radio Fortuna');
+  const x = new URL(xShareLink(station, ' Radio Fortuna & Co '));
+  assert.equal(x.origin, 'https://x.com');
+  assert.equal(x.pathname, '/intent/tweet');
+  assert.equal(x.searchParams.get('url'), station);
+  assert.equal(x.searchParams.get('text'), 'Radio Fortuna & Co');
+  assert.equal(stationIdFromLink(x.searchParams.get('url')), 'რადიო & სხვა');
+  assert.equal(new URL(xShareLink(station, '  ')).searchParams.has('text'), false);
 });
 
 test('station links round-trip IDs and preserve static hosting paths and other URL state', () => {

@@ -38,6 +38,16 @@ export function languagePath(basePath, language) {
   return known ? `${base}${known.id.toLowerCase()}/` : base;
 }
 
+/**
+ * The same address on a language page, keeping query and hash. Shared links use it so link
+ * previews (built per language page) are in the sharer's interface language.
+ */
+export function localizedHref(href, basePath, language) {
+  const url = new URL(href);
+  url.pathname = languagePath(basePath, language);
+  return url.href;
+}
+
 export function translate(dictionaries, language, key, args = []) {
   const format = dictionaries[language]?.[key] ?? dictionaries.en[key] ?? key;
   let index = 0;

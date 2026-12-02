@@ -18,6 +18,7 @@ import {
   facebookShareLink,
   shareStationLink,
   stationLink,
+  xShareLink,
 } from '../../core/sharing/station-link.mjs';
 import { MediaSessionController } from '../../core/playback/media-session.mjs';
 import { shortcutAction } from './keyboard-shortcuts.mjs';
@@ -57,11 +58,15 @@ export class MiniPlayerComponent implements AfterViewInit, OnDestroy {
   readonly shareStatus = signal('');
   readonly sharing = signal(false);
   readonly manualShareLink = signal('');
-  readonly facebookLink = computed(() => {
+  /** Shared links open the sharer's language page, so link previews use that language. */
+  private readonly sharedLink = computed(() => {
     const station = this.vm.selected();
-    return station
-      ? facebookShareLink(stationLink(window.location.href, station.id, station.name))
-      : null;
+    return station ? stationLink(this.vm.i18n.pageHref(), station.id, station.name) : null;
+  });
+  readonly socialLinks = computed(() => {
+    const url = this.sharedLink();
+    const name = this.vm.selected()?.name;
+    return url ? { facebook: facebookShareLink(url), x: xShareLink(url, name) } : null;
   });
   private pip?: PictureInPictureController;
   constructor() {
@@ -119,7 +124,7 @@ export class MiniPlayerComponent implements AfterViewInit, OnDestroy {
     this.sharing.set(true);
     this.shareStatus.set('');
     this.manualShareLink.set('');
-    const url = stationLink(window.location.href, station.id, station.name);
+    const url = stationLink(this.vm.i18n.pageHref(), station.id, station.name);
     try {
       const result = copyOnly
         ? await copyStationLink(url)

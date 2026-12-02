@@ -52,22 +52,12 @@
   background: var(--line);
 }
 .share-options app-icon,
-.facebook-icon {
+.brand-icon {
   width: 20px;
   height: 20px;
 }
-.facebook-icon {
-  display: inline-flex;
-  align-items: flex-end;
-  justify-content: center;
+.brand-icon {
   flex-shrink: 0;
-  overflow: hidden;
-  border-radius: 50%;
-  color: white;
-  background: #1877f2;
-  font:
-    bold 24px/20px Arial,
-    sans-serif;
 }
 .share-status {
   color: var(--accent);

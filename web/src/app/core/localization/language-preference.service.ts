@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { LANGUAGES } from './localization.mjs';
-const KEY = 'radialla.language';
+import { LANGUAGE_KEY as KEY } from './language-storage.mjs';
 @Injectable({ providedIn: 'root' })
 export class LanguagePreferenceService {
   readonly value = signal(this.read());

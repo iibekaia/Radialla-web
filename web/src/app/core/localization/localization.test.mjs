@@ -5,6 +5,7 @@ import {
   LANGUAGES,
   languageFromPath,
   languagePath,
+  localizedHref,
   resolveLanguage,
   translate,
   translateCountry,
@@ -116,4 +117,20 @@ test('language page paths round-trip and automatic language uses the base path',
   assert.equal(languagePath('/app', 'tr'), '/app/tr/');
   assert.equal(languagePath('/', null), '/');
   assert.equal(languagePath('/', 'de'), '/');
+});
+
+test('localized addresses move to the language page and keep query and hash', () => {
+  assert.equal(
+    localizedHref('https://radialla.ge/?station=a%20b&name=Radio#map', '/', 'ru'),
+    'https://radialla.ge/ru/?station=a%20b&name=Radio#map',
+  );
+  assert.equal(
+    localizedHref('https://radialla.ge/ka/?station=x', '/', 'zh-Hans'),
+    'https://radialla.ge/zh-hans/?station=x',
+  );
+  assert.equal(
+    localizedHref('https://example.com/app/en/?station=x', '/app/', 'tr'),
+    'https://example.com/app/tr/?station=x',
+  );
+  assert.equal(localizedHref('https://radialla.ge/ru/', '/', null), 'https://radialla.ge/');
 });

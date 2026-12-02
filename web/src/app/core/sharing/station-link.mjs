@@ -44,6 +44,14 @@ export function facebookShareLink(url) {
   return share.href;
 }
 
+/** X (Twitter) post composer with the station name as text and the station link attached. */
+export function xShareLink(url, text) {
+  const share = new URL('https://x.com/intent/tweet');
+  if (text?.trim()) share.searchParams.set('text', text.trim());
+  share.searchParams.set('url', url);
+  return share.href;
+}
+
 export async function copyStationLink(url, browser = navigator) {
   try {
     await browser.clipboard.writeText(url);
