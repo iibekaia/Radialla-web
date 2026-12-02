@@ -1,0 +1,50 @@
+.notification-region {
+  position: fixed;
+  top: max(20px, env(safe-area-inset-top));
+  right: 20px;
+  z-index: 1200;
+  max-width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.badge-notification {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 10px 40px #0003;
+  pointer-events: auto;
+  animation: badge-arrive 0.2s ease-out;
+}
+img {
+  flex-shrink: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px #0002);
+}
+strong {
+  font-size: 14px;
+  color: var(--accent);
+}
+p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+@keyframes badge-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-notification {
+    animation: none;
+  }
+}

@@ -1,0 +1,99 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.passport {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  color: var(--text);
+  font-size: 12px;
+}
+h3 {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 10px 0;
+  font-weight: 600;
+}
+p {
+  flex-shrink: 0;
+  color: var(--secondary);
+  line-height: 1.5;
+}
+.badges {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 10px;
+  min-height: 0;
+  grid-auto-rows: max-content;
+  align-content: start;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  overflow-y: auto;
+  padding: 4px;
+}
+.badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 2px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.badge:hover {
+  background: var(--line);
+}
+.badge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.badge.unheard {
+  opacity: 0.55;
+}
+.flag {
+  display: block;
+  width: min(88px, 100%);
+  height: 72px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 3px #0002);
+  transition: transform 0.15s;
+}
+.badge.unheard .flag {
+  filter: grayscale(1);
+  opacity: 0.65;
+}
+.badge:hover .flag {
+  transform: translateY(-2px);
+}
+.flag-credit {
+  flex-shrink: 0;
+  align-self: flex-end;
+  margin-top: 12px;
+  color: var(--secondary);
+  font-size: 10px;
+}
+@media (max-width: 430px) {
+  .badges {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flag {
+    transition: none;
+  }
+}
+small {
+  color: var(--secondary);
+  font-size: 10px;
+}

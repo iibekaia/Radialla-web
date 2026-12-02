@@ -1,0 +1,90 @@
+<div class="action-bar" role="group" [attr.aria-label]="vm.i18n.t('stationActions')">
+  <button
+    type="button"
+    (click)="open('favorites')"
+    aria-haspopup="dialog"
+    [title]="vm.i18n.t('ფავორიტები')"
+  >
+    <app-icon name="heart" /><span>{{ vm.i18n.t('ფავორიტები') }}</span
+    ><small>{{ vm.i18n.number(vm.favoriteCount()) }}</small>
+  </button>
+  <button
+    type="button"
+    (click)="vm.discover()"
+    [disabled]="vm.discovering() || !vm.catalog.playbackReady()"
+    [attr.aria-busy]="vm.discovering()"
+    [title]="vm.i18n.t('discover')"
+  >
+    @if (vm.discovering()) {
+      <app-loading-spinner />
+    } @else {
+      <app-icon name="shuffle" />
+    }
+    <span>{{ vm.i18n.t(vm.discovering() ? 'discovering' : 'discover') }}</span>
+  </button>
+  <button
+    type="button"
+    (click)="open('passport')"
+    aria-haspopup="dialog"
+    [title]="vm.i18n.t('radioPassport')"
+  >
+    <app-icon name="passport" /><span>{{ vm.i18n.t('radioPassport') }}</span>
+  </button>
+</div>
+@if (vm.discoveryNotice()) {
+  <p class="discovery-status" role="status">
+    {{ vm.i18n.t(vm.discoveryNotice()) }}
+  </p>
+}
+<dialog #dialog aria-labelledby="station-action-title" (click)="backdrop($event)">
+  <header>
+    <h2 id="station-action-title">{{ vm.i18n.t(title()) }}</h2>
+    <button
+      type="button"
+      class="icon-button"
+      (click)="close()"
+      [attr.aria-label]="vm.i18n.t('pairClose')"
+    >
+      <app-icon name="close" />
+    </button>
+  </header>
+  @switch (section()) {
+    @case ('passport') {
+      <app-radio-passport (selectCountry)="vm.chooseCountry($event); close()" />
+    }
+    @case ('favorites') {
+      @if (vm.favorites.loading()) {
+        <p class="local-loading" role="status">
+          <app-loading-spinner /> {{ vm.i18n.t('loading') }}
+        </p>
+      }
+      <div class="favorite-list" [attr.aria-busy]="vm.favorites.loading()">
+        @for (s of favoriteStations(); track s.id) {
+          <article class="station-row" [class.selected-row]="vm.selected()?.id === s.id">
+            <button class="station-select" (click)="vm.choose(s); close()">
+              <app-station-image [imageUrl]="s.imageUrl" /><span class="station-info"
+                ><strong>{{ s.name }}</strong
+                ><span>{{ vm.i18n.country(s.country, s.countryCode) }}</span></span
+              >
+            </button>
+            <button
+              class="icon-button favorite is-favorite"
+              (click)="vm.favorites.toggle(s)"
+              [attr.aria-label]="s.name + ' — ' + vm.i18n.t('ფავორიტის შეცვლა')"
+              aria-pressed="true"
+            >
+              <app-icon name="heart" />
+            </button>
+          </article>
+        } @empty {
+          @if (!vm.favorites.loading()) {
+            <p class="empty">{{ vm.i18n.t('favoritesEmpty') }}</p>
+          }
+        }
+      </div>
+      @if (vm.favorites.notice()) {
+        <p role="status">{{ vm.i18n.t(vm.favorites.notice()) }}</p>
+      }
+    }
+  }
+</dialog>

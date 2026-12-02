@@ -1,3 +1,5 @@
+import { BadgeNotificationComponent } from './features/passport/badge-notification.component';
+import { IdlePromptComponent } from './features/player/idle-prompt.component';
 import { Component, inject } from '@angular/core';
 import { ExplorerService } from './features/explorer/explorer.service';
 import { StationMapComponent } from './features/map/station-map.component';
@@ -12,6 +14,8 @@ import { AnalyticsSettingsButtonComponent } from './features/privacy/analytics-s
   selector: 'app-root',
   standalone: true,
   imports: [
+    BadgeNotificationComponent,
+    IdlePromptComponent,
     StationMapComponent,
     StationPanelComponent,
     MiniPlayerComponent,

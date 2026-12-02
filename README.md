@@ -88,9 +88,9 @@ credential; other tabs using that credential are disconnected as well.
 
 When playback reports a terminal `streamError`, the explorer waits three seconds and tries the next playable station in the current filtered/visible list. Existing reconnect attempts run first for an interrupted established stream. A failure chain skips stations already attempted and stops when no alternative remains. Successful playback clears the failure history. Manual play/pause, station selection or map/country browsing cancels the pending switch. Browser autoplay denial, loading and paused states do not trigger fallback. HTTP stations are candidates only when the configured API relay and a valid station UUID are available.
 
-## Favorites sync and backup
+## Favorites
 
-Favorites stay in this browser's localStorage and update live in other open tabs (clearing site data clears them too). In the Favorites tab, **Export** downloads `radialla-favorites.json` (`{ "app": "radialla", "version": 1, "exportedAt", "favorites": [{ "id", "name"?, "country"?, "countryCode"? }] }`); names and countries are only human-readable hints. **Import** accepts that file or a plain JSON array of station ID strings (at most 1 MB and 5,000 IDs, each 1–128 characters) and merges them into existing favorites without removing any. Only IDs are imported: stream URLs and other metadata in the file are ignored, and a file with any invalid entry is rejected as a whole. Imported Radio Browser UUIDs whose countries are not loaded are looked up directly from the browser (four at a time, at most 200 per page visit, no Node API needed) so they appear in the list and the catalog cache; demo IDs and unresolved IDs stay saved and show up once their stations are in the catalog.
+Favorites stay in this browser's localStorage and update live in other open tabs. Clearing site data clears favorites. Newly synced Radio Browser station IDs are resolved against the catalog with bounded requests and an in-memory fallback when storage is unavailable.
 
 ## Station sharing
 
@@ -193,7 +193,7 @@ The station panel includes a localized country selector with 250 countries and t
 - `station-panel.component` owns the list UI and pagination; `mini-player.component` owns playback presentation, loading and equalizer styles.
 - `explorer.service` coordinates catalog filters, selection, map browsing and autoplay. Pure selection/queue rules live in `station-selection.mjs`.
 - `station-map.component` owns Leaflet navigation. `station-markers` renders groups and labels, `map-location-controller` manages location permissions and request lifetimes, and `map-layers` holds tile configuration and focus zoom.
-- Core domains own their services, pure rules and persistence adapters in separate files. Catalog caching lives with catalog loading; favorites import/export and persistence live with favorites; playback owns volume and last-station persistence. Moving these files does not change localStorage keys or stored formats.
+- Core domains own their services, pure rules and persistence adapters in separate files. Catalog caching lives with catalog loading; favorites state and persistence live with favorites; playback owns volume and last-station persistence. Moving these files does not change localStorage keys or stored formats.
 - `shared/ui` owns reusable presentation, including station-image loading/fallback state. It does not import application services. The language picker belongs to the settings feature; translation and preference services stay in core localization.
 - `server/app.mjs` is the composition root for HTTP routes and injected providers. `server/http/static-files.mjs` serves assets and language pages without mixing filesystem handling into API routing.
 - Server `public-stream.mjs` validates public network destinations, `station-stream.mjs` resolves catalog IDs, `icy-metadata.mjs` parses stream metadata, and `stream-metadata.mjs` coordinates metadata caching/polling. The audio relay remains in `stream-relay.mjs`. Server `catalog/map-points.mjs` builds the shared world-overview position index; the web decoder lives in `core/catalog/map-points.mjs`.
@@ -208,7 +208,7 @@ web/
     app.component.*     Application shell
     core/               Shared application capabilities, grouped by domain
       catalog/          Radio Browser, viewport loading and catalog cache
-      favorites/        Favorite state, storage and import/export rules
+      favorites/        Favorite state, storage and catalog lookup rules
       localization/     Translation, dictionaries and language preference
       pairing/          Pairing client, protocol, QR payload and credentials
       playback/         Audio, metadata, failover, volume and last station
@@ -269,3 +269,13 @@ Country selection is a temporary map filter: a manual pan or zoom removes the co
 Stations without usable coordinates are placed approximately at their country's capital (or administrative seat for territories), while their original catalog coordinates remain untouched. Capital names appear in marker tooltips; shared markers open a station picker. The four uninhabited areas without a capital retain an approximate area placement.
 
 Capital/admin-seat coordinates are bundled from [GeoNames cities15000 (CC BY 4.0)](https://download.geonames.org/export/dump/) with [REST Countries](https://github.com/restcountries/restcountries/blob/master/src/main/resources/countriesV3.1.json) coordinates for IO and TK. To refresh, run `python3 scripts/generate-country-capitals.py /path/to/cities15000.zip /path/to/countriesV3.1.json`. Country focus bounds include the capital so approximate markers remain visible. No external geocoding service is needed at runtime.
+
+## Discovery, inactivity pause and radio passport
+
+The station action bar opens dialogs for favorites and the radio passport. Discovery runs directly from its button, showing a local spinner while searching. Catalog loading, favorite lookups and device pairing also keep their loading indicators local. Playback connection keeps its spinner on the play button. The main station list remains in place. Discovery selects a country uniformly, then a playable station, or stays within the selected country. The chosen station plays and the map zooms to its location. The last 20 discoveries are avoided while alternatives exist; up to three countries are tried per request. Country catalog failures use cached stations. Normal playback failover handles unavailable streams. Manual playback or browsing cancels a pending discovery.
+
+Playback pauses automatically after 30 minutes without pointer, keyboard, wheel or touch activity on the site. Only then a dialog offers Continue listening or Discover to play a random station; dismissing leaves playback paused. Returning from browser suspension checks the wall-clock deadline. There is no timer button or duration setting.
+
+The radio passport dialog shows country badges, initially gray and alphabetically sorted in the selected language. Successful playback unlocks a country's badge and increments its count when switching stations (resume/reconnect of the same station does not increment). Heard countries lead by descending count, with alphabetical ties; unheard countries remain alphabetical. Counts stay in this browser, with in-memory fallback when storage is blocked. Existing favorites remain independently available in their dialog. First-time country listens also queue an six-second badge notification with a quiet two-note cue (silent when muted), no close button, and automatic dismissal. Passport and notifications use locally bundled illustrated Twemoji SVG flags (CC BY 4.0), with attribution in the passport and web/public/flags. Refresh assets with node scripts/sync-passport-flags.mjs.
+
+A page reload focuses and zooms to the last playable station. Playback resumes only if that station was playing in this tab before reload (sessionStorage), subject to browser autoplay permission; paused sessions stay paused. Clicking any passport flag closes the dialog and navigates to that country using the normal country-selection behavior.

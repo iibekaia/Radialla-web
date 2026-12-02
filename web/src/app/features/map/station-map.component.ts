@@ -49,6 +49,7 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
   readonly activeId = input<string>();
   readonly focusedStation = input<Station | null>(null);
   readonly autoFocus = input(true);
+  readonly zoomStationId = input<string | null>(null);
   readonly countryCode = input<string | null>(null);
   readonly browseArea = output<void>();
   readonly locationSelected = output<void>();
@@ -105,7 +106,8 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
     });
     effect(() => {
       const station = this.focusedStation();
-      if (station && this.autoFocus()) untracked(() => this.focus(station));
+      const zoom = station?.id === this.zoomStationId();
+      if (station && this.autoFocus()) untracked(() => this.focus(station, zoom));
     });
     effect(() => {
       const code = this.countryCode();
@@ -152,7 +154,7 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
     this.renderMarkers(this.stations(), this.activeId());
     this.emitArea();
     const station = this.focusedStation();
-    if (station) this.focus(station);
+    if (station) this.focus(station, true);
     const viewport = this.pairing.remoteViewport();
     if (viewport) this.setAutomaticView([viewport.latitude, viewport.longitude], viewport.zoom);
     else void this.location.restore();
@@ -177,14 +179,23 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  focus(s: Station) {
+  focus(s: Station, zoom = false) {
     if (!this.map || this.focusedStationId === s.id) return;
     const location = mapLocation(s, COUNTRIES);
     if (!location) return;
     this.focusedStationId = s.id;
     this.automaticMove = true;
     try {
-      this.map.panTo([location.latitude, location.longitude], { animate: false });
+      if (zoom) {
+        this.explored = true;
+        this.map.setView(
+          [location.latitude, location.longitude],
+          Math.max(this.map.getZoom(), FOCUS_ZOOM),
+          { animate: false },
+        );
+      } else {
+        this.map.panTo([location.latitude, location.longitude], { animate: false });
+      }
     } finally {
       this.automaticMove = false;
     }

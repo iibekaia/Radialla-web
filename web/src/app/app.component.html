@@ -28,6 +28,7 @@
     [activeId]="vm.selected()?.id"
     [focusedStation]="vm.player.active()"
     [autoFocus]="!vm.followArea()"
+    [zoomStationId]="vm.discoveredStationId()"
     [countryCode]="vm.selectedCountry()"
     (browseArea)="vm.browseArea()"
     (locationSelected)="vm.onLocationSelected()"
@@ -41,3 +42,7 @@
   <app-mini-player />
   <app-privacy-banner />
 </div>
+
+<app-badge-notification />
+
+<app-idle-prompt />

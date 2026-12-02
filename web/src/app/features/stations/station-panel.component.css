@@ -51,42 +51,6 @@
   width: 100%;
   font-size: 12px;
 }
-.station-tabs {
-  display: flex;
-  gap: 4px;
-  background: var(--line);
-  border-radius: 12px;
-  padding: 4px;
-  margin: 0 2px 20px;
-  flex-shrink: 0;
-}
-.station-tabs button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 9px 6px;
-  flex: 1;
-  border: 0;
-  border-radius: 9px;
-  background: none;
-  color: var(--secondary);
-  font-size: 11px;
-  white-space: nowrap;
-}
-.station-tabs app-icon {
-  width: 15px;
-  height: 15px;
-}
-.station-tabs .active-tab {
-  background: var(--surface);
-  color: var(--accent);
-  box-shadow: 0 2px 5px #0000000a;
-}
-.station-tabs button > span {
-  font-size: 10px;
-  opacity: 0.7;
-}
 .list-heading {
   padding: 0 6px;
   gap: 6px;
@@ -104,38 +68,6 @@
   padding: 0 6px;
   font-size: 10px;
   margin: 8px 0 12px;
-}
-.favorites-file {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin: 10px 2px 0;
-  flex-shrink: 0;
-}
-.favorites-file button {
-  min-width: 0;
-  padding: 7px 8px;
-  border: 0;
-  border-radius: 9px;
-  background: #f15a221a;
-  color: var(--accent);
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: background 0.15s;
-}
-.favorites-file button:not(:disabled):hover {
-  background: #f15a222e;
-}
-.favorites-file-status {
-  margin: 8px 0 0;
-  color: var(--text);
-  flex-shrink: 0;
-}
-.favorites-file-status.idle {
-  margin: 0;
 }
 .station-scroll {
   height: auto;
@@ -208,28 +140,13 @@
   .station-search {
     margin-bottom: 10px;
   }
-  .station-tabs {
-    margin-bottom: 14px;
-  }
   .list-heading h2 {
     font-size: 12px;
-  }
-  .station-tabs button {
-    font-size: 10px;
   }
 }
 @media (max-width: 430px) {
   .station-list {
     width: calc(100% - 88px);
-  }
-  .station-tabs app-icon {
-    display: none;
-  }
-  .station-tabs button {
-    font-size: 9px;
-  }
-  .favorites-file button {
-    font-size: 10px;
   }
   .list-heading {
     flex-wrap: wrap;
@@ -242,12 +159,6 @@
     height: auto;
   }
   .station-search {
-    display: none;
-  }
-  .station-tabs {
-    display: none;
-  }
-  .favorites-file {
     display: none;
   }
   .catalog-status {
@@ -271,4 +182,15 @@
     top: 154px;
     height: min(390px, calc(100dvh - 280px));
   }
+}
+
+.catalog-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.catalog-status app-loading-spinner {
+  width: 14px;
+  height: 14px;
 }

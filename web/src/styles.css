@@ -483,3 +483,57 @@ app-settings-controls.map-settings .language-select.ng-select .ng-select-contain
   padding: 10px 12px;
   line-height: 20px;
 }
+
+/* The country menu owns its scroll area, inside the rounded outer frame. */
+.country-select .ng-dropdown-panel.ng-select-bottom,
+.country-select .ng-dropdown-panel.ng-select-top {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 6px;
+  overflow: hidden;
+}
+.country-select .ng-dropdown-panel.ng-select-bottom {
+  margin-top: 6px;
+}
+.country-select .ng-dropdown-panel.ng-select-top {
+  margin-bottom: 6px;
+}
+.country-select .ng-dropdown-panel .ng-dropdown-panel-items {
+  max-height: min(280px, max(120px, calc(100dvh - 240px)));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--secondary) transparent;
+  scrollbar-gutter: stable;
+}
+.country-select .ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
+  border-radius: 8px;
+  min-height: 38px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+.country-select .ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-marked,
+.country-select .ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-selected,
+.country-select
+  .ng-dropdown-panel
+  .ng-dropdown-panel-items
+  .ng-option.ng-option-selected.ng-option-marked {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+}
+.country-select .ng-dropdown-panel .ng-dropdown-panel-items::-webkit-scrollbar {
+  width: 8px;
+}
+.country-select .ng-dropdown-panel .ng-dropdown-panel-items::-webkit-scrollbar-track {
+  background: transparent;
+}
+.country-select .ng-dropdown-panel .ng-dropdown-panel-items::-webkit-scrollbar-thumb {
+  background: var(--secondary);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 8px;
+}
+.country-select .ng-dropdown-panel .ng-dropdown-panel-items::-webkit-scrollbar-button {
+  display: none;
+}

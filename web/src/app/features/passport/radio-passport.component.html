@@ -1,0 +1,33 @@
+<section class="passport">
+  <h3>{{ i18n.t('radioPassport') }} · {{ discovered() }}/{{ countries.length }}</h3>
+  <p>{{ i18n.t('passportHint') }}</p>
+  <div class="badges">
+    @for (country of badges(); track country.code) {
+      <button
+        type="button"
+        class="badge"
+        (click)="selectCountry.emit(country.code)"
+        [class.unheard]="!country.count"
+        [title]="country.label + ' — ' + i18n.t('passportListens', country.count)"
+      >
+        <img
+          class="flag"
+          [src]="country.flag"
+          alt=""
+          width="88"
+          height="72"
+          loading="lazy"
+          decoding="async"
+        /><span>{{ country.label }}</span
+        ><small>{{ i18n.t('passportListens', country.count) }}</small>
+      </button>
+    }
+  </div>
+  <a
+    class="flag-credit"
+    href="https://github.com/jdecked/twemoji"
+    target="_blank"
+    rel="noopener noreferrer"
+    >Twemoji · CC BY 4.0</a
+  >
+</section>

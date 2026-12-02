@@ -1,21 +1,14 @@
-import { DestroyRef, Injectable, effect, inject, signal, untracked } from '@angular/core';
+import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Station } from '../../shared/models/station';
 import { toggleStationFavorite } from '../catalog/station-deduplication.mjs';
 import { CatalogService } from '../catalog/catalog.service';
 import {
   FAVORITES_KEY,
   lookupStations,
-  mergeFavoriteIds,
   missingFavoriteIds,
-  parseFavoritesImport,
   readFavorites,
-  serializeFavorites,
   writeFavorites,
 } from './favorites-storage.mjs';
-
-export type FavoritesImportResult =
-  | { ok: true; added: number }
-  | { ok: false; reason: 'invalid' | 'tooLarge' };
 
 /** Radio Browser lookups per page session for favorites the loaded catalog cannot show. */
 const LOOKUP_LIMIT = 200;
@@ -30,7 +23,8 @@ export class FavoritesService {
   readonly notice = signal('');
   private readonly pending = signal<string[]>([]);
   private readonly attempted = new Set<string>();
-  private resolving = false;
+  private readonly resolving = signal(false);
+  readonly loading = computed(() => this.resolving() || this.pending().length > 0);
   private destroyed = false;
   constructor() {
     const storage = (e: StorageEvent) => {
@@ -49,20 +43,6 @@ export class FavoritesService {
   }
   toggle(station: Station) {
     this.save(toggleStationFavorite(this.ids(), station));
-  }
-  /** Merges ids from an exported file; existing favorites are never removed. */
-  importText(text: string): FavoritesImportResult {
-    const parsed = parseFavoritesImport(text);
-    if (!parsed.ok) return parsed;
-    const { ids, added } = mergeFavoriteIds(this.ids(), parsed.ids);
-    if (added.length) {
-      this.save(ids);
-      this.queueLookup(added);
-    }
-    return { ok: true, added: added.length };
-  }
-  exportText(now?: Date) {
-    return serializeFavorites(this.ids(), this.catalog.stations(), now);
   }
   private save(next: string[]) {
     this.favoriteIds.set(next);
@@ -83,8 +63,8 @@ export class FavoritesService {
   }
   /** Resolve uncached Radio Browser favorites so they appear in the Favorites list and cache. */
   private async resolvePending() {
-    if (this.resolving) return;
-    this.resolving = true;
+    if (this.resolving()) return;
+    this.resolving.set(true);
     try {
       while (!this.destroyed && this.pending().length) {
         const batch = this.pending().slice(0, LOOKUP_BATCH);
@@ -105,7 +85,7 @@ export class FavoritesService {
         if (!this.destroyed) this.catalog.retain(found);
       }
     } finally {
-      this.resolving = false;
+      this.resolving.set(false);
     }
   }
 }

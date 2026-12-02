@@ -20,7 +20,10 @@ import { Component, input } from '@angular/core';
 export class IconComponent {
   readonly name = input('radio');
   readonly paths: Record<string, string> = {
+    passport: 'M5 3h14v18H5ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM9 10h6M12 7v6M9 17h6',
     globe: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3c-4 5-4 13 0 18M12 3c4 5 4 13 0 18',
+    shuffle:
+      'M3 6h3c4 0 8 12 12 12h3M17 14l4 4-4 4M3 18h3c1.4 0 2.8-1.5 4.2-3.5M13.8 9.5C15.2 7.5 16.6 6 18 6h3M17 2l4 4-4 4',
     search: 'M21 21l-5-5M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15',
     share:
       'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8.6 10.5l6.8-4M8.6 13.5l6.8 4',

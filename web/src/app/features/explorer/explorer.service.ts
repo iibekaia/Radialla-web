@@ -1,3 +1,4 @@
+import { discoveryStation, randomItem } from '../../core/catalog/discovery.mjs';
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import {
   chooseGroupStations,
@@ -33,6 +34,62 @@ export class ExplorerService {
   readonly favorites = inject(FavoritesService);
   readonly player = inject(PlaybackService);
   private readonly pairing = inject(PairingService);
+  readonly discovering = signal(false);
+  readonly discoveryNotice = signal('');
+  readonly discoveredStationId = signal<string | null>(null);
+  private discoveryRevision = 0;
+  private recentDiscoveries: string[] = [];
+  async discover() {
+    if (this.discovering()) return;
+    const revision = ++this.discoveryRevision;
+    this.discovering.set(true);
+    this.discoveryNotice.set('');
+    this.cancelSharedSelection();
+    this.failover.reset();
+    this.followArea.set(false);
+    this.pendingAutoplay.set(false);
+    this.manualPlayback = true;
+    try {
+      const selected = this.selectedCountry();
+      let countries = selected
+        ? [selected]
+        : this.catalog
+            .index()
+            .countries.filter((c) => c.count !== 0)
+            .map((c) => c.code);
+      for (let attempt = 0; attempt < 3 && countries.length; attempt++) {
+        const code = randomItem(countries)!;
+        countries = countries.filter((c) => c !== code);
+        const stations = await this.catalog.discoveryCountry(code);
+        if (revision !== this.discoveryRevision) return;
+        const station = discoveryStation(
+          stations,
+          this.recentDiscoveries,
+          this.player.active()?.id,
+        );
+        if (!station) continue;
+        this.recentDiscoveries = [...this.recentDiscoveries.slice(-19), station.id];
+        this.onlyFavorites.set(false);
+        this.discoveredStationId.set(station.id);
+        this.playSelection(station);
+        return;
+      }
+      if (revision === this.discoveryRevision) this.discoveryNotice.set('discoveryEmpty');
+    } finally {
+      if (revision === this.discoveryRevision) this.discovering.set(false);
+    }
+  }
+  suspendForIdle() {
+    this.cancelDiscovery();
+    this.followArea.set(false);
+    this.pendingAutoplay.set(false);
+    this.manualPlayback = true;
+    this.failover.reset();
+  }
+  private cancelDiscovery() {
+    this.discoveryRevision++;
+    this.discovering.set(false);
+  }
   readonly listCollapsed = signal(false);
   readonly selectedCountry = signal<string | null>(null);
   readonly countries = computed(() =>
@@ -58,7 +115,7 @@ export class ExplorerService {
   readonly sharedStationNotice = signal('');
   private resolvingSharedStation = false;
   private autoplayStarted = false;
-  private readonly pendingAutoplay = signal(!!this.player.active());
+  private readonly pendingAutoplay = signal(this.player.resumeOnStartup);
   private readonly location = signal<LocationPoint | null>(null);
   /** Grouping runs only when the catalog changes, not on every station tap or favorite. */
   private readonly stationGroups = computed(() =>
@@ -136,6 +193,7 @@ export class ExplorerService {
         return;
       }
       if (command.revision <= remoteRevision) return;
+      this.cancelDiscovery();
       remoteRevision = command.revision;
       untracked(() => {
         this.cancelSharedSelection();
@@ -219,6 +277,7 @@ export class ExplorerService {
     });
   }
   requestAutoplay(location: LocationPoint | null) {
+    if (this.player.active() && !this.player.resumeOnStartup) return;
     if (this.sharedStationId() || this.manualPlayback || this.autoplayStarted) return;
     this.location.set(location);
     this.pendingAutoplay.set(true);
@@ -236,6 +295,7 @@ export class ExplorerService {
     this.beginAreaPlayback();
   }
   private beginAreaPlayback() {
+    this.cancelDiscovery();
     this.cancelSharedSelection();
     this.failover.reset();
     this.manualPlayback = true;
@@ -243,6 +303,7 @@ export class ExplorerService {
     this.followArea.set(true);
   }
   choose(s: Station) {
+    this.cancelDiscovery();
     this.failover.reset();
     this.playSelection(s);
   }
@@ -254,6 +315,7 @@ export class ExplorerService {
     void this.player.play(s);
   }
   togglePlayback() {
+    this.cancelDiscovery();
     this.cancelSharedSelection();
     this.failover.reset();
     this.followArea.set(false);
@@ -264,6 +326,7 @@ export class ExplorerService {
     this.player.playing() || this.player.loading() ? this.player.pause() : void this.player.play(s);
   }
   skip(delta: number) {
+    this.cancelDiscovery();
     const station = adjacentStation(this.visible(), this.selected()?.id, delta);
     if (station) this.choose(station);
   }

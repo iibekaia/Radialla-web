@@ -1,0 +1,11 @@
+<div class="notification-region" role="status" aria-live="polite" aria-atomic="true">
+  @if (award(); as country) {
+    <aside class="badge-notification">
+      <img [src]="country.flag" alt="" width="64" height="56" />
+      <div>
+        <strong>{{ i18n.t('badgeEarned') }}</strong>
+        <p>{{ i18n.t('badgeEarnedMessage', country.label) }}</p>
+      </div>
+    </aside>
+  }
+</div>

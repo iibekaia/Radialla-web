@@ -181,6 +181,15 @@ export class CatalogService {
     this.viewport = { area, country, favorites };
     if (this.ready) this.scheduleViewport();
   }
+  async discoveryCountry(code: string): Promise<Station[]> {
+    try {
+      const stations = await fetchCountryStations(code, fetch, this.controller.signal);
+      this.retain(stations);
+      return stations;
+    } catch {
+      return this.stations().filter((s) => s.countryCode === code);
+    }
+  }
   async findStation(id: string): Promise<Station | null> {
     const cached = this.stations().find((station) => station.id === id);
     if (cached) return cached;
@@ -190,7 +199,7 @@ export class CatalogService {
       return this.stations().find((station) => station.id === id) || null;
     }
   }
-  /** Keeps stations resolved outside the viewport (imported/synced favorites) listed and cached. */
+  /** Keeps stations resolved outside the viewport (synced favorites) listed and cached. */
   retain(found: Station[]) {
     const known = new Set(this.stations().map((station) => station.id));
     const fresh = found.filter((station) => !known.has(station.id));

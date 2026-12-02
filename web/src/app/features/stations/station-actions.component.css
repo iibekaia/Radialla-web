@@ -1,0 +1,166 @@
+:host {
+  display: block;
+  flex-shrink: 0;
+}
+.action-bar {
+  display: flex;
+  gap: 8px;
+  margin: 0 2px 16px;
+}
+.action-bar button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 66px;
+  padding: 10px 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--accent);
+  box-shadow: 0 2px 5px #00000008;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+.action-bar button:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 23%, var(--surface));
+  box-shadow: 0 3px 10px #f15a2224;
+}
+.action-bar app-icon {
+  width: 18px;
+  height: 18px;
+}
+.action-bar span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.action-bar small {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  min-width: 16px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  font-size: 10px;
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+dialog {
+  position: fixed;
+  width: min(600px, calc(100vw - 32px));
+  max-height: min(760px, calc(100dvh - 40px));
+  margin: auto;
+  padding: 22px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 20px 80px #0004;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog > header,
+dialog > p {
+  flex-shrink: 0;
+}
+.favorite-list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+dialog::backdrop {
+  background: #10252c66;
+  backdrop-filter: blur(5px);
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+h2 {
+  margin: 0;
+  font-size: 18px;
+}
+header button {
+  flex-shrink: 0;
+}
+.station-row {
+  border-radius: 12px;
+  padding: 8px 4px;
+}
+.station-row:hover,
+.selected-row {
+  background: var(--line);
+}
+.station-select {
+  gap: 10px;
+}
+.station-info {
+  font-size: 12px;
+}
+.station-info > span {
+  color: var(--secondary);
+  font-size: 11px;
+}
+.favorite {
+  flex-shrink: 0;
+}
+@media (max-width: 430px) {
+  .action-bar {
+    gap: 6px;
+  }
+  .action-bar button {
+    font-size: 10px;
+    padding: 10px 4px;
+  }
+  dialog {
+    padding: 16px;
+  }
+}
+
+.action-bar button:active {
+  background: color-mix(in srgb, var(--accent) 32%, var(--surface));
+}
+@media (prefers-reduced-motion: reduce) {
+  .action-bar button {
+    transition: none;
+  }
+}
+
+.action-bar button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.discovery-status {
+  margin: -6px 4px 12px;
+  font-size: 11px;
+}
+
+.local-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}

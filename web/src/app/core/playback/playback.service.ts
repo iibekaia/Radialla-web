@@ -1,3 +1,5 @@
+import { readPlaybackResume, writePlaybackResume } from './playback-resume.mjs';
+import { PassportService } from '../passport/passport.service';
 import { Injectable, OnDestroy, computed, effect, inject, signal } from '@angular/core';
 import { AudioSession, PlaybackStatus } from './audio-session.mjs';
 import { NowPlayingService } from './now-playing.service';
@@ -17,12 +19,14 @@ const STATUS_MESSAGES: Record<PlaybackStatus, string> = {
 
 @Injectable({ providedIn: 'root' })
 export class PlaybackService implements OnDestroy {
+  private readonly passport = inject(PassportService);
   readonly metadata = inject(NowPlayingService);
   private readonly catalog = inject(CatalogService);
   private readonly pairing = inject(PairingService);
   private metadataStation: string | null = null;
   private playbackRequest = 0;
   readonly active = signal<Station | null>(readLastStation());
+  readonly resumeOnStartup = readPlaybackResume(this.active()?.id || null);
   readonly playing = signal(false);
   readonly loading = signal(false);
   readonly message = signal(this.active() ? STATUS_MESSAGES.paused : '');
@@ -35,13 +39,18 @@ export class PlaybackService implements OnDestroy {
     this.playing.set(status === 'playing');
     this.loading.set(status === 'loading');
     const station = this.active();
-    if (status === 'playing' && station) writeLastStation(station);
+    if (status === 'playing' && station) {
+      writeLastStation(station);
+      writePlaybackResume(station.id, true);
+      this.passport.record(station.id, station.countryCode);
+    }
     if (status === 'playing' && station && this.metadataStation !== station.id) {
       this.metadataStation = station.id;
       this.metadata.start(station.id, this.catalog.config().apiBaseUrl);
     } else if (status === 'error' || status === 'paused') {
       this.clearMetadata();
     }
+    if (status === 'blocked' || status === 'error') writePlaybackResume(station?.id || null, false);
     this.message.set(STATUS_MESSAGES[status]);
   });
 
@@ -130,6 +139,7 @@ export class PlaybackService implements OnDestroy {
   }
 
   pause() {
+    writePlaybackResume(this.active()?.id || null, false);
     this.playbackRequest++;
     this.clearMetadata();
     this.session.stop();

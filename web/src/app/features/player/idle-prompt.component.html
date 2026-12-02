@@ -1,0 +1,22 @@
+<dialog #dialog aria-labelledby="idle-title" (cancel)="idle.dismiss()">
+  <header>
+    <h2 id="idle-title">{{ vm.i18n.t('idleTitle') }}</h2>
+    <button
+      type="button"
+      class="icon-button"
+      (click)="idle.dismiss()"
+      [attr.aria-label]="vm.i18n.t('pairClose')"
+    >
+      <app-icon name="close" />
+    </button>
+  </header>
+  <p>{{ vm.i18n.t('idleMessage') }}</p>
+  <div class="actions">
+    <button type="button" class="primary" (click)="idle.resume()">
+      <app-icon name="play" />{{ vm.i18n.t('idleContinue') }}
+    </button>
+    <button type="button" (click)="discover()">
+      <app-icon name="shuffle" />{{ vm.i18n.t('discover') }}
+    </button>
+  </div>
+</dialog>
