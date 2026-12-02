@@ -9,7 +9,7 @@ function cleanName(value) {
     .replace(/[\u0000-\u001f\u007f]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  return name ? Array.from(name).slice(0, MAX_NAME_LENGTH).join('') : null;
+  return name ? Array.from(name).slice(0, MAX_NAME_LENGTH).join('').trimEnd() : null;
 }
 
 /**
@@ -32,9 +32,18 @@ export function createStationNames(
     if (!UUID.test(id)) return null;
     if (cache.has(id)) return cache.get(id);
     let name = null;
+    // A regular timer, unlike AbortSignal.timeout(), keeps the process alive until it fires.
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => controller.abort(new DOMException('Station lookup timed out', 'TimeoutError')),
+      timeoutMs,
+    );
     try {
-      name = cleanName((await find(id, AbortSignal.timeout(timeoutMs)))?.name);
-    } catch {}
+      name = cleanName((await find(id, controller.signal))?.name);
+    } catch {
+    } finally {
+      clearTimeout(timer);
+    }
     // Only found names are kept, so a slow or failed lookup is retried by the next request.
     if (name) {
       cache.set(id, name);

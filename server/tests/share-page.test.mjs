@@ -141,7 +141,8 @@ test('station names come from the catalog or a cached Radio Browser lookup', asy
     assert.equal(await names(invalid), null);
   assert.deepEqual(calls, []);
   const long = await names(id);
-  assert.equal(Array.from(long).length, 120);
+  // Cut to 120 characters ("Radio " × 20) without the trailing space.
+  assert.equal(long, 'Radio '.repeat(20).trimEnd());
   await names(id);
   assert.deepEqual(calls, [id]);
   const failing = 'f0000000-0000-0000-0000-000000000000';
