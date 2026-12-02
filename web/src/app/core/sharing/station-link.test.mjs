@@ -5,7 +5,7 @@ import {
   stationLink,
   stationSlug,
   linkWithoutStation,
-  shareStationLink,
+  copyStationLink,
   facebookShareLink,
   stationPreviewLink,
   xShareLink,
@@ -114,7 +114,7 @@ test('station slugs collapse punctuation and stay short without splitting charac
   assert.equal(stationSlug(undefined), '');
 });
 
-test('sharing uses the native share sheet, handles cancellation, and falls back to copy', async () => {
+test('copying writes the station link and falls back to a manual link when blocked', async () => {
   const url = stationLink('https://example.com/', id);
   let copied;
   const clipboard = {
@@ -122,38 +122,11 @@ test('sharing uses the native share sheet, handles cancellation, and falls back 
       copied = text;
     },
   };
-  assert.equal(
-    await shareStationLink(url, 'Radio', {
-      share: async (data) => assert.deepEqual(data, { title: 'Radio', url }),
-      clipboard,
-    }),
-    'shared',
-  );
-  assert.equal(copied, undefined);
-  assert.equal(
-    await shareStationLink(url, 'Radio', {
-      share: async () => {
-        throw new DOMException('Cancelled', 'AbortError');
-      },
-      clipboard,
-    }),
-    'cancelled',
-  );
-  assert.equal(copied, undefined);
-  assert.equal(
-    await shareStationLink(url, 'Radio', {
-      share: async () => {
-        throw Error('Unavailable');
-      },
-      clipboard,
-    }),
-    'copied',
-  );
+  assert.equal(await copyStationLink(url, { clipboard }), 'copied');
   assert.equal(copied, url);
-  assert.equal(await shareStationLink(url, 'Radio', { clipboard }), 'copied');
-  assert.equal(await shareStationLink(url, 'Radio', {}), 'manual');
+  assert.equal(await copyStationLink(url, {}), 'manual');
   assert.equal(
-    await shareStationLink(url, 'Radio', {
+    await copyStationLink(url, {
       clipboard: {
         writeText: async () => {
           throw Error('Permission denied');

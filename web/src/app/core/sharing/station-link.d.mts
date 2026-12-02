@@ -15,8 +15,3 @@ export function copyStationLink(
   url: string,
   browser?: Pick<Navigator, 'clipboard'>,
 ): Promise<'copied' | 'manual'>;
-export function shareStationLink(
-  url: string,
-  title: string,
-  browser?: Pick<Navigator, 'share' | 'clipboard'>,
-): Promise<'shared' | 'cancelled' | 'copied' | 'manual'>;

@@ -78,15 +78,3 @@ export async function copyStationLink(url, browser = navigator) {
     return 'manual';
   }
 }
-
-export async function shareStationLink(url, title, browser = navigator) {
-  if (browser.share) {
-    try {
-      await browser.share({ title, url });
-      return 'shared';
-    } catch (error) {
-      if (error?.name === 'AbortError') return 'cancelled';
-    }
-  }
-  return copyStationLink(url, browser);
-}

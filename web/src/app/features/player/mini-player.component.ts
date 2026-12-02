@@ -16,7 +16,6 @@ import { PictureInPictureController } from './picture-in-picture-controller';
 import {
   copyStationLink,
   facebookShareLink,
-  shareStationLink,
   stationLink,
   stationPreviewLink,
   xShareLink,
@@ -130,7 +129,7 @@ export class MiniPlayerComponent implements AfterViewInit, OnDestroy {
   changeVolume(event: Event) {
     this.vm.player.setVolume(Number((event.target as HTMLInputElement).value) / 100);
   }
-  async shareStation(copyOnly = false) {
+  async copyLink() {
     const station = this.vm.selected();
     if (!station || this.sharing()) return;
     this.sharing.set(true);
@@ -138,9 +137,7 @@ export class MiniPlayerComponent implements AfterViewInit, OnDestroy {
     this.manualShareLink.set('');
     const url = stationLink(this.vm.i18n.pageHref(), station.id, station.name);
     try {
-      const result = copyOnly
-        ? await copyStationLink(url)
-        : await shareStationLink(url, station.name);
+      const result = await copyStationLink(url);
       if (this.vm.selected()?.id !== station.id) return;
       if (result === 'copied') this.shareStatus.set('stationLinkCopied');
       if (result === 'manual') this.manualShareLink.set(url);

@@ -135,11 +135,8 @@
               X (Twitter)
             </a>
           }
-          <button type="button" (click)="shareOptions.hidePopover(); shareStation(true)">
+          <button type="button" (click)="shareOptions.hidePopover(); copyLink()">
             <app-icon name="link" /> {{ vm.i18n.t('copyStationLink') }}
-          </button>
-          <button type="button" (click)="shareOptions.hidePopover(); shareStation()">
-            <app-icon name="share" /> {{ vm.i18n.t('moreShareOptions') }}
           </button>
         </div>
       </div>
