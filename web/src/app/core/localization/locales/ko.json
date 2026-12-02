@@ -79,7 +79,6 @@
   "map": "방송국 지도",
   "terrain": "지형",
   "mapError": "지도를 불러올 수 없습니다. 인터넷 연결을 확인하세요",
-  "locating": "위치를 찾는 중…",
   "locationUnavailable": "위치를 확인할 수 없습니다",
   "locationError": "위치를 확인할 수 없습니다. 브라우저 권한을 확인하세요.",
   "demo": "데모 모드",

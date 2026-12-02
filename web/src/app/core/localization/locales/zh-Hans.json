@@ -79,7 +79,6 @@
   "map": "电台地图",
   "terrain": "地形",
   "mapError": "地图无法加载，请检查网络连接",
-  "locating": "正在定位…",
   "locationUnavailable": "位置不可用",
   "locationError": "无法定位，请检查浏览器权限。",
   "demo": "演示模式",

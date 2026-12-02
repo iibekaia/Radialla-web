@@ -2,7 +2,7 @@ import { LocationPoint } from '../../core/playback/autoplay-station.mjs';
 
 interface LocationCallbacks {
   hasStationFocus(): boolean;
-  notice(key: string): void;
+  notice(key: 'locationUnavailable' | 'locationError' | ''): void;
   ready(point: LocationPoint | null): void;
   located(point: LocationPoint, automatic: boolean): void;
 }
@@ -10,7 +10,7 @@ interface LocationCallbacks {
 /** Permission checks and location requests are independent of Leaflet rendering. */
 export class MapLocationController {
   private permission?: PermissionStatus;
-  private locating = false;
+  private requestPending = false;
   private destroyed = false;
   constructor(
     private readonly callbacks: LocationCallbacks,
@@ -39,17 +39,16 @@ export class MapLocationController {
     }
   }
   locate(automatic = false) {
-    if (this.locating || this.destroyed) return;
+    if (this.requestPending || this.destroyed) return;
     if (!this.browser.geolocation) {
       this.callbacks.notice('locationUnavailable');
       this.callbacks.ready(null);
       return;
     }
-    this.locating = true;
-    this.callbacks.notice('locating');
+    this.requestPending = true;
     this.browser.geolocation.getCurrentPosition(
       (p) => {
-        this.locating = false;
+        this.requestPending = false;
         if (this.destroyed) return;
         this.callbacks.notice('');
         this.callbacks.located(
@@ -58,7 +57,7 @@ export class MapLocationController {
         );
       },
       () => {
-        this.locating = false;
+        this.requestPending = false;
         if (this.destroyed) return;
         this.callbacks.notice('locationError');
         this.callbacks.ready(null);

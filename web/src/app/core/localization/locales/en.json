@@ -79,7 +79,6 @@
   "map": "Radio station map",
   "terrain": "Terrain",
   "mapError": "Map unavailable — check your connection",
-  "locating": "Finding your location…",
   "locationUnavailable": "Location unavailable",
   "locationError": "Could not locate you. Check browser permission.",
   "demo": "Demo mode",

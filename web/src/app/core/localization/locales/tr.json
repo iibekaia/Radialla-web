@@ -79,7 +79,6 @@
   "map": "Radyo istasyonları haritası",
   "terrain": "Arazi",
   "mapError": "Harita yüklenemedi — bağlantınızı kontrol edin",
-  "locating": "Konumunuz bulunuyor…",
   "locationUnavailable": "Konum kullanılamıyor",
   "locationError": "Konum belirlenemedi. Tarayıcı iznini kontrol edin.",
   "demo": "Demo modu",

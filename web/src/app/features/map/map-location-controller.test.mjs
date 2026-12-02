@@ -102,3 +102,21 @@ test('location denial reports a notice and allows later retry', () => {
   f.controller.locate();
   assert.equal(f.requests(), 2);
 });
+
+test('location requests stay silent while pending and repeated clicks do not duplicate them', () => {
+  const f = fixture();
+  f.controller.locate();
+  f.controller.locate();
+  assert.equal(f.requests(), 1);
+  assert.deepEqual(f.events, []);
+  f.succeed();
+  assert.deepEqual(f.events.at(-1), ['located', { latitude: 41.7, longitude: 44.8 }, false]);
+  f.controller.locate();
+  assert.equal(f.requests(), 2);
+  f.fail();
+  assert.equal(
+    f.events.some(([name, key]) => name === 'notice' && key === 'locating'),
+    false,
+  );
+  assert.deepEqual(f.events.at(-2), ['notice', 'locationError']);
+});
