@@ -1,5 +1,23 @@
 import { stationInArea } from './station-area.mjs';
 
+/** Country lookups by code and name, built once per country list (it runs for every station). */
+const lookups = new WeakMap();
+function findCountry(countries, station) {
+  let lookup = lookups.get(countries);
+  if (!lookup) {
+    lookup = { codes: new Map(), names: new Map() };
+    // First match wins, as with Array.prototype.find.
+    for (const country of countries) {
+      if (!lookup.codes.has(country.code)) lookup.codes.set(country.code, country);
+      if (!lookup.names.has(country.name)) lookup.names.set(country.name, country);
+    }
+    lookups.set(countries, lookup);
+  }
+  return station.countryCode
+    ? lookup.codes.get(station.countryCode.toUpperCase())
+    : lookup.names.get(station.country);
+}
+
 /** Display-only placement: never store capital placements as broadcaster coordinates. */
 export function mapLocation(station, countries) {
   if (
@@ -9,9 +27,7 @@ export function mapLocation(station, countries) {
     Math.abs(station.longitude) <= 180
   )
     return { latitude: station.latitude, longitude: station.longitude, approximate: false };
-  const country = countries.find((c) =>
-    station.countryCode ? c.code === station.countryCode.toUpperCase() : c.name === station.country,
-  );
+  const country = findCountry(countries, station);
   if (!country) return null;
   const capital = country.capital;
   if (

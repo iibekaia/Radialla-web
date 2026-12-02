@@ -1,6 +1,7 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import {
-  deduplicateStations,
+  chooseGroupStations,
+  groupDuplicateStations,
   stationIsFavorite,
 } from '../../core/catalog/station-deduplication.mjs';
 import { CatalogService } from '../../core/catalog/catalog.service';
@@ -59,13 +60,12 @@ export class ExplorerService {
   private autoplayStarted = false;
   private readonly pendingAutoplay = signal(!!this.player.active());
   private readonly location = signal<LocationPoint | null>(null);
+  /** Grouping runs only when the catalog changes, not on every station tap or favorite. */
+  private readonly stationGroups = computed(() =>
+    groupDuplicateStations(this.catalog.stations(), COUNTRIES),
+  );
   readonly uniqueStations = computed(() =>
-    deduplicateStations(
-      this.catalog.stations(),
-      this.favorites.ids(),
-      this.player.active()?.id,
-      COUNTRIES,
-    ),
+    chooseGroupStations(this.stationGroups(), this.favorites.ids(), this.player.active()?.id),
   );
   readonly favoriteCount = computed(
     () => this.uniqueStations().filter((s) => this.isFavorite(s)).length,

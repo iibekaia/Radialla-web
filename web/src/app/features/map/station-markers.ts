@@ -93,19 +93,22 @@ export class StationMarkers {
       );
       if (approximate || (cluster && colocated)) {
         // Coincident markers cannot be separated by zooming. Offer every station directly.
-        const content = createStationPicker(
-          group.map(({ station }) => station),
-          active,
-          this.i18n.country(s.station.country, s.station.countryCode) || this.i18n.t('stations'),
-          approximate
-            ? this.i18n.t(s.capital ? 'countryLocationNotice' : 'countryAreaLocationNotice')
-            : '',
-          this.i18n,
-          (station) => {
-            this.onSelect(station);
-            this.map.closePopup();
-          },
-        );
+        // A country capital can hold thousands of stations, so the list is built only when
+        // the picker opens, not on every map redraw.
+        const content = () =>
+          createStationPicker(
+            group.map(({ station }) => station),
+            active,
+            this.i18n.country(s.station.country, s.station.countryCode) || this.i18n.t('stations'),
+            approximate
+              ? this.i18n.t(s.capital ? 'countryLocationNotice' : 'countryAreaLocationNotice')
+              : '',
+            this.i18n,
+            (station) => {
+              this.onSelect(station);
+              this.map.closePopup();
+            },
+          );
         // Opening the picker must not pan the map and trigger area autoplay.
         marker.bindPopup(content, {
           className: 'station-picker-popup',

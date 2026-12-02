@@ -1,7 +1,10 @@
 # Run on Windows from the repository root:
-#   powershell -ExecutionPolicy Bypass -File scripts/generate-og-image.ps1
-# Writes web/public/og-image.png: the 1200x630 link preview used by Facebook, X and messengers.
-# Everything important stays inside the central 630x630 square, which messengers crop to.
+#   powershell -ExecutionPolicy Bypass -File scripts/generate-web-images.ps1
+# Writes, from web/public/radio-logo.png (the full-size source, about 600 KB):
+# - og-image.png: the 1200x630 link preview used by Facebook, X and messengers. Everything
+#   important stays inside the central 630x630 square, which messengers crop to.
+# - radio-logo-128.png: the logo the page shows at 40-56 px (loading screen, header, station
+#   image fallback), about 5 KB, so phones do not download the source on startup.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
@@ -96,9 +99,27 @@ try {
   $brush.Dispose(); $format.Dispose(); $font.Dispose()
 
   $canvas.Save((Join-Path $public 'og-image.png'), [Drawing.Imaging.ImageFormat]::Png)
+
+  # Small logo: the whole source image (rounded corners included), downscaled.
+  $small = New-Object Drawing.Bitmap 128, 128
+  $smallGraphics = [Drawing.Graphics]::FromImage($small)
+  try {
+    $smallGraphics.InterpolationMode = [Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    $smallGraphics.PixelOffsetMode = [Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+    $smallGraphics.CompositingQuality = [Drawing.Drawing2D.CompositingQuality]::HighQuality
+    $edges = New-Object Drawing.Imaging.ImageAttributes
+    $edges.SetWrapMode([Drawing.Drawing2D.WrapMode]::TileFlipXY)
+    $smallGraphics.DrawImage($source, (New-Object Drawing.Rectangle 0, 0, 128, 128), 0, 0,
+      $source.Width, $source.Height, [Drawing.GraphicsUnit]::Pixel, $edges)
+    $edges.Dispose()
+    $small.Save((Join-Path $public 'radio-logo-128.png'), [Drawing.Imaging.ImageFormat]::Png)
+  } finally {
+    $smallGraphics.Dispose()
+    $small.Dispose()
+  }
 } finally {
   $graphics.Dispose()
   $canvas.Dispose()
   $source.Dispose()
 }
-Write-Output 'Wrote web/public/og-image.png'
+Write-Output 'Wrote web/public/og-image.png and web/public/radio-logo-128.png'

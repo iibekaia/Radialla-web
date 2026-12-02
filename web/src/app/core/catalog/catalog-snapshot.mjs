@@ -26,13 +26,24 @@ export function restoreCatalogSnapshot(value) {
   };
 }
 
+const encoder = new TextEncoder();
+const byteLength = (value) => encoder.encode(JSON.stringify(value)).length;
+/** Catalog stations are immutable objects shared between saves, so each is measured once. */
+const stationSizes = new WeakMap();
+function stationSize(station) {
+  let size = stationSizes.get(station);
+  if (size === undefined) stationSizes.set(station, (size = byteLength(station)));
+  return size;
+}
+
 /** Bound localStorage usage; retain favorite metadata and the most recently loaded countries. */
 export function compactCatalogSnapshot(snapshot, pinnedIds = [], maxBytes = 3_000_000) {
   const pinned = new Set(pinnedIds);
   const stations = new Map();
   const countries = {};
-  const size = (value) => new TextEncoder().encode(JSON.stringify(value)).length;
-  let bytes = size(snapshot.index) + 1024;
+  const size = (station) => stationSize(station);
+  const codesByName = new Map((snapshot.index?.countries || []).map((c) => [c.name, c.code]));
+  let bytes = byteLength(snapshot.index) + 1024;
   const add = (station, force = false) => {
     if (stations.has(station.id)) return;
     const cost = size(station) + 1;
@@ -46,9 +57,7 @@ export function compactCatalogSnapshot(snapshot, pinnedIds = [], maxBytes = 3_00
       add(station, true);
   const groups = new Map();
   for (const station of snapshot.stations) {
-    const code =
-      station.countryCode ||
-      snapshot.index?.countries.find((c) => c.name === station.country)?.code;
+    const code = station.countryCode || codesByName.get(station.country);
     const group = groups.get(code) || [];
     group.push(station);
     groups.set(code, group);

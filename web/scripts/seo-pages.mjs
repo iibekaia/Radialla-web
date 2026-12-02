@@ -23,7 +23,7 @@ const OG_LOCALES = {
   tr: 'tr_TR',
 };
 const LOGO = '/android-chrome-512x512.png';
-/** Link preview image (scripts/generate-og-image.ps1); square logos get cropped to 1.91:1. */
+/** Link preview image (scripts/generate-web-images.ps1); square logos get cropped to 1.91:1. */
 export const PREVIEW_IMAGE = { path: '/og-image.png', width: 1200, height: 630 };
 
 export function languageSegment(id) {
@@ -178,7 +178,7 @@ export function seoShell(page, languages, dictionaries) {
   const loading = escapeHtml(text(dictionaries, page.language, LOADING_KEY));
   const script =
     page.hreflang === 'x-default' ? loadingLanguageScript(languages, dictionaries) : '';
-  return `<main class="app-loading" role="status"><img src="radio-logo.png" alt="" width="56" height="56"><strong>Radialla</strong><span class="app-loading-spinner" aria-hidden="true"></span><p>${loading}</p></main>${script}<noscript><style>.app-loading{display:none}</style><main class="seo-shell"><img src="radio-logo.png" alt="" width="56" height="56"><h1>Radialla · ${escapeHtml(title)}</h1><p><strong>${escapeHtml(text(dictionaries, page.language, 'tagline'))}</strong></p><p>${escapeHtml(text(dictionaries, page.language, 'seoDescription'))}</p><nav aria-label="${escapeHtml(text(dictionaries, page.language, 'chooseLanguage'))}"><ul>${links}</ul></nav></main></noscript>`;
+  return `<main class="app-loading" role="status"><img src="radio-logo-128.png" alt="" width="56" height="56"><strong>Radialla</strong><span class="app-loading-spinner" aria-hidden="true"></span><p>${loading}</p></main>${script}<noscript><style>.app-loading{display:none}</style><main class="seo-shell"><img src="radio-logo-128.png" alt="" width="56" height="56"><h1>Radialla · ${escapeHtml(title)}</h1><p><strong>${escapeHtml(text(dictionaries, page.language, 'tagline'))}</strong></p><p>${escapeHtml(text(dictionaries, page.language, 'seoDescription'))}</p><nav aria-label="${escapeHtml(text(dictionaries, page.language, 'chooseLanguage'))}"><ul>${links}</ul></nav></main></noscript>`;
 }
 
 const SEO_TAGS = [

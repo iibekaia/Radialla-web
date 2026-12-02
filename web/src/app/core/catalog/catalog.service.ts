@@ -99,9 +99,13 @@ export class CatalogService {
   constructor() {
     const refreshTimer = setInterval(this.refresh, 60000);
     document.addEventListener('visibilitychange', this.refresh);
+    // A pending save is written before the page goes away.
+    window.addEventListener('pagehide', this.flushPersist);
     inject(DestroyRef).onDestroy(() => {
       clearInterval(refreshTimer);
       document.removeEventListener('visibilitychange', this.refresh);
+      window.removeEventListener('pagehide', this.flushPersist);
+      this.flushPersist();
       this.destroyed = true;
       this.controller.abort();
       this.loader.destroy();
@@ -261,14 +265,28 @@ export class CatalogService {
     this.stations.set([...merged.values()]);
     this.isDemo.set(false);
   }
+  private persistPending = false;
+  /**
+   * Saving serializes up to 3 MB into localStorage, which blocks the page. Saves that follow
+   * each other are written once, when the browser is idle rather than right after a tap.
+   */
   private persist() {
+    if (this.persistPending) return;
+    this.persistPending = true;
+    if (typeof requestIdleCallback === 'function')
+      requestIdleCallback(this.flushPersist, { timeout: 2000 });
+    else setTimeout(this.flushPersist, 1000);
+  }
+  private readonly flushPersist = () => {
+    if (!this.persistPending) return;
+    this.persistPending = false;
     this.cache.write({
       version: 3,
       stations: this.stations(),
       countries: this.freshness,
       index: this.index(),
     });
-  }
+  };
   private storeUrl(value: unknown, host: string) {
     try {
       const url = new URL(String(value));

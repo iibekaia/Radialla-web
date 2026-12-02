@@ -20,10 +20,12 @@ function compatible(a, b) {
   );
 }
 
-/** Collapse catalog aliases for display while retaining every original playback/favorite ID. */
-export function deduplicateStations(stations, favoriteIds = [], activeId, countries = []) {
+/**
+ * Groups catalog aliases (same stream, or same name nearby). This is the expensive part and
+ * depends only on the station list, so callers can keep it while favorites or playback change.
+ */
+export function groupDuplicateStations(stations, countries = []) {
   const countryCodes = new Map(countries.map((c) => [text(c.name), c.code]));
-  const favorites = new Set(favoriteIds);
   const groups = new Set();
   const parents = new Map();
   const root = (group) => {
@@ -66,17 +68,33 @@ export function deduplicateStations(stations, favoriteIds = [], activeId, countr
       names.set(nameId, candidates);
     }
   }
+  return [...groups].map((group) => ({
+    stations: group,
+    duplicateIds: [...new Set(group.flatMap((s) => [s.id, ...(s.duplicateIds || [])]))],
+  }));
+}
+
+/** Each group's displayed station: playing first, then favorites, then the best stream. */
+export function chooseGroupStations(groups, favoriteIds = [], activeId) {
+  const favorites = new Set(favoriteIds);
   const rank = (s) =>
     (s.id === activeId ? 100 : 0) +
     (favorites.has(s.id) ? 50 : 0) +
     (s.streamUrl?.startsWith('https:') ? 8 : s.streamUrl ? 4 : 0) +
     (coordinates(s) ? 2 : 0) +
     (s.imageUrl ? 1 : 0);
-  return [...groups].map((group) => {
-    const selected = group.reduce((best, s) => (rank(s) > rank(best) ? s : best));
-    const duplicateIds = [...new Set(group.flatMap((s) => [s.id, ...(s.duplicateIds || [])]))];
+  return groups.map(({ stations, duplicateIds }) => {
+    const selected =
+      stations.length === 1
+        ? stations[0]
+        : stations.reduce((best, s) => (rank(s) > rank(best) ? s : best));
     return duplicateIds.length === 1 ? selected : { ...selected, duplicateIds };
   });
+}
+
+/** Collapse catalog aliases for display while retaining every original playback/favorite ID. */
+export function deduplicateStations(stations, favoriteIds = [], activeId, countries = []) {
+  return chooseGroupStations(groupDuplicateStations(stations, countries), favoriteIds, activeId);
 }
 
 export function stationIsFavorite(station, ids) {

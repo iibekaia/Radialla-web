@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  chooseGroupStations,
   deduplicateStations,
+  groupDuplicateStations,
   stationIsFavorite,
   toggleStationFavorite,
 } from './station-deduplication.mjs';
@@ -126,4 +128,32 @@ test('country names in older cache match country codes and stream paths/query re
     station('c', { name: 'Channel B', streamUrl: 'https://example.com/live?channel=B' }),
   ]);
   assert.equal(result.length, 2);
+});
+
+test('groups are reused when favorites or playback change and match a full deduplication', () => {
+  const input = [
+    station('http', { streamUrl: 'http://example.com/live' }),
+    station('https', { streamUrl: 'https://example.com/live' }),
+    station('saved', { streamUrl: 'http://example.com/live' }),
+    station('other', { name: 'Other Radio', streamUrl: 'https://example.com/other' }),
+  ];
+  const groups = groupDuplicateStations(input);
+  assert.equal(groups.length, 2);
+  assert.deepEqual(groups[0].duplicateIds, ['http', 'https', 'saved']);
+  for (const [favorites, active] of [
+    [[], undefined],
+    [['saved'], undefined],
+    [['saved'], 'http'],
+    [['other'], 'other'],
+  ])
+    assert.deepEqual(
+      chooseGroupStations(groups, favorites, active),
+      deduplicateStations(input, favorites, active),
+      JSON.stringify({ favorites, active }),
+    );
+  assert.equal(chooseGroupStations(groups, [], 'http')[0].id, 'http');
+  assert.equal(chooseGroupStations(groups, ['saved'])[0].id, 'saved');
+  assert.equal(chooseGroupStations(groups)[0].id, 'https');
+  // A station without aliases is passed through unchanged, so re-choosing allocates nothing.
+  assert.equal(chooseGroupStations(groups)[1], input[3]);
 });

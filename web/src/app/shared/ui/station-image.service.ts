@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 
-export const STATION_IMAGE_FALLBACK = 'radio-logo.png';
+export const STATION_IMAGE_FALLBACK = 'radio-logo-128.png';
 
 /** Share failed artwork URLs between station rows and the player for this page session. */
 @Injectable({ providedIn: 'root' })

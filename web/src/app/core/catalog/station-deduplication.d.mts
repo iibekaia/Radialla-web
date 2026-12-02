@@ -1,5 +1,15 @@
 import { Station } from '../../shared/models/station';
 import { Country } from '../../shared/data/countries';
+export interface StationGroup {
+  stations: Station[];
+  duplicateIds: string[];
+}
+export function groupDuplicateStations(stations: Station[], countries?: Country[]): StationGroup[];
+export function chooseGroupStations(
+  groups: StationGroup[],
+  favoriteIds?: string[],
+  activeId?: string,
+): Station[];
 export function deduplicateStations(
   stations: Station[],
   favoriteIds?: string[],
