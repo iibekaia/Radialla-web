@@ -23,6 +23,9 @@ import {
 import { MediaSessionController } from '../../core/playback/media-session.mjs';
 import { shortcutAction } from './keyboard-shortcuts.mjs';
 
+/** How long the "Station link copied" confirmation stays visible. */
+const SHARE_STATUS_MS = 3000;
+
 @Component({
   selector: 'app-mini-player',
   standalone: true,
@@ -95,6 +98,13 @@ export class MiniPlayerComponent implements AfterViewInit, OnDestroy {
       this.vm.selected()?.id;
       this.shareStatus.set('');
       this.manualShareLink.set('');
+    });
+    // The copy confirmation fades on its own; each new copy restarts the timer. A manual link
+    // (clipboard blocked) stays, because the visitor still has to copy it.
+    effect((onCleanup) => {
+      if (!this.shareStatus()) return;
+      const timer = setTimeout(() => this.shareStatus.set(''), SHARE_STATUS_MS);
+      onCleanup(() => clearTimeout(timer));
     });
     effect(() => {
       const language = this.vm.i18n.language();
