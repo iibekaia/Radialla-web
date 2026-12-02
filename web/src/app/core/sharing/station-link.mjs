@@ -30,6 +30,14 @@ export function stationLink(href, id, name) {
   return url.href;
 }
 
+/** The page address once the linked station is no longer current; other URL state is kept. */
+export function linkWithoutStation(href) {
+  const url = new URL(href);
+  url.searchParams.delete('station');
+  url.searchParams.delete('name');
+  return url.href;
+}
+
 export function facebookShareLink(url) {
   const share = new URL('https://www.facebook.com/sharer/sharer.php');
   share.searchParams.set('u', url);

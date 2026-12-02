@@ -16,7 +16,7 @@ import { stationInArea } from '../../shared/stations/station-area.mjs';
 import { LocalizationService } from '../../core/localization/localization.service';
 import { COUNTRIES } from '../../shared/data/countries';
 import { overviewArea } from '../../core/catalog/viewport-catalog.mjs';
-import { stationIdFromLink } from '../../core/sharing/station-link.mjs';
+import { linkWithoutStation, stationIdFromLink } from '../../core/sharing/station-link.mjs';
 import {
   areaStation,
   filterStations,
@@ -51,6 +51,9 @@ export class ExplorerService {
   readonly overviewPoints = computed(() => (this.overview() ? this.catalog.mapPoints() : null));
   private manualPlayback = false;
   private readonly sharedStationId = signal(stationIdFromLink(window.location.href));
+  /** The station still named in the address bar; cleared once another station replaces it. */
+  private linkedStationId = this.sharedStationId();
+  private readonly activeStationId = computed(() => this.player.active()?.id ?? null);
   readonly sharedStationNotice = signal('');
   private resolvingSharedStation = false;
   private autoplayStarted = false;
@@ -163,6 +166,17 @@ export class ExplorerService {
         // A browser that denies autoplay leaves the station selected with a "press play" hint.
         if (station) void this.player.play(station);
       });
+    });
+    // While the link resolves, the restored station is shown and must not clear it. Afterwards
+    // any other current station (picked, remote, failover, or the area moving on) replaces it.
+    effect(() => {
+      const active = this.activeStationId();
+      const linked = this.linkedStationId;
+      if (!linked || this.sharedStationId() || active === linked) return;
+      this.linkedStationId = null;
+      untracked(() =>
+        history.replaceState(history.state, '', linkWithoutStation(window.location.href)),
+      );
     });
     effect(() => {
       if (this.sharedStationId() || !this.pendingAutoplay() || !this.catalog.playbackReady())

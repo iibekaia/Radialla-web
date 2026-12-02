@@ -4,6 +4,7 @@ import {
   stationIdFromLink,
   stationLink,
   stationSlug,
+  linkWithoutStation,
   shareStationLink,
   facebookShareLink,
 } from './station-link.mjs';
@@ -59,6 +60,17 @@ test('shared links end with the readable station name without affecting the stat
   const georgian = stationLink('https://radialla.ge/#map', id, 'რადიო „იმედი“');
   assert.equal(new URL(georgian).searchParams.get('name'), 'რადიო-იმედი');
   assert.equal(new URL(georgian).hash, '#map');
+});
+
+test('clearing a replaced shared station keeps the rest of the page address', () => {
+  const shared = stationLink('https://radialla.ge/ka/?language=ka#map', id, 'Radio Fortuna');
+  assert.equal(linkWithoutStation(shared), 'https://radialla.ge/ka/?language=ka#map');
+  assert.equal(
+    linkWithoutStation(`https://radialla.ge/?station=${id}&name=Radio`),
+    'https://radialla.ge/',
+  );
+  assert.equal(stationIdFromLink(linkWithoutStation(shared)), null);
+  assert.equal(linkWithoutStation('https://radialla.ge/ka/'), 'https://radialla.ge/ka/');
 });
 
 test('station slugs collapse punctuation and stay short without splitting characters', () => {

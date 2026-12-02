@@ -1,6 +1,7 @@
 export function stationIdFromLink(href: string): string | null;
 export function stationSlug(name: string | null | undefined): string;
 export function stationLink(href: string, id: string, name?: string | null): string;
+export function linkWithoutStation(href: string): string;
 export function facebookShareLink(url: string): string;
 export function copyStationLink(
   url: string,
