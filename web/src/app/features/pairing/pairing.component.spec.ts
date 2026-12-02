@@ -4,7 +4,8 @@ import { PairingService } from '../../core/pairing/pairing.service';
 import { PairingComponent } from './pairing.component';
 
 const toDataURL = vi.hoisted(() => vi.fn());
-vi.mock('qrcode', () => ({ toDataURL }));
+// The production bundle exposes the CommonJS qrcode package only as its default export.
+vi.mock('qrcode', () => ({ default: { toDataURL } }));
 
 function fakePairing() {
   return {

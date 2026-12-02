@@ -1,3 +1,14 @@
+/**
+ * The qrcode package is CommonJS: a lazy import() in the production bundle exposes its API
+ * only as the default export, while other loaders may give named exports. The default is
+ * checked first because mocked modules throw when a missing named export is read.
+ */
+export function qrCodeApi(module) {
+  const api = typeof module?.default?.toDataURL === 'function' ? module.default : module;
+  if (typeof api?.toDataURL !== 'function') throw new Error('QR code library unavailable');
+  return api;
+}
+
 // In-app scanner payload. No durable device credential is included in the QR.
 export function pairingPayload(base, origin, code, expiresAt) {
   const url = new URL(base, origin);

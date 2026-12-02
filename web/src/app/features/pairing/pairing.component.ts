@@ -1,5 +1,6 @@
 import { Component, ElementRef, inject, signal, viewChild, effect } from '@angular/core';
 import { PairingService } from '../../core/pairing/pairing.service';
+import { qrCodeApi } from '../../core/pairing/pairing-qr.mjs';
 import { LocalizationService } from '../../core/localization/localization.service';
 import { IconComponent } from '../../shared/ui/icon.component';
 
@@ -32,8 +33,12 @@ export class PairingComponent {
         current = false;
       });
       void import('qrcode')
-        .then(({ toDataURL }) =>
-          toDataURL(payload, { width: 280, margin: 4, errorCorrectionLevel: 'M' }),
+        .then((module) =>
+          qrCodeApi(module).toDataURL(payload, {
+            width: 280,
+            margin: 4,
+            errorCorrectionLevel: 'M',
+          }),
         )
         .then((image) => {
           if (current) this.qrImage.set(image);
