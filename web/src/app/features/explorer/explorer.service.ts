@@ -18,6 +18,7 @@ import { COUNTRIES } from '../../shared/data/countries';
 import { overviewArea } from '../../core/catalog/viewport-catalog.mjs';
 import { stationIdFromLink } from '../../core/sharing/station-link.mjs';
 import {
+  areaStation,
   filterStations,
   startupStation,
   adjacentStation,
@@ -159,7 +160,8 @@ export class ExplorerService {
         this.manualPlayback = true;
         this.pendingAutoplay.set(false);
         this.sharedStationNotice.set(station ? '' : 'sharedStationUnavailable');
-        if (station) this.player.select(station);
+        // A browser that denies autoplay leaves the station selected with a "press play" hint.
+        if (station) void this.player.play(station);
       });
     });
     effect(() => {
@@ -181,14 +183,24 @@ export class ExplorerService {
     });
     effect(() => {
       if (!this.followArea() || !this.catalog.playbackReady()) return;
-      const first = this.visible()[0];
-      if (!first) return;
+      // visible() also changes with the area, filters and active station.
+      const visible = this.visible();
       untracked(() => {
+        // A station whose stream failed is not held; failover or the area picks another.
+        const current = this.player.message() === 'streamError' ? null : this.player.active();
+        const code = this.selectedCountry();
+        const station = areaStation(current, visible, {
+          country: COUNTRIES.find((c) => c.code === code),
+          favoriteIds: this.onlyFavorites() ? this.favorites.ids() : undefined,
+          area: this.area(),
+          countries: COUNTRIES,
+        });
+        if (!station) return;
         if (
-          this.player.active()?.id !== first.id ||
+          this.player.active()?.id !== station.id ||
           (!this.player.playing() && !this.player.loading())
         )
-          void this.player.play(first);
+          void this.player.play(station);
       });
     });
   }

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  areaStation,
+  stationInView,
   filterStations,
   startupStation,
   adjacentStation,
@@ -69,4 +71,41 @@ test('empty countries distinguish ongoing catalog loading from no available resu
   assert.equal(emptyStationMessage('Georgia', false, false, 4).key, 'emptySearch');
   assert.equal(emptyStationMessage('Georgia', true, false, 0).key, 'emptyFavorites');
   assert.equal(emptyStationMessage(undefined, false, false, 0).key, 'emptySearch');
+});
+
+const tbilisi = { ...stations[0], latitude: 41.7, longitude: 44.8 };
+const paris = { ...stations[1], latitude: 48.9, longitude: 2.4 };
+const caucasus = { south: 38, north: 45, west: 38, east: 50 };
+const atlantic = { south: 0, north: 10, west: -40, east: -30 };
+
+test('browsing the map keeps the current station until it leaves the visible area', () => {
+  const europe = { south: 35, north: 60, west: -10, east: 50 };
+  const view = (area) => ({ country: undefined, area, countries: [] });
+  // Zooming out lists another station first; it must not replace the playing one.
+  assert.equal(areaStation(tbilisi, [paris, tbilisi], view(europe)), tbilisi);
+  // A shared station missing from the loaded catalog is still held while on the map.
+  assert.equal(areaStation(tbilisi, [paris], view(europe)), tbilisi);
+  // Once it leaves the area, area playback moves on to the first listed station.
+  assert.equal(areaStation(paris, [tbilisi], view(caucasus)), tbilisi);
+  assert.equal(areaStation(null, [tbilisi], view(caucasus)), tbilisi);
+  assert.equal(areaStation(paris, [], view(caucasus)), undefined);
+});
+
+test('country and favorites views hold matching stations regardless of the map area', () => {
+  const base = { country: undefined, area: atlantic, countries: [] };
+  assert.equal(stationInView(tbilisi, base), false);
+  assert.equal(stationInView(tbilisi, { ...base, country: georgia }), true);
+  assert.equal(stationInView(tbilisi, { ...base, country: { code: 'FR', name: 'France' } }), false);
+  assert.equal(stationInView(tbilisi, { ...base, favoriteIds: ['ge-1'] }), true);
+  assert.equal(stationInView(tbilisi, { ...base, favoriteIds: ['fr'] }), false);
+  // Without coordinates a station is placed at its country's capital, as on the map.
+  const capitalOnly = { id: 'ge-x', countryCode: 'GE', streamUrl: 'https://example.com/x' };
+  const countries = [
+    { code: 'GE', name: 'Georgia', capital: { name: 'Tbilisi', latitude: 41.7, longitude: 44.8 } },
+  ];
+  assert.equal(stationInView(capitalOnly, { country: undefined, area: caucasus, countries }), true);
+  assert.equal(
+    stationInView(capitalOnly, { country: undefined, area: atlantic, countries }),
+    false,
+  );
 });
