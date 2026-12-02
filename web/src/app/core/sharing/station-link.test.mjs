@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   stationIdFromLink,
   stationLink,
+  stationSlug,
   shareStationLink,
   facebookShareLink,
 } from './station-link.mjs';
@@ -37,6 +38,36 @@ test('station links round-trip IDs and preserve static hosting paths and other U
   ]) {
     assert.equal(stationIdFromLink(url), null);
   }
+});
+
+test('shared links end with the readable station name without affecting the station ID', () => {
+  const url = new URL(
+    stationLink(
+      'https://radialla.ge/?station=old&name=Old-Radio&language=ka',
+      id,
+      'Radio Fortuna 105.5',
+    ),
+  );
+  assert.equal(url.search, `?language=ka&station=${id}&name=Radio-Fortuna-105-5`);
+  assert.equal(stationIdFromLink(url.href), id);
+  // A station without a usable name drops the previous station's name.
+  for (const name of [undefined, null, '', ' ~ ! ']) {
+    const plain = new URL(stationLink('https://radialla.ge/?station=old&name=Old', id, name));
+    assert.equal(plain.search, `?station=${id}`);
+  }
+  // Non-Latin names stay readable once decoded; the hash still comes after the query.
+  const georgian = stationLink('https://radialla.ge/#map', id, 'რადიო „იმედი“');
+  assert.equal(new URL(georgian).searchParams.get('name'), 'რადიო-იმედი');
+  assert.equal(new URL(georgian).hash, '#map');
+});
+
+test('station slugs collapse punctuation and stay short without splitting characters', () => {
+  assert.equal(stationSlug('  Radio   Tbilisi -- FM! '), 'Radio-Tbilisi-FM');
+  assert.equal(stationSlug('Ｒａｄｉｏ １'), 'Radio-1');
+  assert.equal(stationSlug('Radio & Rock / 24-7'), 'Radio-Rock-24-7');
+  assert.equal(stationSlug('a'.repeat(59) + ' bcd'), 'a'.repeat(59));
+  assert.equal(Array.from(stationSlug('🎵'.repeat(10) + 'რ'.repeat(100))).length, 60);
+  assert.equal(stationSlug(undefined), '');
 });
 
 test('sharing uses the native share sheet, handles cancellation, and falls back to copy', async () => {

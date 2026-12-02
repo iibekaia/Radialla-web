@@ -7,9 +7,26 @@ export function stationIdFromLink(href) {
   }
 }
 
-export function stationLink(href, id) {
+const MAX_SLUG_LENGTH = 60;
+
+/** Readable station name for the end of a link ("Radio Fortuna 105.5" → "Radio-Fortuna-105-5"). */
+export function stationSlug(name) {
+  const words = (name || '')
+    .normalize('NFKC')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '');
+  // Cut by code points so a non-Latin name never ends in half a character.
+  return Array.from(words).slice(0, MAX_SLUG_LENGTH).join('').replace(/-+$/, '');
+}
+
+/** The ID opens the station; the trailing name only makes the link readable when shared. */
+export function stationLink(href, id, name) {
   const url = new URL(href);
-  url.searchParams.set('station', id);
+  url.searchParams.delete('station');
+  url.searchParams.delete('name');
+  url.searchParams.append('station', id);
+  const slug = stationSlug(name);
+  if (slug) url.searchParams.append('name', slug);
   return url.href;
 }
 

@@ -59,7 +59,9 @@ export class MiniPlayerComponent implements AfterViewInit, OnDestroy {
   readonly manualShareLink = signal('');
   readonly facebookLink = computed(() => {
     const station = this.vm.selected();
-    return station ? facebookShareLink(stationLink(window.location.href, station.id)) : null;
+    return station
+      ? facebookShareLink(stationLink(window.location.href, station.id, station.name))
+      : null;
   });
   private pip?: PictureInPictureController;
   constructor() {
@@ -117,7 +119,7 @@ export class MiniPlayerComponent implements AfterViewInit, OnDestroy {
     this.sharing.set(true);
     this.shareStatus.set('');
     this.manualShareLink.set('');
-    const url = stationLink(window.location.href, station.id);
+    const url = stationLink(window.location.href, station.id, station.name);
     try {
       const result = copyOnly
         ? await copyStationLink(url)
