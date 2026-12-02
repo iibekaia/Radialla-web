@@ -1,3 +1,5 @@
+import { languagePath } from '../localization/localization.mjs';
+
 export function stationIdFromLink(href) {
   try {
     const id = new URL(href).searchParams.get('station');
@@ -36,6 +38,22 @@ export function linkWithoutStation(href) {
   url.searchParams.delete('station');
   url.searchParams.delete('name');
   return url.href;
+}
+
+/**
+ * The Node server's preview page for a station (/s/<language>/?station=…), or null without a
+ * server. Static hosting gives every station link one generic title; that page carries the
+ * verified station name for Facebook and forwards visitors to the station on the site.
+ */
+export function stationPreviewLink(serverBase, language, id, name, pageHref) {
+  if (typeof serverBase !== 'string' || !serverBase.trim()) return null;
+  try {
+    const base = new URL(serverBase.trim().replace(/\/?$/, '/'), pageHref);
+    if (base.protocol !== 'https:' && base.protocol !== 'http:') return null;
+    return stationLink(new URL('s' + languagePath('/', language), base).href, id, name);
+  } catch {
+    return null;
+  }
 }
 
 export function facebookShareLink(url) {

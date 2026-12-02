@@ -1,5 +1,7 @@
 import { createServer } from 'node:http';
 import { createStaticFiles } from './http/static-files.mjs';
+import { createSharePage } from './http/share-page.mjs';
+import { createStationNames } from './catalog/station-names.mjs';
 import { createMetadataProvider } from './metadata/stream-metadata.mjs';
 import { createStreamRelay } from './streaming/stream-relay.mjs';
 import { createPairingRoutes } from './pairing/routes.mjs';
@@ -11,6 +13,12 @@ export function createApp(stations, config = {}) {
   const mapPoints = config.mapPoints || createMapPointsIndex();
   const relay = createStreamRelay(config.streamRelay);
   const serveStatic = createStaticFiles(config.staticRoot);
+  const sharePage = createSharePage({
+    staticRoot: config.staticRoot,
+    // The public site that shared links open; it is the CORS web origin unless set separately.
+    siteUrl: config.siteUrl || config.webOrigin,
+    stationName: config.stationNames || createStationNames(stations),
+  });
   const coordinator = config.pairing?.coordinator || createPairingCoordinator();
   const pairing = createPairingRoutes({ ...config.pairing, coordinator });
   const server = createServer(async (req, res) => {
@@ -81,6 +89,7 @@ export function createApp(stations, config = {}) {
       } else res.end(index.body);
       return;
     }
+    if (await sharePage(requestUrl, res)) return;
     if (await serveStatic(requestUrl, res)) return;
     res.writeHead(404);
     res.end(JSON.stringify({ error: 'Not found' }));

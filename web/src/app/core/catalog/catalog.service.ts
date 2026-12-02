@@ -26,6 +26,8 @@ import {
 } from './viewport-catalog.mjs';
 export interface Config {
   apiBaseUrl: string;
+  /** Server for station link previews; defaults to apiBaseUrl (see server/http/share-page.mjs). */
+  shareBaseUrl: string;
   iosUrl: string;
   androidUrl: string;
 }
@@ -52,7 +54,12 @@ export class CatalogService {
   private mapPointsLoadedAt = 0;
   readonly playbackReady = signal(false);
   readonly isDemo = signal(true);
-  readonly config = signal<Config>({ apiBaseUrl: '', iosUrl: '', androidUrl: '' });
+  readonly config = signal<Config>({
+    apiBaseUrl: '',
+    shareBaseUrl: '',
+    iosUrl: '',
+    androidUrl: '',
+  });
   private started = false;
   private ready = false;
   private destroyed = false;
@@ -132,6 +139,7 @@ export class CatalogService {
         const c = await this.json('config.json');
         this.config.set({
           apiBaseUrl: typeof c.apiBaseUrl === 'string' ? c.apiBaseUrl : '',
+          shareBaseUrl: typeof c.shareBaseUrl === 'string' ? c.shareBaseUrl : '',
           iosUrl: this.storeUrl(c.iosUrl, 'apps.apple.com'),
           androidUrl: this.storeUrl(c.androidUrl, 'play.google.com'),
         });

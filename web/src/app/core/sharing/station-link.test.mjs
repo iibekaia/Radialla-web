@@ -7,6 +7,7 @@ import {
   linkWithoutStation,
   shareStationLink,
   facebookShareLink,
+  stationPreviewLink,
   xShareLink,
 } from './station-link.mjs';
 import { fetchRadioStation } from '../catalog/radio-browser.mjs';
@@ -20,6 +21,25 @@ test('Facebook sharing preserves the complete station link, including encoded st
   assert.equal(facebook.pathname, '/sharer/sharer.php');
   assert.equal(facebook.searchParams.get('u'), station);
   assert.equal(stationIdFromLink(facebook.searchParams.get('u')), 'რადიო & სხვა');
+});
+
+test('preview links use the configured server and the shown language', () => {
+  const page = 'https://radialla.ge/ru/?station=old#map';
+  assert.equal(
+    stationPreviewLink('https://api.example.app', 'ru', id, 'Hereti FM', page),
+    `https://api.example.app/s/ru/?station=${id}&name=Hereti-FM`,
+  );
+  assert.equal(
+    stationPreviewLink('https://share.example/', 'zh-Hans', 'demo-1', null, page),
+    'https://share.example/s/zh-hans/?station=demo-1',
+  );
+  // A same-origin API ("/") resolves against the current page.
+  assert.equal(
+    stationPreviewLink('/', 'ka', id, 'Radio', 'https://radialla-web.up.railway.app/en/'),
+    `https://radialla-web.up.railway.app/s/ka/?station=${id}&name=Radio`,
+  );
+  for (const base of ['', '  ', null, undefined, 'javascript:alert(1)'])
+    assert.equal(stationPreviewLink(base, 'ru', id, 'Radio', page), null, String(base));
 });
 
 test('X sharing attaches the complete station link and the station name as post text', () => {

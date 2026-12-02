@@ -18,6 +18,7 @@ import {
   facebookShareLink,
   shareStationLink,
   stationLink,
+  stationPreviewLink,
   xShareLink,
 } from '../../core/sharing/station-link.mjs';
 import { MediaSessionController } from '../../core/playback/media-session.mjs';
@@ -65,8 +66,19 @@ export class MiniPlayerComponent implements AfterViewInit, OnDestroy {
   });
   readonly socialLinks = computed(() => {
     const url = this.sharedLink();
-    const name = this.vm.selected()?.name;
-    return url ? { facebook: facebookShareLink(url), x: xShareLink(url, name) } : null;
+    const station = this.vm.selected();
+    if (!url || !station) return null;
+    // Facebook takes the title only from the linked page, so it gets the server's preview page
+    // with the station name; X carries the name in the post text and keeps the site link.
+    const { shareBaseUrl, apiBaseUrl } = this.vm.catalog.config();
+    const preview = stationPreviewLink(
+      shareBaseUrl || apiBaseUrl,
+      this.vm.i18n.language(),
+      station.id,
+      station.name,
+      window.location.href,
+    );
+    return { facebook: facebookShareLink(preview || url), x: xShareLink(url, station.name) };
   });
   private pip?: PictureInPictureController;
   constructor() {
