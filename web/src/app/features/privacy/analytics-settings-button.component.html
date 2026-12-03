@@ -1,0 +1,12 @@
+<button
+  type="button"
+  class="analytics-settings"
+  [id]="buttonId"
+  [attr.aria-label]="i18n.t('analyticsSettings')"
+  [title]="i18n.t('analyticsSettings')"
+  [attr.aria-expanded]="consent.bannerVisible()"
+  [attr.aria-controls]="consent.bannerVisible() ? bannerId : null"
+  (click)="toggle()"
+>
+  <app-privacy-icon />
+</button>

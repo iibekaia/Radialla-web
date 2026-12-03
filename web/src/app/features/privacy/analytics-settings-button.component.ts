@@ -12,46 +12,8 @@ import {
   selector: 'app-analytics-settings-button',
   standalone: true,
   imports: [PrivacyIconComponent],
-  template: `<button
-    type="button"
-    class="analytics-settings"
-    [id]="buttonId"
-    [attr.aria-label]="i18n.t('analyticsSettings')"
-    [title]="i18n.t('analyticsSettings')"
-    [attr.aria-expanded]="consent.bannerVisible()"
-    [attr.aria-controls]="consent.bannerVisible() ? bannerId : null"
-    (click)="toggle()"
-  >
-    <app-privacy-icon />
-  </button>`,
-  styles: [
-    `
-      :host {
-        display: inline-flex;
-      }
-      .analytics-settings {
-        display: grid;
-        place-items: center;
-        width: 34px;
-        height: 38px;
-        padding: 0;
-        border: 0;
-        border-radius: 10px;
-        color: var(--text);
-        background: color-mix(in srgb, var(--text) 5%, var(--surface));
-      }
-      .analytics-settings:hover {
-        background: color-mix(in srgb, var(--text) 9%, var(--surface));
-      }
-      .analytics-settings[aria-expanded='true'] {
-        color: var(--accent);
-      }
-      app-privacy-icon {
-        width: 19px;
-        height: 19px;
-      }
-    `,
-  ],
+  templateUrl: './analytics-settings-button.component.html',
+  styleUrl: './analytics-settings-button.component.css',
 })
 export class AnalyticsSettingsButtonComponent {
   readonly consent = inject(AnalyticsConsentService);
