@@ -1,6 +1,7 @@
 import { readPlaybackResume, writePlaybackResume } from './playback-resume.mjs';
 import { PassportService } from '../passport/passport.service';
-import { Injectable, OnDestroy, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, OnDestroy, computed, effect, inject, signal, untracked } from '@angular/core';
+import { RADIO_PREFIX } from '@radialla/contracts';
 import { AudioSession, PlaybackStatus } from './audio-session.mjs';
 import { NowPlayingService } from './now-playing.service';
 import { CatalogService } from '../catalog/catalog.service';
@@ -55,6 +56,15 @@ export class PlaybackService implements OnDestroy {
   });
 
   constructor() {
+    effect(() => {
+      const active = this.active();
+      if (!active?.id.startsWith(RADIO_PREFIX) || !this.catalog.community.loaded()) return;
+      if (!this.catalog.community.stations().some((station) => station.id === active.id))
+        untracked(() => {
+          this.pause();
+          this.active.set(null);
+        });
+    });
     let revision = -1;
     effect(() => {
       const command = this.pairing.remotePlayback();
@@ -107,12 +117,13 @@ export class PlaybackService implements OnDestroy {
   select(station: Station) {
     this.pause();
     this.active.set(station);
+    if (station.status === 'not-broadcasting') this.message.set('notBroadcasting');
   }
 
   async play(station: Station) {
     this.select(station);
     if (!station.streamUrl) {
-      this.message.set('missingStream');
+      this.message.set(station.status === 'not-broadcasting' ? 'notBroadcasting' : 'missingStream');
       return;
     }
     try {

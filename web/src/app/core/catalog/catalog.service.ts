@@ -1,4 +1,6 @@
 import { DestroyRef, Injectable, inject, signal, computed } from '@angular/core';
+import { RADIO_PREFIX } from '@radialla/contracts';
+import { CommunityCatalogService } from './community-catalog.service';
 import { CatalogCacheService } from './catalog-cache.service';
 import { LocalizationService } from '../localization/localization.service';
 import { CountryLocationService } from '../localization/country-location.service';
@@ -33,7 +35,9 @@ export interface Config {
 }
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
-  readonly stations = signal<Station[]>([]);
+  private readonly catalogStations = signal<Station[]>([]);
+  readonly community = inject(CommunityCatalogService);
+  readonly stations = computed(() => [...this.catalogStations(), ...this.community.stations()]);
   private readonly i18n = inject(LocalizationService);
   private readonly location = inject(CountryLocationService);
   private readonly cache = inject(CatalogCacheService);
@@ -60,6 +64,7 @@ export class CatalogService {
     iosUrl: '',
     androidUrl: '',
   });
+  readonly studioUrl = computed(() => this.config().apiBaseUrl.replace(/\/$/, '') + '/studio/');
   private started = false;
   private ready = false;
   private destroyed = false;
@@ -126,7 +131,7 @@ export class CatalogService {
       const saved = this.cache.read();
       if (saved) {
         if (saved.stations.length) {
-          this.stations.set(saved.stations);
+          this.catalogStations.set(saved.stations.filter((s) => !s.id.startsWith(RADIO_PREFIX)));
           this.isDemo.set(!saved.stations.some((s) => s.streamUrl));
           this.status.set({ key: 'cached' });
         }
@@ -136,7 +141,7 @@ export class CatalogService {
       if (!this.stations().length) {
         try {
           const demo = await this.json('stations.json');
-          if (validStationCatalog(demo)) this.stations.set(demo);
+          if (validStationCatalog(demo)) this.catalogStations.set(demo);
         } catch {}
       }
       try {
@@ -148,6 +153,7 @@ export class CatalogService {
           androidUrl: this.storeUrl(c.androidUrl, 'play.google.com'),
         });
       } catch {}
+      void this.community.connect(this.config().apiBaseUrl);
       this.playbackReady.set(true);
       // Positions arrive in the background; the country overview is shown until then.
       void this.refreshMapPoints();
@@ -191,6 +197,10 @@ export class CatalogService {
     }
   }
   async findStation(id: string): Promise<Station | null> {
+    if (id.startsWith(RADIO_PREFIX)) {
+      await this.community.refresh();
+      return this.community.stations().find((s) => s.id === id) || null;
+    }
     const cached = this.stations().find((station) => station.id === id);
     if (cached) return cached;
     try {
@@ -202,7 +212,9 @@ export class CatalogService {
   /** Keeps stations resolved outside the viewport (synced favorites) listed and cached. */
   retain(found: Station[]) {
     const known = new Set(this.stations().map((station) => station.id));
-    const fresh = found.filter((station) => !known.has(station.id));
+    const fresh = found.filter(
+      (station) => !known.has(station.id) && !station.id.startsWith(RADIO_PREFIX),
+    );
     if (this.destroyed || !fresh.length) return;
     this.merge(fresh);
     this.persist();
@@ -259,19 +271,19 @@ export class CatalogService {
   private replaceCountry(entry: CatalogEntry, page: Station[]) {
     const existing = this.isDemo()
       ? []
-      : this.stations().filter((s) =>
+      : this.catalogStations().filter((s) =>
           s.countryCode ? s.countryCode !== entry.code : s.country !== entry.name,
         );
     const merged = new Map(existing.map((s) => [s.id, s]));
     for (const station of page) merged.set(station.id, station);
-    this.stations.set([...merged.values()]);
+    this.catalogStations.set([...merged.values()]);
     this.isDemo.set(false);
   }
   private merge(page: Station[]) {
     if (!page.length) return;
-    const merged = new Map((this.isDemo() ? [] : this.stations()).map((s) => [s.id, s]));
+    const merged = new Map((this.isDemo() ? [] : this.catalogStations()).map((s) => [s.id, s]));
     for (const station of page) merged.set(station.id, station);
-    this.stations.set([...merged.values()]);
+    this.catalogStations.set([...merged.values()]);
     this.isDemo.set(false);
   }
   private persistPending = false;
@@ -291,7 +303,7 @@ export class CatalogService {
     this.persistPending = false;
     this.cache.write({
       version: 3,
-      stations: this.stations(),
+      stations: this.catalogStations(),
       countries: this.freshness,
       index: this.index(),
     });

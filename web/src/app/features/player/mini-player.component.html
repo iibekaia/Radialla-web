@@ -154,7 +154,7 @@
         [attr.aria-label]="
           vm.i18n.t(vm.player.playing() || vm.player.loading() ? 'პაუზა' : 'დაკვრა')
         "
-        [disabled]="!vm.selected()"
+        [disabled]="!vm.selected() || vm.selected()?.status === 'not-broadcasting'"
         (click)="vm.togglePlayback()"
       >
         @if (vm.player.loading()) {

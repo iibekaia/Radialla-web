@@ -42,6 +42,9 @@
             ><strong>{{ s.name }}</strong
             ><span class="station-detail"
               >{{ vm.i18n.country(s.country, s.countryCode) }}
+              @if (s.status === 'not-broadcasting') {
+                <span class="frequency">{{ vm.i18n.t('notBroadcasting') }}</span>
+              }
               @if (s.frequency) {
                 <span class="frequency">{{ s.frequency }} FM</span>
               }

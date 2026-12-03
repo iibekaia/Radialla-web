@@ -1,0 +1,244 @@
+<div class="min-h-screen lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
+  <aside
+    class="flex flex-col border-b border-stone-200/80 bg-white px-5 py-5 lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-b-0 lg:px-6 lg:py-8"
+  >
+    <a href="/studio/" class="flex items-center gap-3 text-stone-950"
+      ><span class="brand-mark" aria-hidden="true"
+        ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <path d="M4 8h16v12H4zM4 8l14-5M7 12h5M7 16h2" />
+          <circle cx="17" cy="15" r="2" /></svg></span
+      ><span class="text-xl font-bold tracking-tight"
+        >Radialla<span
+          class="ml-2 rounded-md bg-stone-100 px-2 py-1 text-xs font-medium text-stone-600"
+          >STUDIO</span
+        ></span
+      ></a
+    >
+    <nav class="mt-7 flex gap-2 lg:mt-12 lg:flex-col" aria-label="მთავარი მენიუ">
+      <button type="button" class="nav-item active" (click)="creating.set(false)">
+        <span aria-hidden="true">◫</span> ჩემი რადიოები
+      </button>
+      <a href="/" class="nav-item"><span aria-hidden="true">◎</span> რადიოების მოსმენა</a>
+    </nav>
+    <div class="mt-auto hidden pt-10 lg:block">
+      <div class="rounded-2xl bg-stone-50 p-4">
+        <span class="eyebrow">შენი ხმა მნიშვნელოვანია</span>
+        <p class="mt-3 text-sm leading-7 text-stone-500">
+          შექმენი ადგილი შენი მუსიკისა და იდეებისთვის.
+        </p>
+      </div>
+      <p class="mt-5 text-xs text-stone-400">© Radialla Studio</p>
+    </div>
+  </aside>
+  <div class="min-w-0">
+    <header
+      class="flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-stone-200/80 bg-white/75 px-5 py-4 sm:px-9 lg:px-12"
+    >
+      <span class="text-sm text-stone-500"
+        >შენი შემოქმედებითი სივრცე
+        <span class="ml-2 rounded-full border border-stone-200 px-2 py-0.5 text-xs"
+          >BETA</span
+        ></span
+      >
+      @if (store.user(); as user) {
+        <div class="flex items-center gap-3">
+          <span
+            class="grid size-9 place-items-center rounded-full bg-orange-100 text-sm font-semibold text-orange-800"
+            >{{ user.name.slice(0, 1) }}</span
+          ><span class="max-w-40 truncate text-sm font-medium">{{ user.name }}</span
+          ><button
+            class="text-sm text-stone-500 hover:text-stone-950"
+            [disabled]="store.busy()"
+            (click)="store.logout(); creating.set(false)"
+          >
+            გასვლა
+          </button>
+        </div>
+      }
+    </header>
+    <main class="mx-auto max-w-7xl px-5 py-8 sm:px-9 lg:px-12 lg:py-10">
+      @if (store.error()) {
+        <div
+          role="alert"
+          class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-800"
+        >
+          {{ store.error() }}
+        </div>
+      }
+      @if (store.notice()) {
+        <div
+          role="status"
+          class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900"
+        >
+          {{ store.notice() }}
+        </div>
+      }
+      @if (!store.ready()) {
+        <div class="panel p-12 text-center text-stone-500" role="status">Studio იტვირთება…</div>
+      } @else if (!store.user()) {
+        <div class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
+          <section
+            class="intro-card relative overflow-hidden rounded-3xl bg-stone-950 p-7 text-white sm:p-10"
+          >
+            <span class="text-xs font-semibold tracking-[0.2em] text-orange-300"
+              >RAD I ALL A · CREATOR SPACE</span
+            >
+            <h1
+              class="mt-9 max-w-lg text-4xl leading-tight font-semibold tracking-tight sm:text-5xl"
+            >
+              შენი ხმა.<br /><span class="text-orange-400">შენი რადიო.</span>
+            </h1>
+            <p class="mt-6 max-w-md text-base leading-8 text-stone-300">
+              ყველა რადიო იდეით იწყება. შექმენი შენი პროფილი და დაიკავე ადგილი Radialla-ს რუკაზე.
+            </p>
+            <div class="waveform my-12" aria-hidden="true">
+              @for (
+                height of [
+                  22, 40, 30, 65, 42, 86, 56, 100, 67, 42, 80, 54, 96, 63, 35, 72, 46, 88, 50, 31,
+                  60, 40, 20,
+                ];
+                track $index
+              ) {
+                <i [style.height.%]="height"></i>
+              }
+            </div>
+            <div class="grid gap-5 border-t border-white/15 pt-7 sm:grid-cols-3">
+              <div>
+                <strong class="text-sm">შექმენი პროფილი</strong>
+                <p class="mt-2 text-sm leading-6 text-stone-400">სახელი, ხასიათი და ამბავი.</p>
+              </div>
+              <div>
+                <strong class="text-sm">გამოჩნდი რუკაზე</strong>
+                <p class="mt-2 text-sm leading-6 text-stone-400">შენი ადგილი რადიოებს შორის.</p>
+              </div>
+              <div>
+                <strong class="text-sm">მოემზადე ეთერისთვის</strong>
+                <p class="mt-2 text-sm leading-6 text-stone-400">მაუწყებლობა შემდეგ ეტაპზე.</p>
+              </div>
+            </div>
+          </section>
+          <studio-auth />
+        </div>
+      } @else if (creating()) {
+        <div class="mb-8">
+          <button
+            type="button"
+            class="mb-5 text-sm text-stone-500 hover:text-stone-950"
+            [disabled]="store.busy()"
+            (click)="creating.set(false)"
+          >
+            ჩემი რადიოები
+          </button>
+          <h1 class="text-3xl font-semibold tracking-tight">ახალი რადიო</h1>
+          <p class="mt-3 text-sm leading-7 text-stone-500">
+            შექმენი პროფილი. ვარსკვლავით მონიშნული ველები სავალდებულოა.
+          </p>
+        </div>
+        <studio-radio-form (cancel)="creating.set(false)" (saved)="creating.set(false)" />
+      } @else {
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <span class="eyebrow">შენი სივრცე</span>
+            <h1 class="mt-3 text-3xl font-semibold tracking-tight">ჩემი რადიოები</h1>
+            <p class="mt-3 text-sm leading-7 text-stone-500">ყველა შენი იდეა, ერთ სივრცეში.</p>
+          </div>
+          <button
+            type="button"
+            class="primary-button"
+            [disabled]="store.busy() || store.radios().length >= 5"
+            (click)="newRadio()"
+          >
+            <span aria-hidden="true">＋</span> ახალი რადიო
+          </button>
+        </div>
+        <section class="mb-8 grid gap-4 sm:grid-cols-3" aria-label="შეჯამება">
+          <div class="panel p-5">
+            <p class="text-sm text-stone-500">შენი რადიოები</p>
+            <p class="mt-3 text-3xl font-semibold">
+              {{ store.radios().length
+              }}<span class="ml-2 text-sm font-normal text-stone-400">/ 5</span>
+            </p>
+          </div>
+          <div class="panel p-5">
+            <p class="text-sm text-stone-500">კატალოგში</p>
+            <p class="mt-3 text-3xl font-semibold">{{ store.radios().length }}</p>
+          </div>
+          <div class="panel p-5">
+            <p class="text-sm text-stone-500">მაუწყებლობა</p>
+            <p class="mt-4 text-base font-medium text-stone-600">შემდეგ ეტაპზე</p>
+          </div>
+        </section>
+        @if (store.radios().length) {
+          <div class="grid gap-6 md:grid-cols-2 2xl:grid-cols-3">
+            @for (radio of store.radios(); track radio.id) {
+              <studio-radio-card
+                [radio]="radio"
+                [busy]="store.busy()"
+                (remove)="requestDelete($event)"
+              />
+            }
+          </div>
+        } @else {
+          <section
+            class="panel grid min-h-96 place-items-center border-dashed px-6 py-12 text-center"
+          >
+            <div class="max-w-md">
+              <span
+                class="mx-auto grid size-20 place-items-center rounded-3xl bg-orange-50 text-4xl text-orange-600"
+                aria-hidden="true"
+                >◎</span
+              >
+              <h2 class="mt-6 text-xl font-semibold">ყველაფერი პირველი რადიოთი იწყება</h2>
+              <p class="mt-3 text-sm leading-7 text-stone-500">
+                დაარქვი სახელი, გაგვაცანი შენი იდეა და დაამატე რუკაზე. შენი მომავალი ეთერის სახლი
+                უკვე მზად იქნება.
+              </p>
+              <button
+                type="button"
+                class="primary-button mt-7"
+                [disabled]="store.busy()"
+                (click)="newRadio()"
+              >
+                შექმენი პირველი რადიო
+              </button>
+            </div>
+          </section>
+        }
+        <p class="mt-7 text-sm leading-7 text-stone-500">
+          რადიოები საჯაროდ ჩანს. აუდიოს ატვირთვა და მაუწყებლობა მოგვიანებით დაემატება.
+        </p>
+      }
+    </main>
+  </div>
+</div>
+<dialog
+  #deleteDialog
+  class="delete-dialog panel max-w-md p-7"
+  (cancel)="store.busy() ? $event.preventDefault() : pendingDelete.set(null)"
+>
+  <h2 class="text-xl font-semibold">წავშალოთ რადიო?</h2>
+  <p class="mt-4 text-sm leading-7 text-stone-600">
+    „{{ pendingDelete()?.name }}“ წაიშლება შენი კაბინეტიდან, საჯარო სიიდან და რუკიდან. ამ მოქმედების
+    გაუქმება შეუძლებელია.
+  </p>
+  @if (store.error()) {
+    <p role="alert" class="mt-4 text-sm text-red-700">{{ store.error() }}</p>
+  }
+  <div class="mt-7 flex justify-end gap-3">
+    <button
+      type="button"
+      class="secondary-button"
+      [disabled]="store.busy()"
+      (click)="deleteDialog.close(); pendingDelete.set(null)"
+    >
+      გაუქმება</button
+    ><button
+      type="button"
+      class="danger-button"
+      [disabled]="store.busy()"
+      (click)="confirmDelete()"
+    >
+      {{ store.busy() ? 'იშლება…' : 'წაშლა' }}
+    </button>
+  </div>
+</dialog>

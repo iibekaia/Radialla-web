@@ -1,10 +1,30 @@
-# Radialla web + API
+# Radialla platform · Nx monorepo
 
-Angular 21 standalone UI and a Node.js 22 HTTP API. Existing iOS source is unchanged.
+Angular 21 listener app and creator Studio, a Node.js 22 HTTP API, and shared contracts managed by Nx. Existing iOS source is unchanged.
+
+## Creator Studio
+
+The existing listener app stays in `web/`; `studio/` is a separate Angular application using Tailwind CSS 4, standalone OnPush components, signals and typed reactive forms. `server/studio/` separates HTTP routes, account/radio use cases and SQLite persistence. `libs/contracts/` contains the shared registration schema, country codes and public projection; applications never import each other's runtime code.
+
+`npm run build` builds both frontends through Nx. `npm start` serves the listener at `http://localhost:3000/` and Studio at `http://localhost:3000/studio/`. For development use `npm run dev:all` (API :3000, listener :4200, Studio :4201/studio/), or run `npm start`, `npm run dev`, and `npm run dev:studio` in separate terminals. `node scripts/run-nx.mjs show projects` lists the Nx projects; `node scripts/run-nx.mjs graph` opens the dependency graph. The launcher uses in-process plugins on Windows to avoid named-pipe length limits in OneDrive/non-Latin checkout paths. Nx Cloud is not enabled.
+
+Owners can register/sign in and create up to five radio profiles with identity, description, genre, language, country, city, private contact/address, timezone, optional HTTPS website/logo URL, required numeric coordinates and explicit public-location consent. Profiles publish immediately in the public listener catalog/map. They have `status: "not-broadcasting"` and `streamUrl: null`: playback is disabled. Audio uploads, scheduling and broadcasting are deliberately deferred. Only the authenticated owner can permanently delete their profiles, after a confirmation dialog. Public responses omit private contacts and addresses. Studio currently uses Georgian copy; the listener status/action strings cover its existing eight languages.
+
+Public `/api/community-stations` responses are not cached. `/api/community-events` sends bounded server-sent event notifications on create/delete; the web refreshes the catalog on these events, browser reconnection, and returning to a visible tab. A minute refresh is the fallback if events are unavailable. Registered profiles remain separate from cached upstream/demo stations, so country refreshes cannot overwrite them and deletions remove them. Browser-local favorites and backend-independent listening remain available.
+
+### Storage and deployment
+
+Node **22.13+ in the 22.x series** is required for built-in `node:sqlite` without an opt-in flag. `STUDIO_DB_PATH` defaults to `data/studio.sqlite`. The API persists accounts, password hashes, expiring sessions and radio profiles. Passwords use salted asynchronous scrypt; only hashes of session tokens are stored. Sessions use HttpOnly, SameSite=Lax cookies, additionally Secure in production, and expire after seven days. JSON-only writes, origin checks, bounded requests, rate limits and owner checks protect mutation endpoints. Password reset and email verification are not implemented in this first version.
+
+**Mount a persistent volume before hosting real user registrations.** With Docker/Railway, mount it at `/app/data` (writable by the `node` user), or set `STUDIO_DB_PATH` to a writable volume path. Without a volume a container replacement can discard accounts/profiles. Use one API service instance in this MVP: SQLite and in-process catalog notifications are not a shared multi-instance backend. Back up the database using SQLite-aware tooling. The Dockerfile builds and serves both apps.
+
+Serve Studio from the same HTTPS origin as the API at `/studio/`, including when the listener is hosted separately on GitHub Pages. The listener's Studio link follows its configured `apiBaseUrl`. `STUDIO_ORIGIN` optionally allows the local Studio dev origin (`http://localhost:4201` by default); `WEB_ORIGIN` continues to allow the listener origin. Keep `NODE_ENV=production` in hosting to enable Secure cookies. Studio's `public/config.json` normally keeps an empty `apiBaseUrl` to use its own origin; cross-site cookie hosting is intentionally unsupported.
+
+Framework references: [Nx with existing npm workspaces](https://nx.dev/docs/kb/adding-to-monorepo), [Angular typed forms](https://angular.dev/guide/forms/typed-forms), [Tailwind with Angular](https://tailwindcss.com/docs/installation/framework-guides/angular), [Node SQLite](https://nodejs.org/docs/latest-v22.x/api/sqlite.html).
 
 ## Local development
 
-From the `radialla-web/` project root, using Node 22.12 or newer in the 22.x series:
+From the `radialla-web/` project root, using Node 22.13 or newer in the 22.x series:
 
 ```sh
 npm ci
@@ -24,7 +44,7 @@ Open http://localhost:3000. The Node server serves Angular assets plus `/api/hea
 
 Configuration lives in `web/public/config.json`. `/` uses the same-origin API. Empty `apiBaseUrl` disables API access; an absolute HTTPS API URL allows separate hosting (set server `WEB_ORIGIN` to the exact frontend origin). Optional `shareBaseUrl` names the Node server used for Facebook station previews (for example a `share.radialla.ge` custom domain on Railway); it defaults to `apiBaseUrl`. Store URLs remain reserved configuration fields; no download buttons are currently shown. No Android application is implemented here.
 
-`web/public/stations.json` remains a backend-independent demo fallback. Country counts and station details are requested directly from Radio Browser over HTTPS, with mirror failover and a bounded local cache. See https://docs.radio-browser.info/ for the upstream API contract. Browser codec support and stream availability vary. The backend currently serves a bundled catalog; there is no database, authentication or user synchronization. The browser loads the upstream catalog independently of this server.
+`web/public/stations.json` remains a backend-independent demo fallback. Country counts and station details are requested directly from Radio Browser over HTTPS, with mirror failover and a bounded local cache. See https://docs.radio-browser.info/ for the upstream API contract. Browser codec support and stream availability vary. The backend serves the bundled catalog and persistent Studio registrations through separate endpoints. The browser loads the upstream catalog independently of this server; creator profiles are merged separately.
 
 ## Railway deployment
 

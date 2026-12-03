@@ -27,10 +27,17 @@ function collect(directory) {
 
 collect(resolve(root, 'web/src'));
 collect(resolve(root, 'server'));
+collect(resolve(root, 'studio/src'));
+collect(resolve(root, 'libs'));
 
 function dependency(file, specifier) {
-  if (!specifier.startsWith('.')) return null;
-  const base = resolve(dirname(file), specifier);
+  if (!specifier.startsWith('.') && !specifier.startsWith('@radialla/')) return null;
+  const base =
+    specifier === '@radialla/contracts'
+      ? resolve(root, 'libs/contracts/src/index.mjs')
+      : specifier.startsWith('@radialla/')
+        ? resolve(root, specifier.slice('@radialla/'.length))
+        : resolve(dirname(file), specifier);
   const target = [base, base + '.ts', base + '.mjs', base + '.json'].find((file) =>
     existsSync(file),
   );
@@ -40,15 +47,21 @@ function dependency(file, specifier) {
   }
   const from = local(file);
   const to = local(target);
-  if (from.startsWith('web/src/app/shared/') && /^web\/src\/app\/(core|features)\//.test(to))
-    problems.push(`${from}: shared must not depend on core or features (${to})`);
-  if (from.startsWith('web/src/app/core/') && /^web\/src\/app\/(features|shared\/ui)\//.test(to))
-    problems.push(`${from}: core must not depend on presentation (${to})`);
+  const application = (path) => /^(web|studio|server)\//.exec(path)?.[1];
+  if (application(from) && application(to) && application(from) !== application(to))
+    problems.push(`${from}: runtime code must not import another application (${to})`);
+  if (from.startsWith('libs/') && application(to))
+    problems.push(`${from}: libraries must not depend on applications (${to})`);
   if (
-    (from.startsWith('server/') && to.startsWith('web/')) ||
-    (from.startsWith('web/src/') && to.startsWith('server/'))
+    /^(web|studio)\/src\/app\/shared\//.test(from) &&
+    /^(web|studio)\/src\/app\/(core|features)\//.test(to)
   )
-    problems.push(`${from}: runtime code must not import the other application (${to})`);
+    problems.push(`${from}: shared must not depend on core or features (${to})`);
+  if (
+    /^(web|studio)\/src\/app\/core\//.test(from) &&
+    /^(web|studio)\/src\/app\/(features|shared\/ui)\//.test(to)
+  )
+    problems.push(`${from}: core must not depend on presentation (${to})`);
   return target;
 }
 
@@ -60,7 +73,7 @@ for (const file of files) {
     true,
   );
   const edges = [];
-  if (local(file).startsWith('web/src/app/core/') && /@Component\s*\(/.test(source.text))
+  if (/^(web|studio)\/src\/app\/core\//.test(local(file)) && /@Component\s*\(/.test(source.text))
     problems.push(`${local(file)}: components belong in features or shared/ui`);
   function visit(node) {
     if (

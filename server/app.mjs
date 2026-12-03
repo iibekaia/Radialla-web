@@ -8,7 +8,20 @@ import { createPairingRoutes } from './pairing/routes.mjs';
 import { createPairingCoordinator } from './pairing/coordinator.mjs';
 import { attachPairingWebSocket } from './pairing/websocket.mjs';
 import { createMapPointsIndex } from './catalog/map-points.mjs';
+import { createStudioRepository } from './studio/repository.mjs';
+import { createStudioService } from './studio/service.mjs';
+import { createStudioRoutes } from './studio/routes.mjs';
+import { createCommunityRoutes } from './studio/catalog-routes.mjs';
 export function createApp(stations, config = {}) {
+  const repository = config.studioRepository || createStudioRepository();
+  const studio = createStudioService(repository);
+  const studioRoutes = createStudioRoutes(studio, {
+    webOrigin: config.webOrigin,
+    studioOrigin: config.studioOrigin,
+    secureCookies: config.secureCookies ?? true,
+  });
+  const communityRoutes = createCommunityRoutes(studio);
+  const serveStudio = createStaticFiles(config.studioRoot);
   const metadata = config.metadataProvider || createMetadataProvider();
   const mapPoints = config.mapPoints || createMapPointsIndex();
   const relay = createStreamRelay(config.streamRelay);
@@ -17,8 +30,11 @@ export function createApp(stations, config = {}) {
     staticRoot: config.staticRoot,
     // The public site that shared links open; it is the CORS web origin unless set separately.
     siteUrl: config.siteUrl || config.webOrigin,
-    stationName: config.stationNames || createStationNames(stations),
+    stationName:
+      config.stationNames ||
+      ((id) => studio.publicStations().find((s) => s.id === id)?.name || catalogNames(id)),
   });
+  const catalogNames = createStationNames(stations);
   const coordinator = config.pairing?.coordinator || createPairingCoordinator();
   const pairing = createPairingRoutes({ ...config.pairing, coordinator });
   const server = createServer(async (req, res) => {
@@ -30,6 +46,10 @@ export function createApp(stations, config = {}) {
     }
     const requestUrl = new URL(req.url, 'http://localhost');
     const path = requestUrl.pathname;
+    if (path.startsWith('/api/studio/')) {
+      await studioRoutes(req, res, path);
+      return;
+    }
     if (path.startsWith('/api/pairing/')) {
       await pairing(req, res, path, config.webOrigin);
       return;
@@ -38,6 +58,17 @@ export function createApp(stations, config = {}) {
       res.writeHead(405, { Allow: 'GET' });
       res.end(JSON.stringify({ error: 'Method not allowed' }));
       return;
+    }
+    if (communityRoutes(req, res, path)) return;
+    if (path === '/studio') {
+      res.writeHead(301, { Location: '/studio/' });
+      res.end();
+      return;
+    }
+    if (path.startsWith('/studio/')) {
+      const studioUrl = new URL(requestUrl);
+      studioUrl.pathname = path.slice('/studio'.length);
+      if (await serveStudio(studioUrl, res)) return;
     }
     if (path === '/api/stream') {
       await relay(requestUrl.searchParams.get('station') || '', res);
@@ -95,5 +126,6 @@ export function createApp(stations, config = {}) {
     res.end(JSON.stringify({ error: 'Not found' }));
   });
   attachPairingWebSocket(server, coordinator, config.webOrigin);
+  server.once('close', () => repository.close());
   return server;
 }

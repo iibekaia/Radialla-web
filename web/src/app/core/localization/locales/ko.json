@@ -165,5 +165,7 @@
   "idleMessage": "30분 동안 활동이 없어 재생이 일시 중지되었습니다. 계속하시겠어요?",
   "idleContinue": "계속 듣기",
   "badgeEarned": "새 배지를 받았어요!",
-  "badgeEarnedMessage": "%@의 라디오를 처음 들었어요. 라디오 여권에 새 국가가 추가되었어요."
+  "badgeEarnedMessage": "%@의 라디오를 처음 들었어요. 라디오 여권에 새 국가가 추가되었어요.",
+  "notBroadcasting": "방송 준비 중",
+  "creatorStudio": "라디오 만들기"
 }

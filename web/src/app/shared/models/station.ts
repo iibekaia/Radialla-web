@@ -10,4 +10,5 @@ export interface Station {
   streamUrl: string | null;
   latitude?: number;
   longitude?: number;
+  status?: 'not-broadcasting';
 }

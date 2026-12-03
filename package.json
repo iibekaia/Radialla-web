@@ -3,22 +3,27 @@
   "private": true,
   "workspaces": [
     "web",
-    "server"
+    "server",
+    "studio",
+    "libs/*"
   ],
   "scripts": {
-    "build": "npm run build -w web",
+    "build": "node scripts/run-nx.mjs run-many -t build --projects=web,studio",
     "start": "npm start -w server",
-    "dev": "npm run start -w web",
-    "test": "npm run check:architecture && npm run test:node && npm run test -w web",
+    "dev": "node scripts/run-nx.mjs run web:start",
+    "test": "npm run check:architecture && npm run test:node && node scripts/run-nx.mjs run-many -t test --projects=web,studio",
     "test:node": "node scripts/run-node-tests.mjs",
     "check:architecture": "node scripts/check-architecture.mjs",
-    "format": "prettier --write \"web/src/**/*.{ts,mts,mjs,html,css}\" \"web/scripts/**/*.mjs\" \"server/**/*.mjs\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\"",
-    "format:check": "prettier --check \"web/src/**/*.{ts,mts,mjs,html,css}\" \"web/scripts/**/*.mjs\" \"server/**/*.mjs\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\""
+    "format": "prettier --write \"web/src/**/*.{ts,mts,mjs,html,css}\" \"web/scripts/**/*.mjs\" \"server/**/*.mjs\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" \"studio/src/**/*.{ts,html,css}\" \"libs/**/*.mjs\"",
+    "format:check": "prettier --check \"web/src/**/*.{ts,mts,mjs,html,css}\" \"web/scripts/**/*.mjs\" \"server/**/*.mjs\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" \"studio/src/**/*.{ts,html,css}\" \"libs/**/*.mjs\"",
+    "dev:studio": "node scripts/run-nx.mjs run studio:start",
+    "dev:all": "node scripts/run-nx.mjs run-many -t start --projects=web,studio,server --parallel=3"
   },
   "engines": {
-    "node": ">=22.12 <23"
+    "node": ">=22.13 <23"
   },
   "devDependencies": {
-    "prettier": "3.6.2"
+    "prettier": "3.6.2",
+    "nx": "24.1.0"
   }
 }

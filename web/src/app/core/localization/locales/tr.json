@@ -165,5 +165,7 @@
   "idleMessage": "30 dakika işlem yapılmadığı için yayın duraklatıldı. Devam etmek ister misiniz?",
   "idleContinue": "Dinlemeye devam et",
   "badgeEarned": "Yeni rozet kazandınız!",
-  "badgeEarnedMessage": "%@ ülkesinden ilk radyo dinleyişiniz. Radyo pasaportunuza yeni bir ülke eklendi."
+  "badgeEarnedMessage": "%@ ülkesinden ilk radyo dinleyişiniz. Radyo pasaportunuza yeni bir ülke eklendi.",
+  "notBroadcasting": "Yayın henüz başlamadı",
+  "creatorStudio": "Radyo oluştur"
 }

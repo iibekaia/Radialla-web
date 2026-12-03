@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "projects": {
+    "studio": {
+      "projectType": "application", "root": "", "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts", "index": "src/index.html", "tsConfig": "tsconfig.json",
+            "baseHref": "/studio/", "outputPath": "dist/studio", "outputHashing": "all",
+            "assets": [{ "glob": "**/*", "input": "public" }], "styles": ["src/styles.css"]
+          },
+          "configurations": {
+            "production": { "optimization": true, "budgets": [{ "type": "initial", "maximumWarning": "600kB", "maximumError": "800kB" }] },
+            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": { "builder": "@angular/build:dev-server", "options": { "buildTarget": "studio:build:development", "proxyConfig": "proxy.conf.json" } },
+        "test": { "builder": "@angular/build:unit-test", "options": { "tsConfig": "tsconfig.spec.json", "buildTarget": "::development", "runner": "vitest" } }
+      }
+    }
+  }
+}

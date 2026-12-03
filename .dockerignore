@@ -3,6 +3,11 @@ web/node_modules
 web/.angular
 web/dist
 .env
+studio/node_modules
+studio/.angular
+studio/dist
+data
+.nx
 
 server/node_modules
 .git

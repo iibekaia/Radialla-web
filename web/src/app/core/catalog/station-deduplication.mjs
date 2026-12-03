@@ -11,6 +11,8 @@ function streamKey(value) {
   }
 }
 function compatible(a, b) {
+  // Creator profiles have independent ownership, even when they share a station name.
+  if (a.status === 'not-broadcasting' || b.status === 'not-broadcasting') return a.id === b.id;
   if (a.frequency && b.frequency && a.frequency !== b.frequency) return false;
   // Same-name regional stations remain separate when both locations are known.
   return (

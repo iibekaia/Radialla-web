@@ -165,5 +165,7 @@
   "idleMessage": "Playback paused after 30 minutes without activity. Would you like to continue?",
   "idleContinue": "Continue listening",
   "badgeEarned": "New badge unlocked!",
-  "badgeEarnedMessage": "First radio listen from %@ — a new country in your radio passport."
+  "badgeEarnedMessage": "First radio listen from %@ — a new country in your radio passport.",
+  "notBroadcasting": "Not broadcasting",
+  "creatorStudio": "Create a radio"
 }

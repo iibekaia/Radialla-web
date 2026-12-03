@@ -43,7 +43,12 @@ export class StationMarkers {
     else for (const country of overview) this.renderCountry(country, bounds, center);
     const overviewMode = overview.length > 0 || points !== null;
     for (const station of stations) {
-      if (overviewMode && (station.id !== active || !station.streamUrl)) continue;
+      if (
+        overviewMode &&
+        station.status !== 'not-broadcasting' &&
+        (station.id !== active || !station.streamUrl)
+      )
+        continue;
       const location = mapLocation(station, COUNTRIES);
       if (!location) continue;
       const longitude = location.longitude + 360 * Math.round((center - location.longitude) / 360);

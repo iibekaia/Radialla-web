@@ -1,0 +1,97 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Radio, RadioDraft, User } from '@radialla/contracts';
+import { StudioApi } from './studio-api.service';
+
+const messages: Record<string, string> = {
+  credentials: 'შეიყვანე სწორი ელფოსტა და პაროლი — 12–128 სიმბოლო.',
+  name: 'სახელი უნდა შეიცავდეს 2–80 სიმბოლოს.',
+  emailTaken: 'ამ ელფოსტით ანგარიში უკვე არსებობს. სცადე შესვლა.',
+  invalidLogin: 'ელფოსტა ან პაროლი არასწორია.',
+  signInRequired: 'სესია დასრულდა. თავიდან შედი ანგარიშში.',
+  radioLimit: 'ამ ეტაპზე შეგიძლია შექმნა მაქსიმუმ 5 რადიო.',
+  invalidRadio: 'შეამოწმე რადიოს მონაცემები და კოორდინატები.',
+  busy: 'ძალიან ბევრი მცდელობაა. ცოტა ხანში სცადე.',
+};
+
+/** Feature facade: API effects and state are independent of components/form presentation. */
+@Injectable({ providedIn: 'root' })
+export class StudioStore {
+  private readonly api = inject(StudioApi);
+  private readonly userState = signal<User | null>(null);
+  private readonly radioState = signal<Radio[]>([]);
+  readonly user = this.userState.asReadonly();
+  readonly radios = this.radioState.asReadonly();
+  readonly ready = signal(false);
+  readonly busy = signal(false);
+  readonly error = signal('');
+  readonly notice = signal('');
+
+  async initialize() {
+    try {
+      await this.api.configure();
+      this.userState.set((await this.api.session()).user);
+      await this.refresh();
+    } catch (error) {
+      if (!(error instanceof HttpErrorResponse && error.status === 401)) this.fail(error);
+    } finally {
+      this.ready.set(true);
+    }
+  }
+  private async refresh() {
+    this.radioState.set((await this.api.radios()).radios);
+  }
+  private fail(error: unknown) {
+    const code = error instanceof HttpErrorResponse ? error.error?.error : '';
+    if (error instanceof HttpErrorResponse && error.status === 401 && code === 'signInRequired') {
+      this.userState.set(null);
+      this.radioState.set([]);
+    }
+    this.error.set(messages[code] || 'სერვერთან დაკავშირება ვერ მოხერხდა. სცადე ხელახლა.');
+  }
+  private async act(action: () => Promise<void>) {
+    if (this.busy()) return false;
+    this.busy.set(true);
+    this.error.set('');
+    this.notice.set('');
+    try {
+      await action();
+      return true;
+    } catch (error) {
+      this.fail(error);
+      return false;
+    } finally {
+      this.busy.set(false);
+    }
+  }
+  authenticate(
+    mode: 'register' | 'login',
+    data: { name: string; email: string; password: string },
+  ) {
+    return this.act(async () => {
+      this.userState.set((await this.api.authenticate(mode, data)).user);
+      await this.refresh();
+    });
+  }
+  logout() {
+    return this.act(async () => {
+      await this.api.logout();
+      this.userState.set(null);
+      this.radioState.set([]);
+    });
+  }
+  create(data: RadioDraft) {
+    return this.act(async () => {
+      const { radio } = await this.api.create(data);
+      this.radioState.update((items) => [radio, ...items]);
+      this.notice.set('რადიო შეიქმნა და უკვე ჩანს Radialla-ზე. ეთერი ჯერ მიუწვდომელია.');
+    });
+  }
+  remove(id: string) {
+    return this.act(async () => {
+      await this.api.remove(id);
+      this.radioState.update((items) => items.filter((item) => item.id !== id));
+      this.notice.set('რადიო წაიშალა Studio-დან და საჯარო კატალოგიდან.');
+    });
+  }
+}

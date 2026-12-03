@@ -1,0 +1,85 @@
+<section class="panel p-6 sm:p-8" aria-labelledby="auth-heading">
+  <div class="mb-7 flex rounded-xl bg-stone-100 p-1">
+    <button
+      type="button"
+      class="auth-tab"
+      [class.active]="mode() === 'register'"
+      [disabled]="store.busy()"
+      (click)="mode.set('register'); submitted.set(false)"
+    >
+      რეგისტრაცია
+    </button>
+    <button
+      type="button"
+      class="auth-tab"
+      [class.active]="mode() === 'login'"
+      [disabled]="store.busy()"
+      (click)="mode.set('login'); submitted.set(false)"
+    >
+      შესვლა
+    </button>
+  </div>
+  <h2 id="auth-heading" class="text-2xl font-semibold tracking-tight">
+    {{ mode() === 'register' ? 'დაიწყე შენი ისტორია' : 'კეთილი დაბრუნება' }}
+  </h2>
+  <p class="mt-2 text-sm leading-6 text-stone-500">
+    {{
+      mode() === 'register'
+        ? 'ერთი ანგარიში შენი რადიოების სამართავად.'
+        : 'შედი და გააგრძელე შენი რადიოს მართვა.'
+    }}
+  </p>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="mt-7 space-y-5">
+    <fieldset [disabled]="store.busy() || !store.ready()" class="space-y-5">
+      @if (mode() === 'register') {
+        <div>
+          <label for="account-name" class="field-label">შენი სახელი</label
+          ><input
+            id="account-name"
+            formControlName="name"
+            autocomplete="name"
+            minlength="2"
+            maxlength="80"
+            aria-required="true"
+            class="field"
+            placeholder="სახელი და გვარი"
+          />
+        </div>
+      }
+      <div>
+        <label for="account-email" class="field-label">ელფოსტა</label
+        ><input
+          id="account-email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          class="field"
+          placeholder="you@example.com"
+        />
+      </div>
+      <div>
+        <label for="account-password" class="field-label">პაროლი</label
+        ><input
+          id="account-password"
+          type="password"
+          formControlName="password"
+          [autocomplete]="mode() === 'register' ? 'new-password' : 'current-password'"
+          class="field"
+          aria-describedby="password-hint"
+        />
+        <p id="password-hint" class="mt-2 text-sm text-stone-500">მინიმუმ 12 სიმბოლო.</p>
+      </div>
+      @if (
+        submitted() &&
+        (form.invalid || (mode() === 'register' && form.controls.name.value.trim().length < 2))
+      ) {
+        <p class="text-sm text-red-700" role="alert">
+          შეავსე ყველა ველი სწორად. პაროლი უნდა შეიცავდეს 12–128 სიმბოლოს.
+        </p>
+      }
+      <button type="submit" class="primary-button w-full">
+        {{ store.busy() ? 'მიმდინარეობს…' : mode() === 'register' ? 'ანგარიშის შექმნა' : 'შესვლა' }}
+      </button>
+    </fieldset>
+  </form>
+</section>

@@ -18,10 +18,16 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.css"],
+            "styles": [
+              "src/styles.css"
+            ],
             "outputPath": "dist/web",
             "outputHashing": "all",
-            "allowedCommonJsDependencies": ["leaflet", "qrcode", "dijkstrajs"]
+            "allowedCommonJsDependencies": [
+              "leaflet",
+              "qrcode",
+              "dijkstrajs"
+            ]
           },
           "configurations": {
             "production": {
@@ -62,6 +68,11 @@
           }
         }
       }
+    }
+  },
+  "cli": {
+    "cache": {
+      "path": ".angular/build-cache"
     }
   }
 }

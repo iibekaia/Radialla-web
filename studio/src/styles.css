@@ -1,0 +1,128 @@
+@import 'tailwindcss';
+@source './app';
+
+@theme {
+  --font-sans: 'Noto Sans Georgian', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --color-orange-600: #e85220;
+}
+
+@layer base {
+  body {
+    margin: 0;
+    background: #f8f9fb;
+    color: #202125;
+    font-family: var(--font-sans);
+  }
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+  :focus-visible {
+    outline: 3px solid #f5a17c;
+    outline-offset: 3px;
+  }
+  a {
+    text-decoration: none;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-stone-200/80 bg-white shadow-[0_2px_8px_0_#17171703];
+  }
+  .primary-button {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-orange-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-700;
+  }
+  .secondary-button {
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl border border-stone-200 bg-white px-5 py-3 text-sm font-medium text-stone-700 hover:bg-stone-50;
+  }
+  .danger-button {
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-red-700 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800;
+  }
+  .field-label {
+    @apply mb-2 block text-sm font-medium text-stone-700;
+  }
+  .field {
+    @apply block min-h-12 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-3 text-base text-stone-900 transition-colors placeholder:text-stone-400 focus:border-orange-400 focus:outline-2 focus:outline-orange-100;
+  }
+  .field[aria-invalid='true'] {
+    @apply border-red-400;
+  }
+  .field-error {
+    @apply mt-2 text-sm text-red-700;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold tracking-widest text-orange-700;
+  }
+  .nav-item {
+    @apply flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-stone-500 transition-colors hover:bg-stone-50 hover:text-stone-950;
+  }
+  .nav-item.active {
+    @apply bg-orange-50 text-orange-700;
+  }
+  .auth-tab {
+    @apply min-h-10 flex-1 rounded-lg px-3 py-2 text-sm font-medium text-stone-500;
+  }
+  .auth-tab.active {
+    @apply bg-white text-stone-900 shadow-sm;
+  }
+  .section-heading {
+    @apply flex items-start gap-3;
+  }
+  .section-icon {
+    @apply grid size-9 shrink-0 place-items-center rounded-xl bg-stone-100 text-xs font-semibold text-stone-500;
+  }
+  .brand-mark {
+    @apply grid size-10 shrink-0 place-items-center rounded-xl bg-orange-600 p-2 text-white;
+  }
+}
+
+.intro-card {
+  background-image: radial-gradient(ellipse at 90% 0%, #b34a243d, transparent 65%);
+}
+.waveform {
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.waveform i {
+  display: block;
+  flex: 1;
+  max-width: 9px;
+  border-radius: 9px;
+  background: linear-gradient(#ffb27d, #ed592b);
+  opacity: 0.85;
+}
+.radio-art {
+  background-color: #fff1e7;
+  background-image: repeating-radial-gradient(
+    ellipse at 95% 30%,
+    transparent 0 17px,
+    #e8522010 18px 19px,
+    transparent 20px 36px
+  );
+}
+.delete-dialog {
+  width: calc(100% - 32px);
+  margin: auto;
+}
+.delete-dialog::backdrop {
+  background: #10121780;
+  backdrop-filter: blur(4px);
+}

@@ -1,0 +1,5 @@
+{
+  "name": "@radialla/contracts", "private": true, "type": "module",
+  "exports": { ".": { "types": "./src/index.d.mts", "default": "./src/index.mjs" } },
+  "nx": { "name": "contracts", "tags": ["type:contract", "scope:shared"] }
+}

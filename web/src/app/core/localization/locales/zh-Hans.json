@@ -165,5 +165,7 @@
   "idleMessage": "由于30分钟没有操作，播放已暂停。是否继续？",
   "idleContinue": "继续收听",
   "badgeEarned": "解锁新徽章！",
-  "badgeEarnedMessage": "首次收听来自%@的电台，广播护照新增一个国家。"
+  "badgeEarnedMessage": "首次收听来自%@的电台，广播护照新增一个国家。",
+  "notBroadcasting": "尚未开播",
+  "creatorStudio": "创建电台"
 }

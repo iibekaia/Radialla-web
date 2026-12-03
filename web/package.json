@@ -16,7 +16,8 @@
     "leaflet": "^1.9.4",
     "qrcode": "1.5.4",
     "rxjs": "~7.8.2",
-    "tslib": "^2.8.1"
+    "tslib": "^2.8.1",
+    "@radialla/contracts": "*"
   },
   "devDependencies": {
     "@angular/build": "^21.0.0",
@@ -26,5 +27,12 @@
     "jsdom": "27.4.0",
     "typescript": "~5.9.3",
     "vitest": "4.1.12"
+  },
+  "nx": {
+    "name": "web",
+    "tags": [
+      "type:app",
+      "scope:web"
+    ]
   }
 }
