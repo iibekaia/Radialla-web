@@ -96,8 +96,9 @@ describe('mixer', () => {
     expect(musicGain.gain.value).toBe(volumeGain(70));
     expect(micGain.gain.value).toBe(1);
     // The owner hears the music, but not their own voice.
-    expect(duck.connected).toContain(context.destination);
-    expect(micGain.connected).not.toContain(context.destination);
+    const [bus, monitor] = duck.connected;
+    expect(monitor.connected).toEqual([context.destination]);
+    expect(micGain.connected).toEqual([bus]);
 
     micMeter.rms = 0.1;
     vi.advanceTimersByTime(50);
@@ -120,6 +121,24 @@ describe('mixer', () => {
     expect(mixer.ducked()).toBe(false);
     mixer.setMusicVolume(50);
     expect(musicGain.gain.value).toBe(0.25);
+  });
+
+  it('mutes the music for the owner only, leaving the broadcast as it is', () => {
+    TestBed.configureTestingModule({ providers: [Mixer] });
+    const mixer = TestBed.inject(Mixer);
+    mixer.attachMusic(document.createElement('audio'));
+    const context = FakeContext.latest;
+    const musicGain = context.musicSource!.connected[0];
+    const [bus, monitor] = musicGain.connected[0].connected;
+    expect(monitor.gain.value).toBe(1);
+    mixer.toggleMonitor();
+    expect(mixer.monitorOn()).toBe(false);
+    expect(monitor.gain.value).toBe(0);
+    // The broadcast is taken before the monitor, so it carries the music unchanged.
+    expect(bus.connected).toContain(context.output);
+    expect(musicGain.gain.value).toBe(volumeGain(70));
+    mixer.toggleMonitor();
+    expect(monitor.gain.value).toBe(1);
   });
 
   it('records the mix in stereo-friendly 128 kbps chunks and releases everything', async () => {

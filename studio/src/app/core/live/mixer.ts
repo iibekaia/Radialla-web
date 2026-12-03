@@ -23,6 +23,8 @@ interface Desk {
   micMeter: AnalyserNode;
   musicGain: GainNode;
   duck: GainNode;
+  /** What the owner hears from this page; muting it leaves the broadcast as it is. */
+  monitor: GainNode;
   meter: AnalyserNode;
   output: MediaStreamAudioDestinationNode;
   samples: Float32Array<ArrayBuffer>;
@@ -37,8 +39,9 @@ function rms(analyser: AnalyserNode, samples: Float32Array<ArrayBuffer>) {
 
 /**
  * The studio's sound desk: the microphone and the music deck meet on one stereo bus, which
- * the broadcast records. The owner hears the music, as listeners do, but not their own voice.
- * While the owner speaks, the music is lowered and comes back after a short pause.
+ * the broadcast records. The owner hears the music, as listeners do, but not their own voice,
+ * and can mute it on their side only. While the owner speaks, the music is lowered and comes
+ * back after a short pause.
  */
 @Injectable()
 export class Mixer implements OnDestroy {
@@ -57,6 +60,8 @@ export class Mixer implements OnDestroy {
   readonly musicVolume = signal(70);
   readonly ducking = signal(true);
   readonly ducked = signal(false);
+  /** Whether the owner hears the music here; listeners hear it either way. */
+  readonly monitorOn = signal(true);
 
   /** Builds the desk on the first click: browsers only let a page make sound after the visitor acts. */
   prepare() {
@@ -81,6 +86,7 @@ export class Mixer implements OnDestroy {
       micMeter,
       musicGain: context.createGain(),
       duck: context.createGain(),
+      monitor: context.createGain(),
       meter,
       output: context.createMediaStreamDestination(),
       samples: new Float32Array(meter.fftSize),
@@ -88,7 +94,8 @@ export class Mixer implements OnDestroy {
     desk.micGain.connect(limiter);
     desk.musicGain.connect(desk.duck);
     desk.duck.connect(limiter);
-    desk.duck.connect(context.destination);
+    desk.duck.connect(desk.monitor);
+    desk.monitor.connect(context.destination);
     limiter.connect(desk.output);
     limiter.connect(meter);
     this.desk = desk;
@@ -164,6 +171,11 @@ export class Mixer implements OnDestroy {
     this.applyGains();
   }
 
+  toggleMonitor() {
+    this.monitorOn.update((on) => !on);
+    this.applyGains();
+  }
+
   setDucking(on: boolean) {
     this.ducking.set(on);
   }
@@ -175,6 +187,7 @@ export class Mixer implements OnDestroy {
     const mic = this.micOn() ? volumeGain(this.micVolume()) : 0;
     desk.micGain.gain.setTargetAtTime(mic, now, 0.02);
     desk.musicGain.gain.setTargetAtTime(volumeGain(this.musicVolume()), now, 0.02);
+    desk.monitor.gain.setTargetAtTime(this.monitorOn() ? 1 : 0, now, 0.02);
   }
 
   private measure() {

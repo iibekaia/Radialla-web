@@ -30,6 +30,7 @@ export class LivePageComponent implements LeaveWarning {
   readonly id = input.required<string>();
   readonly store = inject(StudioStore);
   readonly live = inject(LiveBroadcast);
+  readonly mixer = inject(Mixer);
   private readonly now = signal(Date.now());
   readonly radio = computed(() => this.store.radios().find((r) => r.id === this.id()) ?? null);
   /** A logo that fails to load falls back to the name's first letter. */
