@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { Radio, COUNTRIES } from '@radialla/contracts';
 
 @Component({
@@ -30,7 +30,7 @@ import { Radio, COUNTRIES } from '@radialla/contracts';
       >
         <a
           class="text-sm font-semibold text-stone-900 hover:text-orange-600"
-          [href]="'/?station=' + radio().id"
+          [href]="stationUrl()"
           target="_blank"
           rel="noopener"
           >ნახვა Radialla-ზე</a
@@ -61,6 +61,12 @@ import { Radio, COUNTRIES } from '@radialla/contracts';
 })
 export class RadioCardComponent {
   readonly radio = input.required<Radio>();
+  readonly listenerBaseUrl = input('/');
+  readonly stationUrl = computed(() => {
+    const url = new URL(this.listenerBaseUrl(), location.href);
+    url.searchParams.set('station', this.radio().id);
+    return url.href;
+  });
   readonly busy = input(false);
   readonly remove = output<Radio>();
   readonly edit = output<Radio>();

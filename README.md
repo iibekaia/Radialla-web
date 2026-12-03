@@ -4,6 +4,12 @@ Angular 21 listener app and creator Studio, a Node.js 22 HTTP API, and shared co
 
 ## Creator Studio
 
+### Dedicated Studio domain
+
+The production API serves Studio directly at `https://studio.radialla.ge/`. `STUDIO_ORIGIN` defaults to that origin in production (set it explicitly to the same value in Railway Variables if an older value is present). The application still builds assets under `/studio/`; the server serves that same index at the domain root and keeps `/studio/*` assets and API paths working. `/studio/` on this host redirects to `/`. Runtime Studio configuration sends listener/navigation links to `WEB_ORIGIN` (normally `https://radialla.ge`), while authentication stays on the Studio origin.
+
+The old Railway domain remains available for `/api/*` and station share previews. Its listener page redirects to `radialla.ge`, and its Studio entry redirects to the Studio custom domain. Do not remove the Railway domain while the listener's `apiBaseUrl` still uses it. GitHub Pages publishes `studioBaseUrl: "https://studio.radialla.ge/"` so the Create radio action goes directly to Studio. These routes take effect after this server version is deployed; DNS alone does not select a workspace/application.
+
 Radio cards include Edit: the existing profile opens in the same validated form, including coordinates and private contact fields. Saving uses the owner-authorized `PUT /api/studio/radios/:id`, preserving station ID and creation date; it updates the existing profile and broadcasts a public catalog change. Editing is allowed at the five-radio limit and does not create another station. Deploy this API version to Railway before using Edit in `dev:railway` mode; the local UI cannot add routes to an already deployed server.
 
 ### Use Railway from local development

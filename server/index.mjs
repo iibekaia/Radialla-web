@@ -16,7 +16,15 @@ const server = createApp(stations, {
   studioRepository: createStudioRepository(
     resolve(process.env.STUDIO_DB_PATH || 'data/studio.sqlite'),
   ),
-  studioOrigin: process.env.STUDIO_ORIGIN || 'http://localhost:4201',
+  studioOrigin:
+    process.env.STUDIO_ORIGIN ||
+    (process.env.NODE_ENV === 'production'
+      ? 'https://studio.radialla.ge'
+      : 'http://localhost:4201'),
+  legacyOrigin:
+    process.env.NODE_ENV === 'production'
+      ? 'https://radialla-web-production.up.railway.app'
+      : undefined,
   secureCookies: process.env.NODE_ENV === 'production',
 });
 server.listen(Number(process.env.PORT) || 3000, '0.0.0.0', () => {

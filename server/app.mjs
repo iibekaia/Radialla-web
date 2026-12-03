@@ -12,6 +12,7 @@ import { createStudioRepository } from './studio/repository.mjs';
 import { createStudioService } from './studio/service.mjs';
 import { createStudioRoutes } from './studio/routes.mjs';
 import { createCommunityRoutes } from './studio/catalog-routes.mjs';
+import { createStudioSite } from './http/studio-site.mjs';
 export function createApp(stations, config = {}) {
   const repository = config.studioRepository || createStudioRepository();
   const studio = createStudioService(repository);
@@ -22,6 +23,12 @@ export function createApp(stations, config = {}) {
   });
   const communityRoutes = createCommunityRoutes(studio);
   const serveStudio = createStaticFiles(config.studioRoot);
+  const studioSite = createStudioSite({
+    studioOrigin: config.studioOrigin,
+    listenerOrigin: config.siteUrl || config.webOrigin,
+    legacyOrigin: config.legacyOrigin,
+    serveStudio,
+  });
   const metadata = config.metadataProvider || createMetadataProvider();
   const mapPoints = config.mapPoints || createMapPointsIndex();
   const relay = createStreamRelay(config.streamRelay);
@@ -60,6 +67,7 @@ export function createApp(stations, config = {}) {
       return;
     }
     if (communityRoutes(req, res, path)) return;
+    if (await studioSite(req, res, requestUrl)) return;
     if (path === '/studio') {
       res.writeHead(301, { Location: '/studio/' });
       res.end();

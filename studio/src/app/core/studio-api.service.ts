@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Radio, RadioDraft, User } from '@radialla/contracts';
 
@@ -7,8 +7,16 @@ import { Radio, RadioDraft, User } from '@radialla/contracts';
 export class StudioApi {
   private readonly http = inject(HttpClient);
   private base = '';
+  private readonly listenerState = signal('/');
+  readonly listenerBaseUrl = this.listenerState.asReadonly();
   async configure() {
-    const config = await firstValueFrom(this.http.get<{ apiBaseUrl?: string }>('config.json'));
+    const config = await firstValueFrom(
+      this.http.get<{ apiBaseUrl?: string; listenerBaseUrl?: string }>('config.json'),
+    );
+    const listener = new URL(config.listenerBaseUrl || '/', location.href);
+    if (!['http:', 'https:'].includes(listener.protocol) || listener.username || listener.password)
+      throw Error('Invalid listener URL');
+    this.listenerState.set(listener.href);
     const value = config.apiBaseUrl?.trim() || '';
     if (value) {
       const url = new URL(value, location.href);

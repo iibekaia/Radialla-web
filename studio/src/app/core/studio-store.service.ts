@@ -22,6 +22,7 @@ const messages: Record<string, string> = {
 @Injectable({ providedIn: 'root' })
 export class StudioStore {
   private readonly api = inject(StudioApi);
+  readonly listenerBaseUrl = this.api.listenerBaseUrl;
   private readonly userState = signal<User | null>(null);
   private readonly radioState = signal<Radio[]>([]);
   readonly user = this.userState.asReadonly();

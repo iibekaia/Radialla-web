@@ -27,6 +27,7 @@ import {
   freshTimestamp,
 } from './viewport-catalog.mjs';
 export interface Config {
+  studioBaseUrl?: string;
   apiBaseUrl: string;
   /** Server for station link previews; defaults to apiBaseUrl (see server/http/share-page.mjs). */
   shareBaseUrl: string;
@@ -64,7 +65,9 @@ export class CatalogService {
     iosUrl: '',
     androidUrl: '',
   });
-  readonly studioUrl = computed(() => this.config().apiBaseUrl.replace(/\/$/, '') + '/studio/');
+  readonly studioUrl = computed(
+    () => this.config().studioBaseUrl || this.config().apiBaseUrl.replace(/\/$/, '') + '/studio/',
+  );
   private started = false;
   private ready = false;
   private destroyed = false;
@@ -148,6 +151,10 @@ export class CatalogService {
         const c = await this.json('config.json');
         this.config.set({
           apiBaseUrl: typeof c.apiBaseUrl === 'string' ? c.apiBaseUrl : '',
+          studioBaseUrl:
+            typeof c.studioBaseUrl === 'string' && /^https:\/\//.test(c.studioBaseUrl)
+              ? c.studioBaseUrl
+              : '',
           shareBaseUrl: typeof c.shareBaseUrl === 'string' ? c.shareBaseUrl : '',
           iosUrl: this.storeUrl(c.iosUrl, 'apps.apple.com'),
           androidUrl: this.storeUrl(c.androidUrl, 'play.google.com'),

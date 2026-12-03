@@ -53,6 +53,7 @@ jobs:
           const path = 'site/config.json';
           const config = JSON.parse(readFileSync(path, 'utf8'));
           config.apiBaseUrl = 'https://radialla-web-production.up.railway.app';
+          config.studioBaseUrl = 'https://studio.radialla.ge/';
           writeFileSync(path, JSON.stringify(config, null, 2) + '\n');
           NODE
       - uses: actions/upload-pages-artifact@v4
