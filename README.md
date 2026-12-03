@@ -110,12 +110,13 @@ and broadcasts their microphone, with music if they want it. Listeners on
 radialla.ge hear it with an "On air now" badge on the station. There is no
 recording and no schedule yet.
 
-The music deck under the stage plays songs from the owner's own computer:
+The music deck beside the stage plays songs from the owner's own computer:
 picked or dropped files, played in order, with repeat. Files are never uploaded;
 the list lasts as long as the page. In the browser, the microphone and the music
 meet on one stereo bus (Web Audio) behind a limiter, and the broadcast records
 that bus. The owner hears the music but not their own voice, so headphones keep
-the music out of the microphone. The microphone can be muted, both channels have
+the music out of the microphone. The speaker button on the stage mutes the music
+on the owner's side only; the broadcast is taken before it and is unchanged. The microphone can be muted, both channels have
 faders, and while the owner speaks the music drops by about 12 dB, returning a
 moment after they stop (ducking, which can be turned off).
 

@@ -27,7 +27,9 @@ function setup(id = radio.id) {
     micLevel: signal(0),
     ducking: signal(true),
     ducked: signal(false),
+    monitorOn: signal(true),
     attachMusic: vi.fn(),
+    toggleMonitor: vi.fn(() => mixer.monitorOn.update((on) => !on)),
   };
   const user = signal<User | null>({ id: 'u1', email: 'voice@example.com' });
   TestBed.configureTestingModule({
@@ -57,7 +59,7 @@ function setup(id = radio.id) {
   fixture.detectChanges();
   const element = fixture.nativeElement as HTMLElement;
   const text = () => element.textContent as string;
-  return { fixture, element, live, user, text };
+  return { fixture, element, live, mixer, user, text };
 }
 
 // jsdom does not play media; the music deck pauses its player when the page closes.
@@ -92,6 +94,20 @@ describe('live page', () => {
     expect(link.href).toBe('https://radialla.test/?station=radialla-one');
     button.click();
     expect(live.stop).toHaveBeenCalled();
+  });
+
+  it('mutes the sound on the owner’s side only, without touching the broadcast', () => {
+    const { fixture, element, live, mixer } = setup();
+    const mute = element.querySelector('.stage-button') as HTMLButtonElement;
+    expect(mute.getAttribute('aria-label')).toBe('ხმის გათიშვა მხოლოდ შენთან');
+    expect(mute.getAttribute('aria-pressed')).toBe('false');
+    mute.click();
+    fixture.detectChanges();
+    expect(mixer.toggleMonitor).toHaveBeenCalledOnce();
+    expect(mute.getAttribute('aria-pressed')).toBe('true');
+    expect(mute.classList).toContain('muted');
+    expect(mute.textContent).toContain('შენთან ჩუმადაა');
+    expect(live.stop).not.toHaveBeenCalled();
   });
 
   it('leads back to my radios', () => {

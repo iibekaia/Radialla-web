@@ -7,6 +7,7 @@ import { clock } from '../../core/live/tracks';
 /** Songs, the microphone channel and their faders, beside the live stage. */
 @Component({
   selector: 'studio-music-deck',
+  host: { class: 'block min-w-0' },
   templateUrl: './music-deck.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

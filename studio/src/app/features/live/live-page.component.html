@@ -28,11 +28,32 @@
     </div>
   </header>
 
-  <div class="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
-    <div class="grid min-w-0 gap-6">
-      <section class="live-stage" [class.on-air]="onAir()" aria-label="ეთერის პულტი">
-        <div class="flex min-h-8 w-full items-center justify-between gap-3">
-          <span class="on-air-sign" aria-hidden="true">ეთერში</span>
+  <div class="mt-8 grid gap-6 xl:grid-cols-2">
+    <section class="live-stage" [class.on-air]="onAir()" aria-label="ეთერის პულტი">
+      <div class="flex min-h-8 w-full items-center justify-between gap-3">
+        <span class="on-air-sign" aria-hidden="true">ეთერში</span>
+        <div class="flex min-w-0 items-center gap-2">
+          <button
+            type="button"
+            class="stage-button"
+            [class.muted]="!mixer.monitorOn()"
+            [attr.aria-pressed]="!mixer.monitorOn()"
+            aria-label="ხმის გათიშვა მხოლოდ შენთან"
+            title="ხმის გათიშვა მხოლოდ შენთან: მსმენელებს ეთერი ისევ ესმით"
+            (click)="mixer.toggleMonitor()"
+          >
+            <svg viewBox="0 0 24 24" class="stroke-icon size-4" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+              @if (mixer.monitorOn()) {
+                <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+              } @else {
+                <path d="m16 9 5 6M21 9l-5 6" />
+              }
+            </svg>
+            @if (!mixer.monitorOn()) {
+              <span class="hidden sm:inline">შენთან ჩუმადაა</span>
+            }
+          </button>
           @if (onAir()) {
             <a class="stage-link" [href]="listenUrl()" target="_blank" rel="noopener">
               მოუსმინე Radialla-ზე
@@ -44,7 +65,9 @@
             </a>
           }
         </div>
+      </div>
 
+      <div class="live-stage-center">
         <div class="live-orb" [style.--level]="live.level()">
           <span class="live-halo" aria-hidden="true"></span>
           <span class="live-ring" aria-hidden="true"></span>
@@ -65,9 +88,11 @@
                 <rect x="6" y="6" width="12" height="12" rx="2.5" />
               </svg>
             } @else {
-              <svg viewBox="0 0 24 24" class="stroke-icon size-14 stroke-[1.6]" aria-hidden="true">
-                <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" />
-                <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+              <svg viewBox="0 0 24 24" class="stroke-icon size-16 stroke-[1.6]" aria-hidden="true">
+                <circle cx="12" cy="12" r="2" class="fill-current stroke-none" />
+                <path
+                  d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"
+                />
               </svg>
             }
             <span class="sr-only">{{ onAir() ? 'ეთერის დასრულება' : 'ეთერში გასვლა' }}</span>
@@ -88,7 +113,9 @@
             }
             @default {
               <p class="text-xl font-semibold">მზად ხარ ეთერისთვის?</p>
-              <p class="mt-2 text-sm text-white/55">დააჭირე მიკროფონს და ეთერი დაიწყება.</p>
+              <p class="mt-2 text-sm text-white/55">
+                დააჭირე ღილაკს და ეთერი დაიწყება. ყურსასმენით მუსიკა მიკროფონში არ მოხვდება.
+              </p>
             }
           }
         </div>
@@ -100,87 +127,35 @@
             {{ live.error() }}
           </p>
         }
+      </div>
 
-        <dl class="live-stats">
-          <div>
-            <dt>დრო</dt>
-            <dd>{{ elapsed() }}</dd>
-          </div>
-          <div>
-            <dt>მსმენელი</dt>
-            <dd>{{ onAir() ? live.listeners() : '—' }}</dd>
-          </div>
-          <div>
-            <dt>ხმის დონე</dt>
-            <dd
-              class="live-meter"
-              role="meter"
-              aria-label="ეთერის ხმის დონე"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              [attr.aria-valuenow]="(live.level() * 100).toFixed(0)"
-            >
-              @for (segment of segments; track segment) {
-                <i [class.lit]="live.level() * segments.length > segment"></i>
-              }
-            </dd>
-          </div>
-        </dl>
-      </section>
-      <studio-music-deck [onAir]="onAir()" />
-    </div>
-
-    <aside class="panel p-6 xl:sticky xl:top-6" aria-labelledby="live-tips">
-      <h2 id="live-tips" class="text-base font-semibold">რჩევები ეთერისთვის</h2>
-      <ul class="mt-5 space-y-4">
-        <li class="live-tip">
-          <span class="live-tip-icon">
-            <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
-              <path
-                d="M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3v5ZM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3v5Z"
-              />
-            </svg>
-          </span>
-          გამოიყენე ყურსასმენი: დინამიკიდან მუსიკა მიკროფონში მოხვდება და ორჯერ გავა.
-        </li>
-        <li class="live-tip">
-          <span class="live-tip-icon">
-            <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
-              <path
-                d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM3 9h18"
-              />
-            </svg>
-          </span>
-          ეს გვერდი ღია დატოვე: მისი დახურვა ან დატოვება ეთერს ასრულებს.
-        </li>
-        <li class="live-tip">
-          <span class="live-tip-icon">
-            <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
-              <path
-                d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M19.1 4.9a10 10 0 0 1 0 14.2M12 12h.01"
-              />
-            </svg>
-          </span>
-          მსმენელებთან ხმა რამდენიმე წამის დაყოვნებით მიდის.
-        </li>
-        <li class="live-tip">
-          <span class="live-tip-icon">
-            <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
-              <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 2" />
-            </svg>
-          </span>
-          ერთი ეთერი მაქსიმუმ 4 საათს გრძელდება.
-        </li>
-        <li class="live-tip">
-          <span class="live-tip-icon">
-            <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
-              <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM14.8 9.5a3.5 3.5 0 1 0 0 5" />
-            </svg>
-          </span>
-          სხვისი სიმღერების ეთერში გასაშვებად საავტორო უფლებების ლიცენზია გჭირდება.
-        </li>
-      </ul>
-    </aside>
+      <dl class="live-stats">
+        <div>
+          <dt>დრო</dt>
+          <dd>{{ elapsed() }}</dd>
+        </div>
+        <div>
+          <dt>მსმენელი</dt>
+          <dd>{{ onAir() ? live.listeners() : '—' }}</dd>
+        </div>
+        <div>
+          <dt>ხმის დონე</dt>
+          <dd
+            class="live-meter"
+            role="meter"
+            aria-label="ეთერის ხმის დონე"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="(live.level() * 100).toFixed(0)"
+          >
+            @for (segment of segments; track segment) {
+              <i [class.lit]="live.level() * segments.length > segment"></i>
+            }
+          </dd>
+        </div>
+      </dl>
+    </section>
+    <studio-music-deck [onAir]="onAir()" />
   </div>
 } @else {
   <section class="panel mt-6 max-w-xl p-8">

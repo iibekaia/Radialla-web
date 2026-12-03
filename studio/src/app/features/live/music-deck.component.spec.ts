@@ -13,6 +13,7 @@ function setup() {
     micLevel: signal(0),
     ducking: signal(true),
     ducked: signal(false),
+    monitorOn: signal(true),
     attachMusic: vi.fn(),
     toggleMic: vi.fn(() => mixer.micOn.update((on) => !on)),
     setMicVolume: vi.fn(),
@@ -66,7 +67,7 @@ afterEach(() => {
 
 describe('music deck', () => {
   it('lists picked songs, says which files were left out and plays from the list', () => {
-    const { fixture, element, notifications, pick } = setup();
+    const { fixture, element, mixer, notifications, pick } = setup();
     expect(element.querySelector('.deck-drop')).not.toBeNull();
     pick(
       new File(['x'], 'Opening_Theme.mp3', { type: 'audio/mpeg' }),
@@ -82,6 +83,9 @@ describe('music deck', () => {
     expect(element.querySelector('.deck-play')?.getAttribute('aria-label')).toBe('პაუზა');
     // Before going live, only the owner hears the music.
     expect(element.querySelector('.deck-where')?.textContent).toContain('მხოლოდ შენ გესმის');
+    mixer.monitorOn.set(false);
+    fixture.detectChanges();
+    expect(element.querySelector('.deck-where')?.textContent).toContain('ჯერ არავის ესმის');
     fixture.componentRef.setInput('onAir', true);
     fixture.detectChanges();
     expect(element.querySelector('.deck-where')?.textContent).toContain('ეთერში');
