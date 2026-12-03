@@ -62,6 +62,10 @@ Open http://localhost:3000. The Node server serves Angular assets plus `/api/hea
 
 Configuration lives in `web/public/config.json`. `/` uses the same-origin API. Empty `apiBaseUrl` disables API access; an absolute HTTPS API URL allows separate hosting (set server `WEB_ORIGIN` to the exact frontend origin). Optional `shareBaseUrl` names the Node server used for Facebook station previews (for example a `share.radialla.ge` custom domain on Railway); it defaults to `apiBaseUrl`. Store URLs remain reserved configuration fields; no download buttons are currently shown. No Android application is implemented here.
 
+### Git hooks
+
+Run `npm run hooks:install` once per clone. It points git at the versioned `.githooks/` folder and turns on `fetch.prune`, so `git fetch` and `git pull` drop remote-tracking branches that no longer exist on GitHub. The `post-merge` hook runs after every merge or pull into `main` and deletes local branches that `main` already contains. It uses `git branch -d`, which never deletes unmerged work or a branch checked out in a worktree. It keeps branches that never got a commit of their own, such as a branch just created from `main`. Branches merged on GitHub with squash or rebase do not count as merged locally and stay. To delete pull request branches on GitHub after merging, turn on **Settings → General → Automatically delete head branches** in the repository.
+
 `web/public/stations.json` remains a backend-independent demo fallback. Country counts and station details are requested directly from Radio Browser over HTTPS, with mirror failover and a bounded local cache. See https://docs.radio-browser.info/ for the upstream API contract. Browser codec support and stream availability vary. The backend serves the bundled catalog and persistent Studio registrations through separate endpoints. The browser loads the upstream catalog independently of this server; creator profiles are merged separately.
 
 ## Railway deployment
