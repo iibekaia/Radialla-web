@@ -278,6 +278,12 @@ p {
 .station-pin.active {
   border: 2px solid #f15a2277;
 }
+.station-pin.community {
+  background: #c2410c29;
+}
+.station-pin.community span {
+  background: #c2410c;
+}
 .station-pin.active span {
   width: 20px;
   height: 20px;

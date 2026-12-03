@@ -83,6 +83,7 @@ export class StationMarkers {
         icon: L.divIcon({
           className:
             'station-pin' +
+            (group.every((s) => s.station.id.startsWith(RADIO_PREFIX)) ? ' community' : '') +
             (cluster ? ' cluster' : '') +
             (approximate ? ' approximate' : '') +
             (group.some((s) => s.station.id === active) ? ' active' : ''),
