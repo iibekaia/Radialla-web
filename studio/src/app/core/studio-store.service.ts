@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Radio, RadioDraft, User } from '@radialla/contracts';
+import { Notifications } from '@radialla/notifications';
 import { StudioApi } from './studio-api.service';
 
 const messages: Record<string, string> = {
@@ -22,6 +23,7 @@ const messages: Record<string, string> = {
 @Injectable({ providedIn: 'root' })
 export class StudioStore {
   private readonly api = inject(StudioApi);
+  private readonly notifications = inject(Notifications);
   readonly listenerBaseUrl = this.api.listenerBaseUrl;
   private readonly userState = signal<User | null>(null);
   private readonly radioState = signal<Radio[]>([]);
@@ -29,8 +31,6 @@ export class StudioStore {
   readonly radios = this.radioState.asReadonly();
   readonly ready = signal(false);
   readonly busy = signal(false);
-  readonly error = signal('');
-  readonly notice = signal('');
 
   private loading?: Promise<void>;
 
@@ -58,13 +58,13 @@ export class StudioStore {
       this.userState.set(null);
       this.radioState.set([]);
     }
-    this.error.set(messages[code] || 'სერვერთან დაკავშირება ვერ მოხერხდა. სცადე ხელახლა.');
+    this.notifications.error(
+      messages[code] || 'სერვერთან დაკავშირება ვერ მოხერხდა. სცადე ხელახლა.',
+    );
   }
   private async act(action: () => Promise<void>) {
     if (this.busy()) return false;
     this.busy.set(true);
-    this.error.set('');
-    this.notice.set('');
     try {
       await action();
       return true;
@@ -92,21 +92,23 @@ export class StudioStore {
     return this.act(async () => {
       const { radio } = await this.api.create(data);
       this.radioState.update((items) => [radio, ...items]);
-      this.notice.set('რადიო შეიქმნა და უკვე ჩანს Radialla-ზე. ეთერი ჯერ მიუწვდომელია.');
+      this.notifications.success('რადიო შეიქმნა და უკვე ჩანს Radialla-ზე. ეთერი ჯერ მიუწვდომელია.');
     });
   }
   remove(id: string) {
     return this.act(async () => {
       await this.api.remove(id);
       this.radioState.update((items) => items.filter((item) => item.id !== id));
-      this.notice.set('რადიო წაიშალა Studio-დან და საჯარო კატალოგიდან.');
+      this.notifications.success('რადიო წაიშალა Studio-დან და საჯარო კატალოგიდან.');
     });
   }
   update(id: string, data: RadioDraft) {
     return this.act(async () => {
       const { radio } = await this.api.update(id, data);
       this.radioState.update((items) => items.map((item) => (item.id === id ? radio : item)));
-      this.notice.set('რადიოს მონაცემები განახლდა. ცვლილებები საჯარო სიასა და რუკაზეც აისახება.');
+      this.notifications.success(
+        'რადიოს მონაცემები განახლდა. ცვლილებები საჯარო სიასა და რუკაზეც აისახება.',
+      );
     });
   }
 }

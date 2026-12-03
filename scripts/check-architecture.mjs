@@ -32,12 +32,10 @@ collect(resolve(root, 'libs'));
 
 function dependency(file, specifier) {
   if (!specifier.startsWith('.') && !specifier.startsWith('@radialla/')) return null;
-  const base =
-    specifier === '@radialla/contracts'
-      ? resolve(root, 'libs/contracts/src/index.mjs')
-      : specifier.startsWith('@radialla/')
-        ? resolve(root, specifier.slice('@radialla/'.length))
-        : resolve(dirname(file), specifier);
+  // Workspace libraries are imported by package name: @radialla/<name> is libs/<name>/src/index.
+  const base = specifier.startsWith('@radialla/')
+    ? resolve(root, 'libs', specifier.slice('@radialla/'.length), 'src/index')
+    : resolve(dirname(file), specifier);
   const target = [base, base + '.ts', base + '.mjs', base + '.json'].find((file) =>
     existsSync(file),
   );
