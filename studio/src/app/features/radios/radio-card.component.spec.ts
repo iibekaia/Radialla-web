@@ -20,6 +20,30 @@ function render(imageUrl: string) {
 }
 
 describe('radio card', () => {
+  it('offers view, edit and delete as named icon actions', () => {
+    const fixture = render('');
+    const actions = [...fixture.nativeElement.querySelectorAll('.card-action')] as HTMLElement[];
+    expect(actions.map((action) => action.getAttribute('aria-label'))).toEqual([
+      'Anime FM — ნახვა Radialla-ზე',
+      'Anime FM — რედაქტირება',
+      'Anime FM — წაშლა',
+    ]);
+    expect(actions.map((action) => action.title)).toEqual([
+      'ნახვა Radialla-ზე',
+      'რედაქტირება',
+      'წაშლა',
+    ]);
+    expect(actions.every((action) => action.textContent?.trim() === '')).toBe(true);
+    expect((actions[0] as HTMLAnchorElement).href).toContain('station=radialla-one');
+    const edit = vi.fn();
+    const remove = vi.fn();
+    fixture.componentInstance.edit.subscribe(edit);
+    fixture.componentInstance.remove.subscribe(remove);
+    actions[1].click();
+    actions[2].click();
+    expect(edit).toHaveBeenCalledWith(expect.objectContaining({ id: 'radialla-one' }));
+    expect(remove).toHaveBeenCalledWith(expect.objectContaining({ id: 'radialla-one' }));
+  });
   it('shows the first letter of the name when the radio has no logo', () => {
     const fixture = render('');
     expect(fixture.nativeElement.querySelector('img')).toBeNull();
