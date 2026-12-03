@@ -1,0 +1,31 @@
+<ol
+  class="stack"
+  aria-live="polite"
+  [attr.aria-label]="label()"
+  (focusin)="focused = true; sync()"
+  (focusout)="leaveFocus($event)"
+>
+  @for (item of notifications.items(); track item.id) {
+    <li
+      class="notification"
+      [class]="item.kind"
+      [attr.role]="item.kind === 'error' ? 'alert' : null"
+      (pointerenter)="hovered = true; sync()"
+      (pointerleave)="hovered = false; sync()"
+    >
+      <span class="icon" aria-hidden="true"
+        ><svg viewBox="0 0 24 24"><path [attr.d]="icons[item.kind]" /></svg
+      ></span>
+      <p>{{ item.message }}</p>
+      <button
+        type="button"
+        class="close"
+        [attr.aria-label]="closeLabel()"
+        [title]="closeLabel()"
+        (click)="close(item.id)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+      </button>
+    </li>
+  }
+</ol>

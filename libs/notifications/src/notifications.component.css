@@ -1,0 +1,107 @@
+:host {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  pointer-events: none;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(380px, calc(100vw - 32px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.notification {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 10px 12px 14px;
+  border: 1px solid var(--radialla-notification-border, #e7e5e4);
+  border-radius: 14px;
+  background: var(--radialla-notification-surface, #fff);
+  color: var(--radialla-notification-text, #1c1917);
+  box-shadow: 0 10px 30px #1c19171f;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  pointer-events: auto;
+  animation: notification-in 180ms ease-out;
+}
+p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  color: #fff;
+}
+.success .icon {
+  background: var(--radialla-notification-success, #059669);
+}
+.error .icon {
+  background: var(--radialla-notification-error, #dc2626);
+}
+.info .icon {
+  background: var(--radialla-notification-info, #2563eb);
+}
+.close {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin: -3px 0;
+  padding: 5px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--radialla-notification-muted, #78716c);
+  cursor: pointer;
+}
+.close:hover {
+  background: var(--radialla-notification-hover, #f5f5f4);
+  color: inherit;
+}
+.close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+@keyframes notification-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notification {
+    animation: none;
+  }
+}
+@media (max-width: 480px) {
+  :host {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+  .stack {
+    width: auto;
+  }
+}

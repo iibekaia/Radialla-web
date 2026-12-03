@@ -1,0 +1,10 @@
+:host {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+svg {
+  width: 100%;
+  height: 100%;
+}
