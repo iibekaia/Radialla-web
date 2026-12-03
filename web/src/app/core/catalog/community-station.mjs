@@ -1,14 +1,23 @@
 import { radioStatus } from '@radialla/contracts';
 
-/** A server-owned Studio record keeps only a usable HTTP(S) stream; its status follows from it. */
-export function communityStation(station) {
-  let streamUrl = null;
+function usable(value) {
   try {
-    const url = new URL(station.streamUrl);
-    if (['http:', 'https:'].includes(url.protocol) && !url.username && !url.password)
-      streamUrl = station.streamUrl;
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password
+      ? value
+      : null;
   } catch {
-    // A missing or malformed stream leaves the profile listed but not playable.
+    // A missing or malformed link leaves the profile listed but not playable.
+    return null;
   }
-  return { ...station, streamUrl, status: radioStatus({ streamUrl }) };
+}
+
+/**
+ * A server-owned Studio record keeps only usable HTTP(S) links: its connected stream and, while
+ * the owner is live from Studio, the broadcaster's stream. Its status follows from them.
+ */
+export function communityStation(station) {
+  const streamUrl = usable(station.streamUrl);
+  const liveUrl = usable(station.liveUrl);
+  return { ...station, streamUrl, liveUrl, status: radioStatus({ streamUrl, liveUrl }) };
 }

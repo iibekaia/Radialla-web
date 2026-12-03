@@ -19,7 +19,7 @@ function collect(directory) {
 
 for (const directory of roots.length
   ? roots
-  : ['server', 'web/src', 'web/scripts', 'libs', 'tests/integration'])
+  : ['server', 'broadcaster', 'web/src', 'web/scripts', 'libs', 'tests/integration'])
   collect(resolve(root, directory));
 
 if (!files.length) throw new Error('No Node test files found in the requested directories.');

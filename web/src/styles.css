@@ -188,6 +188,10 @@ p {
   padding: 3px 6px;
   white-space: nowrap;
 }
+.frequency.live-now {
+  background: #dc2626;
+  color: #fff;
+}
 .favorite {
   color: var(--accent);
 }

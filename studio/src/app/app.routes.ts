@@ -1,6 +1,7 @@
 import { Routes, UrlMatcher } from '@angular/router';
 import { signedInGuard, signedOutGuard } from './core/routing/session.guards';
 import { AuthPageComponent } from './features/auth/auth-page.component';
+import { LivePageComponent } from './features/live/live-page.component';
 import { RadioEditorPageComponent } from './features/radios/radio-editor-page.component';
 import { RadioListPageComponent } from './features/radios/radio-list-page.component';
 
@@ -29,6 +30,7 @@ export const routes: Routes = [
         component: RadioEditorPageComponent,
         title: 'რადიოს რედაქტირება · Radialla Studio',
       },
+      { path: ':id/live', component: LivePageComponent, title: 'ეთერში გასვლა · Radialla Studio' },
     ],
   },
   { path: '**', redirectTo: 'radios' },

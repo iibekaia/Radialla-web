@@ -41,6 +41,19 @@
       {{ radio().description }}
     </p>
     <div class="mt-5 flex items-center justify-end gap-1 border-t border-stone-100 pt-4">
+      <button
+        type="button"
+        class="card-action text-stone-700 hover:bg-red-50 hover:text-red-700"
+        [disabled]="busy()"
+        (click)="goLive.emit(radio())"
+        title="ეთერში გასვლა"
+        [attr.aria-label]="radio().name + ' — ეთერში გასვლა'"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" />
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+        </svg>
+      </button>
       <a
         class="card-action text-stone-700 hover:bg-stone-100 hover:text-orange-600"
         [href]="stationUrl()"

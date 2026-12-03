@@ -10,6 +10,8 @@ export interface Station {
   frequency: string;
   imageUrl?: string | null;
   streamUrl: string | null;
+  /** A Studio radio's microphone broadcast, while its owner is live. */
+  liveUrl?: string | null;
   latitude?: number;
   longitude?: number;
   /** Set only on Studio radios. */

@@ -4,6 +4,7 @@ import { createApp } from './app.mjs';
 import { createMapPointsIndex } from './catalog/map-points.mjs';
 import { createStudioRepository } from './studio/repository.mjs';
 import { studioDatabaseLocation } from './studio/database-location.mjs';
+import { DEVELOPMENT_SECRET, validSecret } from '@radialla/live-protocol';
 const stations = JSON.parse(
   await readFile(new URL('../web/public/stations.json', import.meta.url), 'utf8'),
 );
@@ -21,12 +22,24 @@ try {
   throw error;
 }
 const mapPoints = createMapPointsIndex();
+const production = process.env.NODE_ENV === 'production';
+// Studio live broadcasting needs the broadcaster service and the same LIVE_SECRET on both.
+const liveSecret = process.env.LIVE_SECRET || (production ? '' : DEVELOPMENT_SECRET);
+const broadcasterUrl = (
+  process.env.BROADCASTER_URL || (production ? '' : 'http://127.0.0.1:3100')
+).replace(/\/+$/, '');
+const live =
+  validSecret(liveSecret) && /^https?:\/\//.test(broadcasterUrl)
+    ? { secret: liveSecret, broadcasterUrl }
+    : undefined;
+if (!live) console.warn('Studio live broadcasting is off: set LIVE_SECRET and BROADCASTER_URL.');
 const server = createApp(stations, {
   webOrigin: process.env.WEB_ORIGIN || 'http://localhost:4200',
   staticRoot: fileURLToPath(new URL('../web/dist/web/browser', import.meta.url)),
   mapPoints,
   studioRoot: fileURLToPath(new URL('../studio/dist/studio/browser', import.meta.url)),
   studioRepository,
+  live,
   studioOrigin:
     process.env.STUDIO_ORIGIN ||
     (process.env.NODE_ENV === 'production'

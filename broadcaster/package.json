@@ -1,0 +1,20 @@
+{
+  "name": "@radialla/broadcaster",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.mjs",
+    "dev": "node --watch index.mjs"
+  },
+  "dependencies": {
+    "ws": "8.22.1",
+    "@radialla/live-protocol": "*"
+  },
+  "nx": {
+    "name": "broadcaster",
+    "tags": [
+      "type:app",
+      "scope:broadcaster"
+    ]
+  }
+}

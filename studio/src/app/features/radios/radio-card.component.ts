@@ -23,6 +23,7 @@ export class RadioCardComponent {
   readonly busy = input(false);
   readonly remove = output<Radio>();
   readonly edit = output<Radio>();
+  readonly goLive = output<Radio>();
   country(code: string) {
     return COUNTRIES.find((country) => country.code === code)?.name || code;
   }

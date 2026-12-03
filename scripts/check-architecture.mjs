@@ -27,6 +27,7 @@ function collect(directory) {
 
 collect(resolve(root, 'web/src'));
 collect(resolve(root, 'server'));
+collect(resolve(root, 'broadcaster'));
 collect(resolve(root, 'studio/src'));
 collect(resolve(root, 'libs'));
 
@@ -45,11 +46,14 @@ function dependency(file, specifier) {
   }
   const from = local(file);
   const to = local(target);
-  const application = (path) => /^(web|studio|server)\//.exec(path)?.[1];
+  const application = (path) => /^(web|studio|server|broadcaster)\//.exec(path)?.[1];
   if (application(from) && application(to) && application(from) !== application(to))
     problems.push(`${from}: runtime code must not import another application (${to})`);
   if (from.startsWith('libs/') && application(to))
     problems.push(`${from}: libraries must not depend on applications (${to})`);
+  // The live protocol signs with the shared server secret; browsers must never bundle it.
+  if (/^(web|studio)\//.test(from) && to.startsWith('libs/live-protocol/'))
+    problems.push(`${from}: browser code must not import the server-only live protocol`);
   if (
     /^(web|studio)\/src\/app\/shared\//.test(from) &&
     /^(web|studio)\/src\/app\/(core|features)\//.test(to)

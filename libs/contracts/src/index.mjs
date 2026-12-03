@@ -4,9 +4,12 @@ export const COUNTRIES = countries;
 export const RADIO_PREFIX = 'radialla-';
 export const RADIO_LIMIT = 5;
 
-/** A profile broadcasts once its owner connects a stream; whether the stream is up is not probed. */
+/**
+ * A profile broadcasts while its owner is live from Studio or has connected a stream; whether
+ * a connected stream is up right now is not probed.
+ */
 export function radioStatus(radio) {
-  return radio.streamUrl ? 'broadcasting' : 'not-broadcasting';
+  return radio.liveUrl || radio.streamUrl ? 'broadcasting' : 'not-broadcasting';
 }
 
 // Catalog (Radio Browser UUID) and Studio station IDs whose stream the API resolves itself.
@@ -114,7 +117,8 @@ export function validateRadio(value) {
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data };
 }
 
-export function toPublicStation(radio) {
+/** liveUrl: the broadcaster's MP3 stream while the owner is live from Studio. */
+export function toPublicStation(radio, liveUrl = null) {
   const country = countries.find((item) => item.code === radio.countryCode);
   return {
     id: radio.id,
@@ -125,9 +129,10 @@ export function toPublicStation(radio) {
     frequency: '',
     imageUrl: radio.imageUrl || null,
     streamUrl: radio.streamUrl || null,
+    liveUrl,
     latitude: radio.latitude,
     longitude: radio.longitude,
-    status: radioStatus(radio),
+    status: radioStatus({ streamUrl: radio.streamUrl, liveUrl }),
     description: radio.description,
     city: radio.city,
   };

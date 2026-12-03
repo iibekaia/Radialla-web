@@ -41,6 +41,9 @@ export class RadioListPageComponent {
   newRadio() {
     void this.router.navigate(['/radios', 'new']);
   }
+  goLive(radio: Radio) {
+    void this.router.navigate(['/radios', radio.id, 'live']);
+  }
   editRadio(radio: Radio) {
     void this.router.navigate(['/radios', radio.id, 'edit']);
   }

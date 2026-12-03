@@ -101,3 +101,12 @@ test('stream station IDs are catalog UUIDs or Studio radio IDs', () => {
   for (const id of ['radialla-test', 'other-' + uuid, 'http://127.0.0.1', '', null])
     assert.equal(isStreamStationId(id), false, String(id));
 });
+
+test('a Studio live broadcast makes the profile broadcasting, with or without a stream', () => {
+  const liveUrl = 'https://live.example/live/radialla-test';
+  const silent = { ...radioDraft, id: 'radialla-test', streamUrl: '' };
+  assert.equal(toPublicStation(silent).liveUrl, null);
+  assert.equal(toPublicStation(silent, liveUrl).liveUrl, liveUrl);
+  assert.equal(toPublicStation(silent, liveUrl).status, 'broadcasting');
+  assert.equal(radioStatus({ streamUrl: '', liveUrl }), 'broadcasting');
+});

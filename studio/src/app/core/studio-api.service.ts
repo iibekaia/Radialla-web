@@ -58,6 +58,16 @@ export class StudioApi {
       }),
     );
   }
+  /** A one-minute ticket and the broadcaster address for going live with this radio. */
+  liveTicket(id: string) {
+    return firstValueFrom(
+      this.http.post<{ ticket: string; url: string }>(
+        this.url('radios/' + encodeURIComponent(id) + '/live-ticket'),
+        {},
+        { withCredentials: true },
+      ),
+    );
+  }
   update(id: string, data: RadioDraft) {
     return firstValueFrom(
       this.http.put<{ radio: Radio }>(this.url('radios/' + encodeURIComponent(id)), data, {

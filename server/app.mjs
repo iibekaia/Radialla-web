@@ -15,15 +15,32 @@ import { createStudioService } from './studio/service.mjs';
 import { createStudioRoutes } from './studio/routes.mjs';
 import { createCommunityRoutes } from './studio/catalog-routes.mjs';
 import { createStudioSite } from './http/studio-site.mjs';
+import { createLiveRegistry } from './live/live-registry.mjs';
+import { createLiveStatusRoute, createLiveTickets } from './live/live-routes.mjs';
 export function createApp(stations, config = {}) {
   const repository = config.studioRepository || createStudioRepository();
-  const studio = createStudioService(repository);
+  // Live broadcasting runs in the separate broadcaster service; config.live pairs the two.
+  const live = createLiveRegistry(config.live);
+  const studio = createStudioService(repository, {
+    liveTicket: config.live && createLiveTickets(config.live),
+  });
+  const liveStatus = createLiveStatusRoute({ registry: live, secret: config.live?.secret });
   const studioRoutes = createStudioRoutes(studio, {
     webOrigin: config.webOrigin,
     studioOrigin: config.studioOrigin,
     secureCookies: config.secureCookies ?? true,
   });
-  const communityRoutes = createCommunityRoutes(studio);
+  const communityRoutes = createCommunityRoutes({
+    publicStations: () => studio.publicStations(live.url),
+    subscribe(listener) {
+      const stopStudio = studio.subscribe(listener);
+      const stopLive = live.subscribe(listener);
+      return () => {
+        stopStudio();
+        stopLive();
+      };
+    },
+  });
   const serveStudio = createStaticFiles(config.studioRoot);
   const studioSite = createStudioSite({
     studioOrigin: config.studioOrigin,
@@ -63,6 +80,7 @@ export function createApp(stations, config = {}) {
       await studioRoutes(req, res, path);
       return;
     }
+    if (await liveStatus(req, res, path)) return;
     if (path.startsWith('/api/pairing/')) {
       await pairing(req, res, path, config.webOrigin);
       return;
@@ -87,7 +105,8 @@ export function createApp(stations, config = {}) {
         return;
       }
       try {
-        res.end(JSON.stringify({ track: await metadata(id) }));
+        // A Studio microphone broadcast has no song metadata to read.
+        res.end(JSON.stringify({ track: live.url(id) ? null : await metadata(id) }));
       } catch {
         res.end(JSON.stringify({ track: null }));
       }
@@ -130,6 +149,9 @@ export function createApp(stations, config = {}) {
     res.end(JSON.stringify({ error: 'Not found' }));
   });
   attachPairingWebSocket(server, coordinator, config.webOrigin);
-  server.once('close', () => repository.close());
+  server.once('close', () => {
+    live.close();
+    repository.close();
+  });
   return server;
 }
