@@ -17,7 +17,7 @@
     "format": "prettier --write \"web/src/**/*.{ts,mts,mjs,html,css}\" \"web/scripts/**/*.mjs\" \"server/**/*.mjs\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" \"studio/src/**/*.{ts,html,css}\" \"libs/**/*.mjs\"",
     "format:check": "prettier --check \"web/src/**/*.{ts,mts,mjs,html,css}\" \"web/scripts/**/*.mjs\" \"server/**/*.mjs\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" \"studio/src/**/*.{ts,html,css}\" \"libs/**/*.mjs\"",
     "dev:studio": "node scripts/run-nx.mjs run studio:start",
-    "dev:all": "node scripts/run-nx.mjs run-many -t start --projects=web,studio,server --parallel=3"
+    "dev:all": "node scripts/run-nx.mjs run-many -t dev --projects=web,studio,server --parallel=3"
   },
   "engines": {
     "node": ">=22.13 <23"

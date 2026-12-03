@@ -4,6 +4,8 @@ Angular 21 listener app and creator Studio, a Node.js 22 HTTP API, and shared co
 
 ## Creator Studio
 
+Account registration requires only an email address and password. `npm run dev:all` runs both Angular dev servers and the API in Node watch mode, so backend changes are loaded automatically. To run only the watched API, use `npm run dev -w server`; `npm start` remains the production-style command without watching. If switching from an already running `npm start`, restart that API once to load the latest code.
+
 The existing listener app stays in `web/`; `studio/` is a separate Angular application using Tailwind CSS 4, standalone OnPush components, signals and typed reactive forms. `server/studio/` separates HTTP routes, account/radio use cases and SQLite persistence. `libs/contracts/` contains the shared registration schema, country codes and public projection; applications never import each other's runtime code.
 
 `npm run build` builds both frontends through Nx. `npm start` serves the listener at `http://localhost:3000/` and Studio at `http://localhost:3000/studio/`. For development use `npm run dev:all` (API :3000, listener :4200, Studio :4201/studio/), or run `npm start`, `npm run dev`, and `npm run dev:studio` in separate terminals. `node scripts/run-nx.mjs show projects` lists the Nx projects; `node scripts/run-nx.mjs graph` opens the dependency graph. The launcher uses in-process plugins on Windows to avoid named-pipe length limits in OneDrive/non-Latin checkout paths. Nx Cloud is not enabled.

@@ -26,7 +26,7 @@ export class StudioError extends Error {
   }
 }
 const digest = (token) => createHash('sha256').update(token).digest('hex');
-const publicUser = (user) => ({ id: user.id, name: user.name, email: user.email });
+const publicUser = (user) => ({ id: user.id, email: user.email });
 
 export function createStudioService(repository) {
   const events = new EventEmitter();
@@ -67,11 +67,9 @@ export function createStudioService(repository) {
   return {
     async register(data) {
       const email = credentials(data);
-      const name = typeof data.name === 'string' ? data.name.trim() : '';
-      if (name.length < 2 || name.length > 80) throw new StudioError(400, 'name');
       const salt = randomBytes(16).toString('hex');
       const password = `${salt}:${(await hash(data.password, salt)).toString('hex')}`;
-      const user = { id: randomUUID(), name, email, password };
+      const user = { id: randomUUID(), email, password };
       if (repository.userByEmail(email)) throw new StudioError(409, 'emailTaken');
       repository.addUser(user);
       return session(user);

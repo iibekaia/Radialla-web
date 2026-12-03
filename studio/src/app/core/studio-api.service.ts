@@ -26,7 +26,7 @@ export class StudioApi {
   }
   authenticate(
     mode: 'register' | 'login',
-    data: { name: string; email: string; password: string },
+    data: { email: string; password: string },
   ) {
     return firstValueFrom(
       this.http.post<{ user: User }>(this.url(mode), data, { withCredentials: true }),

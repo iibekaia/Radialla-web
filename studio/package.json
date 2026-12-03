@@ -4,6 +4,7 @@
   "nx": { "name": "studio", "tags": ["type:app", "scope:studio"] },
   "scripts": {
     "start": "ng serve --host 127.0.0.1 --port 4201",
+    "dev": "npm start",
     "build": "ng build",
     "test": "ng test --watch=false"
   },

@@ -5,13 +5,15 @@ import { StudioApi } from './studio-api.service';
 
 const messages: Record<string, string> = {
   credentials: 'შეიყვანე სწორი ელფოსტა და პაროლი — 12–128 სიმბოლო.',
-  name: 'სახელი უნდა შეიცავდეს 2–80 სიმბოლოს.',
   emailTaken: 'ამ ელფოსტით ანგარიში უკვე არსებობს. სცადე შესვლა.',
   invalidLogin: 'ელფოსტა ან პაროლი არასწორია.',
   signInRequired: 'სესია დასრულდა. თავიდან შედი ანგარიშში.',
   radioLimit: 'ამ ეტაპზე შეგიძლია შექმნა მაქსიმუმ 5 რადიო.',
   invalidRadio: 'შეამოწმე რადიოს მონაცემები და კოორდინატები.',
   busy: 'ძალიან ბევრი მცდელობაა. ცოტა ხანში სცადე.',
+  name: 'სერვერი ძველი ვერსიით მუშაობს. საჭიროა API-ის გადატვირთვა.',
+  unavailable: 'სერვერზე შეცდომაა. ცოტა ხანში სცადე ხელახლა.',
+  origin: 'ამ მისამართიდან შესვლა სერვერზე დაშვებული არ არის.',
 };
 
 /** Feature facade: API effects and state are independent of components/form presentation. */
@@ -64,10 +66,7 @@ export class StudioStore {
       this.busy.set(false);
     }
   }
-  authenticate(
-    mode: 'register' | 'login',
-    data: { name: string; email: string; password: string },
-  ) {
+  authenticate(mode: 'register' | 'login', data: { email: string; password: string }) {
     return this.act(async () => {
       this.userState.set((await this.api.authenticate(mode, data)).user);
       await this.refresh();

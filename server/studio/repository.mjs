@@ -26,7 +26,8 @@ export function createStudioRepository(filename = ':memory:') {
     addUser: (u) =>
       db
         .prepare('INSERT INTO studio_users VALUES (?, ?, ?, ?)')
-        .run(u.id, u.name, u.email, u.password),
+        // Keep the legacy NOT NULL column compatible with existing database files.
+        .run(u.id, '', u.email, u.password),
     addSession(hash, userId, expires) {
       db.prepare('DELETE FROM studio_sessions WHERE expires <= ?').run(Date.now());
       // Bound session accumulation while keeping multiple devices usable.
@@ -38,7 +39,7 @@ export function createStudioRepository(filename = ':memory:') {
     session: (hash, now) =>
       db
         .prepare(
-          'SELECT u.id, u.name, u.email FROM studio_users u JOIN studio_sessions s ON s.user_id = u.id WHERE s.hash = ? AND s.expires > ?',
+          'SELECT u.id, u.email FROM studio_users u JOIN studio_sessions s ON s.user_id = u.id WHERE s.hash = ? AND s.expires > ?',
         )
         .get(hash, now),
     removeSession: (hash) => db.prepare('DELETE FROM studio_sessions WHERE hash = ?').run(hash),

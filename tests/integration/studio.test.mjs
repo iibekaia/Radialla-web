@@ -43,7 +43,6 @@ async function start(config = {}) {
 }
 async function register(app, email = 'owner@example.com') {
   const response = await app.request('/api/studio/register', 'POST', {
-    name: 'Radio Owner',
     email,
     password: 'a-secure-passphrase-123',
   });
@@ -51,6 +50,8 @@ async function register(app, email = 'owner@example.com') {
   assert.match(response.headers.get('set-cookie'), /HttpOnly; SameSite=Lax/);
   const { user } = await response.json();
   assert.equal(user.password, undefined);
+  assert.equal(user.email, email);
+  assert.equal('name' in user, false);
   return response.headers.get('set-cookie').split(';')[0];
 }
 

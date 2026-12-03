@@ -12,7 +12,7 @@ export interface RadioDraft {
 export interface Radio extends RadioDraft {
   id: string; createdAt: string; status: 'not-broadcasting';
 }
-export interface User { id: string; name: string; email: string; }
+export interface User { id: string; email: string; }
 export interface PublicStation {
   id: string; name: string; country: string; countryCode: string; genre: string;
   frequency: string; imageUrl: string | null; streamUrl: null;

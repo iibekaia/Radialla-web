@@ -31,21 +31,6 @@
   </p>
   <form [formGroup]="form" (ngSubmit)="submit()" class="mt-7 space-y-5">
     <fieldset [disabled]="store.busy() || !store.ready()" class="space-y-5">
-      @if (mode() === 'register') {
-        <div>
-          <label for="account-name" class="field-label">შენი სახელი</label
-          ><input
-            id="account-name"
-            formControlName="name"
-            autocomplete="name"
-            minlength="2"
-            maxlength="80"
-            aria-required="true"
-            class="field"
-            placeholder="სახელი და გვარი"
-          />
-        </div>
-      }
       <div>
         <label for="account-email" class="field-label">ელფოსტა</label
         ><input
@@ -69,10 +54,7 @@
         />
         <p id="password-hint" class="mt-2 text-sm text-stone-500">მინიმუმ 12 სიმბოლო.</p>
       </div>
-      @if (
-        submitted() &&
-        (form.invalid || (mode() === 'register' && form.controls.name.value.trim().length < 2))
-      ) {
+      @if (submitted() && form.invalid) {
         <p class="text-sm text-red-700" role="alert">
           შეავსე ყველა ველი სწორად. პაროლი უნდა შეიცავდეს 12–128 სიმბოლოს.
         </p>
