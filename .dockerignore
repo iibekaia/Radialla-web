@@ -6,6 +6,7 @@ web/dist
 studio/node_modules
 studio/.angular
 studio/dist
+libs/*/.angular
 data
 .nx
 

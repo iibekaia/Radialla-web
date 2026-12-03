@@ -1,0 +1,18 @@
+{
+  "name": "@radialla/notifications",
+  "private": true,
+  "description": "Global toast notifications for the Radialla Angular apps.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "nx": {
+    "name": "notifications",
+    "tags": [
+      "type:ui",
+      "scope:shared"
+    ]
+  },
+  "scripts": {
+    "test": "ng test --watch=false"
+  }
+}

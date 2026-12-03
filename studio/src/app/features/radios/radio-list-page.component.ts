@@ -26,23 +26,18 @@ export class RadioListPageComponent {
     this.pendingDelete.set(radio);
     this.deleteDialog().nativeElement.showModal();
   }
+  /** The dialog closes either way: a notification, shown above the page, reports the result. */
   async confirmDelete() {
     const radio = this.pendingDelete();
-    if (radio && (await this.store.remove(radio.id))) {
-      this.deleteDialog().nativeElement.close();
-      this.pendingDelete.set(null);
-    }
+    if (!radio) return;
+    await this.store.remove(radio.id);
+    this.deleteDialog().nativeElement.close();
+    this.pendingDelete.set(null);
   }
   newRadio() {
-    this.clearMessages();
     void this.router.navigate(['/radios', 'new']);
   }
   editRadio(radio: Radio) {
-    this.clearMessages();
     void this.router.navigate(['/radios', radio.id, 'edit']);
-  }
-  private clearMessages() {
-    this.store.error.set('');
-    this.store.notice.set('');
   }
 }
