@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { StudioApi } from '../studio-api.service';
 import { LiveBroadcast } from './live-broadcast.service';
-import { Microphone, recorderType } from './microphone';
+import { Mixer } from './mixer';
 
 class FakeSocket {
   static readonly OPEN = 1;
@@ -42,11 +42,12 @@ class FakeSocket {
 const radio = 'radialla-01234567-89ab-cdef-0123-456789abcdef';
 function setup() {
   let deliver: (chunk: Blob) => void = () => {};
-  const microphone = {
+  const mixer = {
     level: signal(0),
-    open: vi.fn().mockResolvedValue(undefined),
+    openMicrophone: vi.fn().mockResolvedValue(undefined),
     record: vi.fn((onChunk: (chunk: Blob) => void) => (deliver = onChunk)),
-    close: vi.fn(),
+    closeMicrophone: vi.fn(),
+    stopRecording: vi.fn(),
   };
   const api = {
     liveTicket: vi.fn().mockResolvedValue({ ticket: 'signed', url: 'wss://live.example/ingest' }),
@@ -54,11 +55,11 @@ function setup() {
   TestBed.configureTestingModule({
     providers: [
       LiveBroadcast,
-      { provide: Microphone, useValue: microphone },
+      { provide: Mixer, useValue: mixer },
       { provide: StudioApi, useValue: api },
     ],
   });
-  return { live: TestBed.inject(LiveBroadcast), microphone, api, chunk: (b: Blob) => deliver(b) };
+  return { live: TestBed.inject(LiveBroadcast), mixer, api, chunk: (b: Blob) => deliver(b) };
 }
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -66,13 +67,14 @@ beforeEach(() => {
   FakeSocket.latest = undefined;
   vi.stubGlobal('WebSocket', FakeSocket);
   vi.stubGlobal('MediaRecorder', class {});
+  vi.stubGlobal('AudioContext', class {});
   vi.stubGlobal('navigator', { ...navigator, mediaDevices: { getUserMedia: vi.fn() } });
 });
 afterEach(() => vi.unstubAllGlobals());
 
 describe('live broadcast', () => {
-  it('goes live with a ticket, streams microphone chunks and stops cleanly', async () => {
-    const { live, microphone, api, chunk } = setup();
+  it('goes live with a ticket, streams the mixer’s chunks and stops cleanly', async () => {
+    const { live, mixer, api, chunk } = setup();
     void live.start(radio);
     expect(live.state()).toBe('starting');
     await settle();
@@ -91,14 +93,15 @@ describe('live broadcast', () => {
     expect(live.listeners()).toBe(3);
     live.stop();
     expect(socket.closedWith).toBe(1000);
-    expect(microphone.close).toHaveBeenCalled();
+    expect(mixer.stopRecording).toHaveBeenCalled();
+    expect(mixer.closeMicrophone).toHaveBeenCalled();
     expect(live.state()).toBe('idle');
     expect(live.listeners()).toBe(0);
   });
 
   it('explains why going live failed', async () => {
-    const { live, microphone, api } = setup();
-    microphone.open.mockRejectedValueOnce(new DOMException('denied', 'NotAllowedError'));
+    const { live, mixer, api } = setup();
+    mixer.openMicrophone.mockRejectedValueOnce(new DOMException('denied', 'NotAllowedError'));
     await live.start(radio);
     expect(live.state()).toBe('error');
     expect(live.error()).toContain('მიკროფონზე წვდომა');
@@ -110,15 +113,15 @@ describe('live broadcast', () => {
     await live.start(radio);
     FakeSocket.latest!.drop(4409);
     expect(live.error()).toContain('უკვე ეთერშია');
-    expect(microphone.close).toHaveBeenCalledTimes(3);
+    expect(mixer.closeMicrophone).toHaveBeenCalledTimes(3);
   });
 
-  it('needs a browser that can record audio', async () => {
-    vi.stubGlobal('MediaRecorder', undefined);
-    const { live, microphone } = setup();
+  it.each(['MediaRecorder', 'AudioContext'])('needs a browser with %s', async (feature) => {
+    vi.stubGlobal(feature, undefined);
+    const { live, mixer } = setup();
     await live.start(radio);
     expect(live.error()).toContain('ბრაუზერი');
-    expect(microphone.open).not.toHaveBeenCalled();
+    expect(mixer.openMicrophone).not.toHaveBeenCalled();
   });
 
   it('a broadcast stopped while connecting never opens the socket', async () => {
@@ -128,13 +131,5 @@ describe('live broadcast', () => {
     await starting;
     expect(FakeSocket.latest).toBeUndefined();
     expect(live.state()).toBe('idle');
-  });
-});
-
-describe('recorder type', () => {
-  it('prefers Opus and falls back to Safari MP4', () => {
-    expect(recorderType(() => true)).toBe('audio/webm;codecs=opus');
-    expect(recorderType((type) => type === 'audio/mp4')).toBe('audio/mp4');
-    expect(recorderType(() => false)).toBe('');
   });
 });

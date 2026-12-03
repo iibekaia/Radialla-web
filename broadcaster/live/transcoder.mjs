@@ -1,12 +1,12 @@
 import { spawn } from 'node:child_process';
 
-// Browser recordings (WebM/Ogg Opus, Safari MP4 AAC) in; mono 64 kbps MP3 out, which every
-// browser plays and a listener can join at any frame.
+// Browser recordings (WebM/Ogg Opus, Safari MP4 AAC) in; stereo 128 kbps MP3 out, which carries
+// music as well as speech, every browser plays, and a listener can join at any frame.
 export const FFMPEG_ARGS = [
   ['-hide_banner', '-loglevel', 'error'],
   ['-fflags', '+nobuffer', '-probesize', '32768', '-analyzeduration', '500000'],
-  ['-i', 'pipe:0', '-vn', '-ac', '1', '-ar', '44100'],
-  ['-c:a', 'libmp3lame', '-b:a', '64k', '-id3v2_version', '0', '-write_xing', '0'],
+  ['-i', 'pipe:0', '-vn', '-ac', '2', '-ar', '44100'],
+  ['-c:a', 'libmp3lame', '-b:a', '128k', '-id3v2_version', '0', '-write_xing', '0'],
   ['-flush_packets', '1', '-f', 'mp3', 'pipe:1'],
 ].flat();
 

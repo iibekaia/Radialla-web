@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, OnDestroy, inject, signal } from '@angular/core';
 import { StudioApi } from '../studio-api.service';
-import { Microphone } from './microphone';
+import { Mixer } from './mixer';
 
 export type LiveState = 'idle' | 'starting' | 'live' | 'error';
 
@@ -34,16 +34,17 @@ function reason(error: unknown) {
 }
 
 /**
- * One microphone broadcast: Studio asks the API for a ticket, then streams to the separate
- * broadcaster service, which turns it into the MP3 stream listeners hear.
+ * One broadcast of the mixer's output, the microphone and any music: Studio asks the API for a
+ * ticket, then streams to the separate broadcaster service, which turns it into the MP3 stream
+ * listeners hear.
  */
 @Injectable()
 export class LiveBroadcast implements OnDestroy {
   private readonly api = inject(StudioApi);
-  private readonly microphone = inject(Microphone);
+  private readonly mixer = inject(Mixer);
   private socket?: WebSocket;
   private attempt = 0;
-  readonly level = this.microphone.level;
+  readonly level = this.mixer.level;
   readonly state = signal<LiveState>('idle');
   readonly error = signal('');
   readonly listeners = signal(0);
@@ -56,9 +57,14 @@ export class LiveBroadcast implements OnDestroy {
     this.error.set('');
     this.listeners.set(0);
     try {
-      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined')
+      if (
+        !navigator.mediaDevices?.getUserMedia ||
+        typeof MediaRecorder === 'undefined' ||
+        typeof AudioContext === 'undefined'
+      )
         throw 'unsupported';
-      await this.microphone.open();
+      // The mixer starts here, within the click: browsers allow sound only after the visitor acts.
+      await this.mixer.openMicrophone();
       const { ticket, url } = await this.api.liveTicket(radioId);
       if (attempt === this.attempt) this.connect(url, ticket, attempt);
     } catch (error) {
@@ -74,7 +80,7 @@ export class LiveBroadcast implements OnDestroy {
       const message = JSON.parse(event.data) as { type: string; count?: number };
       if (message.type === 'listeners') this.listeners.set(message.count ?? 0);
       if (message.type !== 'ready') return;
-      this.microphone.record((chunk) => {
+      this.mixer.record((chunk) => {
         if (socket.readyState !== WebSocket.OPEN) return;
         if (socket.bufferedAmount > 1_000_000) this.fail('slow');
         else socket.send(chunk);
@@ -103,7 +109,8 @@ export class LiveBroadcast implements OnDestroy {
     const socket = this.socket;
     this.socket = undefined;
     if (socket && socket.readyState < WebSocket.CLOSING) socket.close(1000);
-    this.microphone.close();
+    this.mixer.stopRecording();
+    this.mixer.closeMicrophone();
     this.startedAt.set(null);
     this.listeners.set(0);
   }

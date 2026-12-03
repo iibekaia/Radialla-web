@@ -1,0 +1,279 @@
+<section
+  class="panel deck"
+  [class.dragging]="dragging()"
+  aria-labelledby="deck-title"
+  (dragover)="dragOver($event)"
+  (dragleave)="dragLeave($event)"
+  (drop)="drop($event)"
+>
+  <header class="flex flex-wrap items-center justify-between gap-4 px-5 pt-5 sm:px-6 sm:pt-6">
+    <div class="flex min-w-0 items-center gap-3">
+      <span class="deck-badge">
+        <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
+          <path
+            d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+          />
+        </svg>
+      </span>
+      <div class="min-w-0">
+        <h2 id="deck-title" class="text-base font-semibold">მუსიკა</h2>
+        <p class="truncate text-sm text-stone-500">
+          @if (deck.tracks().length) {
+            {{ deck.tracks().length }} სიმღერა
+            @if (total()) {
+              · {{ clock(total()) }}
+            }
+          } @else {
+            სიმღერები შენი კომპიუტერიდან
+          }
+        </p>
+      </div>
+    </div>
+    <label class="file-button secondary-button min-h-10 gap-2 py-2">
+      <svg viewBox="0 0 24 24" class="stroke-icon size-4" aria-hidden="true">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      დამატება
+      <input type="file" class="sr-only" multiple [accept]="accept" (change)="pick($event)" />
+    </label>
+  </header>
+
+  <div class="deck-player mx-5 mt-5 sm:mx-6">
+    <button
+      type="button"
+      class="deck-play"
+      [disabled]="!deck.tracks().length"
+      (click)="deck.toggle()"
+      [attr.aria-label]="deck.playing() ? 'პაუზა' : 'დაკვრა'"
+    >
+      @if (deck.playing()) {
+        <svg viewBox="0 0 24 24" class="size-5 fill-current" aria-hidden="true">
+          <rect x="6.5" y="5" width="4" height="14" rx="1.2" />
+          <rect x="13.5" y="5" width="4" height="14" rx="1.2" />
+        </svg>
+      } @else {
+        <svg viewBox="0 0 24 24" class="ml-0.5 size-5 fill-current" aria-hidden="true">
+          <path
+            d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6Z"
+          />
+        </svg>
+      }
+    </button>
+    <div class="min-w-0 flex-1 basis-48">
+      <div class="flex items-center gap-2">
+        <p class="truncate text-sm font-semibold text-stone-900">
+          {{ deck.current()?.name ?? 'სიმღერა არ უკრავს' }}
+        </p>
+        @if (deck.playing()) {
+          <span class="deck-where" [class.on-air]="onAir()">
+            {{ onAir() ? 'ეთერში' : 'მხოლოდ შენ გესმის' }}
+          </span>
+        }
+      </div>
+      <input
+        type="range"
+        class="deck-slider mt-2.5"
+        min="0"
+        step="0.1"
+        aria-label="სიმღერის პოზიცია"
+        [max]="deck.duration()"
+        [value]="deck.position()"
+        [disabled]="!deck.duration()"
+        [style.--fill]="progress() + '%'"
+        (input)="deck.seek(value($event))"
+      />
+      <div class="mt-1.5 flex justify-between text-xs tabular-nums text-stone-400">
+        <span>{{ clock(deck.position()) }}</span>
+        <span>{{ deck.duration() ? clock(deck.duration()) : '—' }}</span>
+      </div>
+    </div>
+    <div class="ml-auto flex items-center gap-1">
+      <button
+        type="button"
+        class="deck-tool"
+        [disabled]="!deck.tracks().length"
+        (click)="deck.previous()"
+        aria-label="წინა სიმღერა"
+        title="წინა სიმღერა"
+      >
+        <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
+          <path d="M19 6v12l-9-6 9-6ZM6 6v12" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="deck-tool"
+        [disabled]="!deck.tracks().length"
+        (click)="deck.next()"
+        aria-label="შემდეგი სიმღერა"
+        title="შემდეგი სიმღერა"
+      >
+        <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
+          <path d="M5 6v12l9-6-9-6ZM18 6v12" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="deck-tool"
+        [class.active]="deck.repeat()"
+        [attr.aria-pressed]="deck.repeat()"
+        (click)="deck.repeat.set(!deck.repeat())"
+        aria-label="სიის გამეორება"
+        title="სიის გამეორება"
+      >
+        <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
+          <path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="grid gap-3 px-5 pt-4 sm:grid-cols-2 sm:px-6">
+    <div class="deck-channel">
+      <button
+        type="button"
+        class="deck-channel-icon"
+        [class.off]="!mixer.micOn()"
+        [attr.aria-pressed]="mixer.micOn()"
+        [attr.aria-label]="mixer.micOn() ? 'მიკროფონის გამორთვა' : 'მიკროფონის ჩართვა'"
+        [title]="mixer.micOn() ? 'მიკროფონის გამორთვა' : 'მიკროფონის ჩართვა'"
+        (click)="mixer.toggleMic()"
+      >
+        <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
+          <path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z" />
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+          @if (!mixer.micOn()) {
+            <path d="M4 4l16 16" />
+          }
+        </svg>
+      </button>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-baseline justify-between gap-2">
+          <label for="mic-volume" class="text-sm font-medium text-stone-700">მიკროფონი</label>
+          <span class="text-xs tabular-nums text-stone-400">
+            {{ mixer.micOn() ? mixer.micVolume() + '%' : 'გამორთულია' }}
+          </span>
+        </div>
+        <input
+          id="mic-volume"
+          type="range"
+          class="deck-slider mt-2"
+          min="0"
+          max="100"
+          [value]="mixer.micVolume()"
+          [style.--fill]="mixer.micVolume() + '%'"
+          (input)="mixer.setMicVolume(value($event))"
+        />
+        <span class="deck-vu" aria-hidden="true">
+          <span [style.width.%]="mixer.micOn() ? mixer.micLevel() * 100 : 0"></span>
+        </span>
+      </div>
+    </div>
+    <div class="deck-channel">
+      <span class="deck-channel-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="stroke-icon">
+          <path
+            d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+          />
+        </svg>
+      </span>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-baseline justify-between gap-2">
+          <label for="music-volume" class="text-sm font-medium text-stone-700">მუსიკა</label>
+          <span class="text-xs tabular-nums text-stone-400">{{ mixer.musicVolume() }}%</span>
+        </div>
+        <input
+          id="music-volume"
+          type="range"
+          class="deck-slider mt-2"
+          min="0"
+          max="100"
+          [value]="mixer.musicVolume()"
+          [style.--fill]="mixer.musicVolume() + '%'"
+          (input)="mixer.setMusicVolume(value($event))"
+        />
+        <span class="deck-vu invisible" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+
+  <label class="mx-5 mt-4 flex cursor-pointer items-center gap-3 text-sm text-stone-600 sm:mx-6">
+    <input
+      type="checkbox"
+      role="switch"
+      class="deck-switch"
+      [checked]="mixer.ducking()"
+      (change)="mixer.setDucking(checked($event))"
+    />
+    როცა ლაპარაკობ, მუსიკა თავისით ჩაიწევს
+    @if (mixer.ducked()) {
+      <span
+        class="ml-auto rounded-full bg-orange-50 px-2 py-0.5 text-xs font-medium text-orange-700"
+      >
+        ჩაწეულია
+      </span>
+    }
+  </label>
+
+  @if (deck.tracks().length) {
+    <ol class="deck-queue" aria-label="სიმღერების სია">
+      @for (track of deck.tracks(); track track.id; let i = $index) {
+        <li
+          class="deck-track"
+          [class.current]="track.id === deck.currentId()"
+          [class.failed]="track.failed"
+        >
+          <button
+            type="button"
+            class="deck-track-main"
+            [disabled]="track.failed"
+            [attr.aria-current]="track.id === deck.currentId() ? 'true' : null"
+            (click)="deck.play(track)"
+          >
+            <span class="deck-track-index">
+              @if (track.id === deck.currentId() && deck.playing()) {
+                <span class="deck-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+              } @else {
+                {{ i + 1 }}
+              }
+            </span>
+            <span class="min-w-0 flex-1 truncate">{{ track.name }}</span>
+            <span class="shrink-0 text-xs tabular-nums text-stone-400">
+              @if (track.failed) {
+                ვერ დაიკრა
+              } @else if (track.duration) {
+                {{ clock(track.duration) }}
+              }
+            </span>
+          </button>
+          <button
+            type="button"
+            class="deck-track-remove"
+            [attr.aria-label]="'წაშლა: ' + track.name"
+            title="სიიდან წაშლა"
+            (click)="deck.remove(track)"
+          >
+            <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </li>
+      }
+    </ol>
+  } @else {
+    <label class="file-button deck-drop">
+      <input type="file" class="sr-only" multiple [accept]="accept" (change)="pick($event)" />
+      <span class="deck-badge">
+        <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
+          <path d="M12 15V4M7 9l5-5 5 5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" />
+        </svg>
+      </span>
+      <span class="text-sm font-medium text-stone-800">
+        ჩააგდე სიმღერები აქ ან აირჩიე კომპიუტერიდან
+      </span>
+      <span class="text-xs leading-5 text-stone-400">
+        MP3, AAC, WAV, OGG, FLAC. ფაილები შენს კომპიუტერზე რჩება, სია კი მხოლოდ ამ ჩანართში ინახება.
+      </span>
+    </label>
+  }
+</section>
