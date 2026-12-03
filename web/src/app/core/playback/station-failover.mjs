@@ -1,12 +1,12 @@
+import { isStreamStationId } from '@radialla/contracts';
+
 export function canPlayStation(station, relayAvailable) {
   try {
     const url = new URL(station.streamUrl);
     if (url.username || url.password) return false;
     return (
       url.protocol === 'https:' ||
-      (url.protocol === 'http:' &&
-        relayAvailable &&
-        /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(station.id))
+      (url.protocol === 'http:' && relayAvailable && isStreamStationId(station.id))
     );
   } catch {
     return false;

@@ -1,8 +1,9 @@
 import { pipeline } from 'node:stream/promises';
+import { isStreamStationId } from '@radialla/contracts';
 import { openPublicStream } from './public-stream.mjs';
 import { resolveStationStream } from './station-stream.mjs';
 
-// Resolve trusted catalog UUIDs; never accept an arbitrary client-supplied URL.
+// Resolve trusted catalog and Studio station IDs; never accept an arbitrary client-supplied URL.
 export function createStreamRelay({
   resolveStream = resolveStationStream,
   openStream = openPublicStream,
@@ -15,7 +16,7 @@ export function createStreamRelay({
       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ error: 'Stream unavailable' }));
     };
-    if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return fail(400);
+    if (!isStreamStationId(id)) return fail(400);
     if (active >= 64) return fail(503);
     active++;
     const controller = new AbortController();

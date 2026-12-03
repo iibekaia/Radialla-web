@@ -92,7 +92,11 @@ export class StudioStore {
     return this.act(async () => {
       const { radio } = await this.api.create(data);
       this.radioState.update((items) => [radio, ...items]);
-      this.notifications.success('რადიო შეიქმნა და უკვე ჩანს Radialla-ზე. ეთერი ჯერ მიუწვდომელია.');
+      this.notifications.success(
+        radio.status === 'broadcasting'
+          ? 'რადიო შეიქმნა. Radialla-ზე უკვე ჩანს და მოსმენაც ჩართულია.'
+          : 'რადიო შეიქმნა და უკვე ჩანს Radialla-ზე. მოსმენისთვის დაამატე სტრიმის ბმული.',
+      );
     });
   }
   remove(id: string) {

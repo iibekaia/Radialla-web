@@ -23,6 +23,21 @@ const station = (id, extra = {}) => ({
   ...extra,
 });
 
+test('Studio radios stay separate even with the same name and stream as a catalog entry', () => {
+  const catalog = station('e6966fa8-8fa6-49fc-bc37-0de3763ba6ad');
+  const creator = station('radialla-one', { status: 'broadcasting' });
+  const sibling = station('radialla-two', { status: 'not-broadcasting', streamUrl: null });
+  const result = deduplicateStations([catalog, creator, sibling]);
+  assert.deepEqual(
+    result.map((s) => s.id),
+    [catalog.id, creator.id, sibling.id],
+  );
+  assert.equal(
+    result.some((s) => s.duplicateIds),
+    false,
+  );
+});
+
 test('three Mutant Radio UUIDs sharing one stream produce one list/map/queue entry', () => {
   const input = [
     'e6966fa8-8fa6-49fc-bc37-0de3763ba6ad',

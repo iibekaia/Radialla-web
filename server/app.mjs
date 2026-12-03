@@ -1,9 +1,11 @@
 import { createServer } from 'node:http';
+import { RADIO_PREFIX, isStreamStationId } from '@radialla/contracts';
 import { createStaticFiles } from './http/static-files.mjs';
 import { createSharePage } from './http/share-page.mjs';
 import { createStationNames } from './catalog/station-names.mjs';
-import { createMetadataProvider } from './metadata/stream-metadata.mjs';
+import { createMetadataProvider, readStationTrack } from './metadata/stream-metadata.mjs';
 import { createStreamRelay } from './streaming/stream-relay.mjs';
+import { resolveStationStream } from './streaming/station-stream.mjs';
 import { createPairingRoutes } from './pairing/routes.mjs';
 import { createPairingCoordinator } from './pairing/coordinator.mjs';
 import { attachPairingWebSocket } from './pairing/websocket.mjs';
@@ -29,9 +31,13 @@ export function createApp(stations, config = {}) {
     legacyOrigin: config.legacyOrigin,
     serveStudio,
   });
-  const metadata = config.metadataProvider || createMetadataProvider();
+  // Studio radios play their owner's saved stream; other IDs resolve through Radio Browser.
+  const resolveStream = (id, signal) =>
+    id.startsWith(RADIO_PREFIX) ? studio.streamUrl(id) : resolveStationStream(id, signal);
+  const metadata =
+    config.metadataProvider || createMetadataProvider((id) => readStationTrack(id, resolveStream));
   const mapPoints = config.mapPoints || createMapPointsIndex();
-  const relay = createStreamRelay(config.streamRelay);
+  const relay = createStreamRelay({ resolveStream, ...config.streamRelay });
   const serveStatic = createStaticFiles(config.staticRoot);
   const sharePage = createSharePage({
     staticRoot: config.staticRoot,
@@ -75,7 +81,7 @@ export function createApp(stations, config = {}) {
     if (path === '/api/now-playing') {
       res.setHeader('Cache-Control', 'no-store');
       const id = requestUrl.searchParams.get('station') || '';
-      if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) {
+      if (!isStreamStationId(id)) {
         res.writeHead(400);
         res.end(JSON.stringify({ track: null }));
         return;

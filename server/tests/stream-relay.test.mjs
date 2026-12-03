@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import { createApp } from '../app.mjs';
+import { createStudioRepository } from '../studio/repository.mjs';
 
 const id = '01234567-89ab-cdef-0123-456789abcdef';
-async function withServer(streamRelay, run) {
-  const server = createApp([], { streamRelay });
+async function withServer(streamRelay, run, studioRepository) {
+  const server = createApp([], { streamRelay, studioRepository });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   try {
     await run(`http://127.0.0.1:${server.address().port}`);
@@ -40,6 +41,35 @@ test('HTTP station relay resolves UUID only and delivers unchanged audio without
       assert.equal(response.headers.get('cache-control'), 'no-store');
       assert.deepEqual(Buffer.from(await response.arrayBuffer()), bytes);
     },
+  );
+});
+
+test('Studio radios relay the stream their owner saved, never a Radio Browser lookup', async () => {
+  const repository = createStudioRepository();
+  repository.addUser({ id: 'owner', email: 'owner@example.com', password: 'x' });
+  const radio = (key, streamUrl) => ({ id: 'radialla-' + key, name: 'City Radio', streamUrl });
+  repository.addRadio('owner', radio(id, 'http://45.12.3.4:8000/live'));
+  const silent = id.replace(/f$/, 'e');
+  repository.addRadio('owner', radio(silent, ''));
+  const opened = [];
+  await withServer(
+    {
+      openStream: async (url) => {
+        opened.push(url);
+        const stream = Readable.from([Buffer.from('audio')]);
+        stream.headers = { 'content-type': 'audio/mpeg' };
+        return stream;
+      },
+    },
+    async (base) => {
+      const response = await fetch(base + '/api/stream?station=radialla-' + id);
+      assert.equal(response.status, 200);
+      assert.equal(await response.text(), 'audio');
+      assert.equal((await fetch(base + '/api/stream?station=radialla-' + silent)).status, 404);
+      assert.equal((await fetch(base + '/api/stream?station=radialla-test')).status, 400);
+      assert.deepEqual(opened, ['http://45.12.3.4:8000/live']);
+    },
+    repository,
   );
 });
 

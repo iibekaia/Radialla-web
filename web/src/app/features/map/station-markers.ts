@@ -1,4 +1,5 @@
 import * as L from 'leaflet';
+import { RADIO_PREFIX } from '@radialla/contracts';
 import { Station } from '../../shared/models/station';
 import { mapLocation } from '../../shared/stations/map-location.mjs';
 import { COUNTRIES } from '../../shared/data/countries';
@@ -45,7 +46,7 @@ export class StationMarkers {
     for (const station of stations) {
       if (
         overviewMode &&
-        station.status !== 'not-broadcasting' &&
+        !station.id.startsWith(RADIO_PREFIX) &&
         (station.id !== active || !station.streamUrl)
       )
         continue;

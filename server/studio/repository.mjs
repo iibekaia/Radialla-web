@@ -53,6 +53,10 @@ export function createStudioRepository(filename = ':memory:') {
         .prepare('SELECT data FROM studio_radios WHERE owner_id = ? ORDER BY rowid DESC')
         .all(id)
         .map((row) => JSON.parse(row.data)),
+    radio(id) {
+      const row = db.prepare('SELECT data FROM studio_radios WHERE id = ?').get(id);
+      return row ? JSON.parse(row.data) : null;
+    },
     count: () => Number(db.prepare('SELECT count(*) AS n FROM studio_radios').get().n),
     addRadio: (owner, radio) =>
       db

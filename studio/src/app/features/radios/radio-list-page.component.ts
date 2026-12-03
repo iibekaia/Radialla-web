@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   inject,
   signal,
@@ -21,6 +22,9 @@ export class RadioListPageComponent {
   readonly store = inject(StudioStore);
   private readonly router = inject(Router);
   readonly pendingDelete = signal<Radio | null>(null);
+  readonly broadcasting = computed(
+    () => this.store.radios().filter((radio) => radio.status === 'broadcasting').length,
+  );
   readonly deleteDialog = viewChild.required<ElementRef<HTMLDialogElement>>('deleteDialog');
   requestDelete(radio: Radio) {
     this.pendingDelete.set(radio);

@@ -94,4 +94,45 @@ describe('radio registration', () => {
     await component.submit();
     expect(saved).not.toHaveBeenCalled();
   });
+  it('explains an unusable stream link and saves a direct stream', async () => {
+    const { fixture, component, store } = setup();
+    component.form.patchValue({
+      name: 'My Radio',
+      description: 'Independent music and stories from Tbilisi.',
+      genre: 'Jazz',
+      city: 'Tbilisi',
+      latitude: 41.7,
+      longitude: 44.8,
+      publicLocation: true,
+      streamUrl: 'https://stream.example.com/listen.pls',
+    });
+    await component.submit();
+    fixture.detectChanges();
+    const hint = fixture.nativeElement.querySelector('#streamUrl-hint') as HTMLElement;
+    expect(store.create).not.toHaveBeenCalled();
+    expect(hint.textContent).toContain('პლეილისტის ფაილია');
+    expect(fixture.nativeElement.querySelector('#streamUrl').getAttribute('aria-invalid')).toBe(
+      'true',
+    );
+    component.form.controls.streamUrl.setValue('http://192.168.1.10:8000/live');
+    await component.submit();
+    fixture.detectChanges();
+    expect(hint.textContent).toContain('ლოკალური ქსელის მისამართია');
+    component.form.controls.streamUrl.setValue(' https://stream.example.com/live ');
+    await component.submit();
+    expect(store.create).toHaveBeenCalledWith(
+      expect.objectContaining({ streamUrl: 'https://stream.example.com/live' }),
+    );
+  });
+  it('opens a profile saved before stream links existed with an empty stream field', () => {
+    const { fixture, component } = setup();
+    component.form.controls.streamUrl.setValue('https://stale.example/live');
+    fixture.componentRef.setInput('radio', {
+      id: 'radialla-old',
+      name: 'Old Radio',
+      status: 'not-broadcasting',
+    });
+    fixture.detectChanges();
+    expect(component.form.controls.streamUrl.value).toBe('');
+  });
 });
