@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { RADIO_PREFIX } from '@radialla/contracts';
 
 /**
  * Link previews for shared stations: /s/<language>/?station=<id>&name=<slug>.
@@ -94,11 +95,15 @@ export function createSharePage({ staticRoot, siteUrl, stationName }) {
     const id = requestUrl.searchParams.get('station');
     const name = id ? await stationName(id) : null;
     const target = new URL(segment ? `/${segment}/` : '/', siteUrl);
-    if (id) target.searchParams.set('station', id);
+    const shareStation = id && (name || !id.startsWith(RADIO_PREFIX));
+    if (shareStation) target.searchParams.set('station', id);
     const slug = requestUrl.searchParams.get('name');
-    if (id && slug) target.searchParams.set('name', slug);
+    if (shareStation && slug) target.searchParams.set('name', slug);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', name ? 'public, max-age=300' : 'no-store');
+    res.setHeader(
+      'Cache-Control',
+      name && !id?.startsWith(RADIO_PREFIX) ? 'public, max-age=300' : 'no-store',
+    );
     res.end(sharePageHtml({ head, name, target: target.href }));
     return true;
   };

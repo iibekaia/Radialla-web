@@ -60,9 +60,10 @@ export function createApp(stations, config = {}) {
     staticRoot: config.staticRoot,
     // The public site that shared links open; it is the CORS web origin unless set separately.
     siteUrl: config.siteUrl || config.webOrigin,
-    stationName:
-      config.stationNames ||
-      ((id) => studio.publicStations().find((s) => s.id === id)?.name || catalogNames(id)),
+    stationName: (id) =>
+      id.startsWith(RADIO_PREFIX)
+        ? studio.publicRadio(id)?.name
+        : (config.stationNames || catalogNames)(id),
   });
   const catalogNames = createStationNames(stations);
   const coordinator = config.pairing?.coordinator || createPairingCoordinator();
@@ -106,7 +107,8 @@ export function createApp(stations, config = {}) {
       }
       try {
         // A Studio microphone broadcast has no song metadata to read.
-        res.end(JSON.stringify({ track: live.url(id) ? null : await metadata(id) }));
+        const unavailable = id.startsWith(RADIO_PREFIX) && !studio.publicRadio(id);
+        res.end(JSON.stringify({ track: unavailable || live.url(id) ? null : await metadata(id) }));
       } catch {
         res.end(JSON.stringify({ track: null }));
       }

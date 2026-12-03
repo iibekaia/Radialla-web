@@ -21,6 +21,26 @@
       </a>
       <button
         type="button"
+        class="header-action"
+        [class.visibility-hidden]="radio.hidden"
+        [disabled]="store.busy()"
+        [title]="radio.hidden ? 'რადიოს გამოჩენა' : 'რადიოს დამალვა'"
+        [attr.aria-label]="radio.hidden ? 'რადიოს გამოჩენა' : 'რადიოს დამალვა'"
+        (click)="store.setVisibility(radio.id, !radio.hidden)"
+      >
+        <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
+          @if (radio.hidden) {
+            <path
+              d="M3 3l18 18M10.5 10.5a2.1 2.1 0 0 0 3 3M9 5.7A10 10 0 0 1 12 5c5 0 9 4.5 10 7a14 14 0 0 1-3 4M6 7a15 15 0 0 0-4 5c1 2.5 5 7 10 7a10 10 0 0 0 4-.9"
+            />
+          } @else {
+            <path d="M2 12c1-2.5 5-7 10-7s9 4.5 10 7c-1 2.5-5 7-10 7S3 14.5 2 12Z" />
+            <circle cx="12" cy="12" r="3" />
+          }
+        </svg>
+      </button>
+      <button
+        type="button"
         class="header-action danger"
         [disabled]="onAir() || busy() || store.busy()"
         [title]="onAir() || busy() ? 'წასაშლელად ჯერ დაასრულე ეთერი' : 'რადიოს წაშლა'"
@@ -58,7 +78,7 @@
               }
             </svg>
           </button>
-          @if (onAir()) {
+          @if (onAir() && !radio.hidden) {
             <a class="stage-link" [href]="listenUrl()" target="_blank" rel="noopener">
               მოუსმინე Radialla-ზე
               <svg viewBox="0 0 24 24" class="stroke-icon size-3.5" aria-hidden="true">

@@ -27,8 +27,14 @@ export class PlaybackService implements OnDestroy {
   private readonly pairing = inject(PairingService);
   private metadataStation: string | null = null;
   private playbackRequest = 0;
-  readonly active = signal<Station | null>(readLastStation());
-  readonly resumeOnStartup = readPlaybackResume(this.active()?.id || null);
+  private readonly savedStation = readLastStation();
+  private readonly savedCommunityId = this.savedStation?.id.startsWith(RADIO_PREFIX)
+    ? this.savedStation.id
+    : null;
+  private readonly restoring = signal(Boolean(this.savedCommunityId));
+  readonly restoringStation = this.restoring.asReadonly();
+  readonly active = signal<Station | null>(this.savedCommunityId ? null : this.savedStation);
+  readonly resumeOnStartup = readPlaybackResume(this.savedStation?.id || null);
   readonly playing = signal(false);
   readonly loading = signal(false);
   readonly message = signal(this.active() ? STATUS_MESSAGES.paused : '');
@@ -57,6 +63,21 @@ export class PlaybackService implements OnDestroy {
   });
 
   constructor() {
+    if (this.savedCommunityId) {
+      const id = this.savedCommunityId;
+      const restore = effect(() => {
+        if (!this.catalog.playbackReady()) return;
+        restore.destroy();
+        // A saved Studio station can reappear only after the public catalog confirms it.
+        void this.catalog.findStation(id).then((station) => {
+          if (this.playbackRequest === 0 && station) {
+            this.active.set(station);
+            this.message.set(STATUS_MESSAGES.paused);
+          }
+          this.restoring.set(false);
+        });
+      });
+    }
     effect(() => {
       const active = this.active();
       if (!active?.id.startsWith(RADIO_PREFIX) || !this.catalog.community.loaded()) return;
