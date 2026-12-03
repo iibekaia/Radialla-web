@@ -127,8 +127,163 @@
   .nav-item svg {
     @apply size-5 shrink-0;
   }
+
+  /* Sidebar radios: a row that scrolls on phones, a list beside the page on desktops. */
+  .radio-nav-head {
+    @apply hidden items-center justify-between px-3 pb-2.5 text-xs font-semibold tracking-wide text-stone-400 lg:flex;
+  }
+  .radio-nav-count {
+    @apply rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-500 tabular-nums;
+  }
+  .radio-nav-list {
+    @apply -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:items-stretch lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0;
+    scrollbar-width: none;
+  }
+  .radio-nav-radios {
+    @apply flex items-center gap-1.5 lg:flex-col lg:items-stretch lg:gap-1;
+  }
+  .radio-nav-add,
+  .radio-nav-item {
+    @apply flex min-h-12 min-w-0 shrink-0 items-center gap-3 rounded-xl py-1.5 pr-3 pl-1.5 text-sm font-medium transition-colors;
+  }
+  .radio-nav-add {
+    @apply text-orange-700 hover:bg-orange-50;
+  }
+  .radio-nav-add.active {
+    @apply bg-orange-50;
+  }
+  .radio-nav-add-icon {
+    @apply grid size-9 shrink-0 place-items-center rounded-xl border border-dashed border-orange-300 bg-orange-50/70 text-orange-600 transition-colors;
+  }
+  .radio-nav-add-icon svg {
+    @apply size-4.5;
+  }
+  .radio-nav-add:not(.disabled):hover .radio-nav-add-icon,
+  .radio-nav-add.active .radio-nav-add-icon {
+    @apply border-solid border-orange-600 bg-orange-600 text-white;
+  }
+  .radio-nav-add.disabled {
+    @apply cursor-not-allowed text-stone-400 hover:bg-transparent;
+  }
+  .radio-nav-add.disabled .radio-nav-add-icon {
+    @apply border-stone-200 bg-stone-50 text-stone-300;
+  }
+  .radio-nav-divider {
+    @apply h-8 w-px shrink-0 bg-stone-200 lg:mx-3 lg:my-2 lg:h-px lg:w-auto lg:bg-stone-100;
+  }
+  .radio-nav-item {
+    @apply max-w-52 text-stone-600 hover:bg-stone-50 hover:text-stone-950 lg:max-w-none;
+  }
+  .radio-nav-item.active {
+    @apply bg-orange-50 text-orange-800;
+  }
+  .radio-nav-item.active .radio-logo {
+    @apply border-orange-200 ring-2 ring-orange-500/15;
+  }
+  .radio-nav-meta {
+    @apply hidden truncate text-xs font-normal text-stone-400 lg:block;
+  }
+  .radio-nav-item.active .radio-nav-meta {
+    @apply text-orange-700/60;
+  }
+  .radio-nav-dot {
+    @apply absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-white bg-emerald-500;
+  }
   .radio-logo {
     @apply grid shrink-0 place-items-center overflow-hidden rounded-2xl border border-stone-200/80 bg-white font-bold text-orange-600 shadow-sm;
+  }
+  .live-header {
+    @apply mt-6 flex min-w-0 items-center gap-4;
+  }
+  .header-action {
+    @apply inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-2.5 text-sm font-medium text-stone-700 shadow-[0_1px_2px_#1717170a] transition-colors disabled:cursor-not-allowed disabled:opacity-45 sm:px-4;
+  }
+  .header-action svg {
+    @apply size-4.5 shrink-0;
+  }
+  .header-action:not(:disabled):hover {
+    @apply border-stone-300 bg-stone-50 text-stone-950;
+  }
+  .header-action.danger:not(:disabled):hover {
+    @apply border-red-200 bg-red-50 text-red-700;
+  }
+
+  /* Studio home: a dark welcome that matches the live stage, then the radios in numbers. */
+  .home-hero {
+    @apply relative isolate overflow-hidden rounded-3xl bg-[#15110f] px-6 py-10 text-white shadow-[0_24px_48px_-24px_#1c0f0a99] sm:px-10 sm:py-12 lg:px-12 lg:py-14;
+  }
+  .home-hero::before {
+    @apply absolute -top-1/2 -right-40 -z-10 size-[44rem] rounded-full;
+    content: '';
+    background: radial-gradient(closest-side, #e852204d, transparent);
+  }
+  .home-hero::after {
+    @apply absolute inset-0 -z-10;
+    content: '';
+    background-image: radial-gradient(#ffffff14 1px, transparent 1px);
+    background-size: 20px 20px;
+    mask-image: radial-gradient(ellipse 55% 80% at 85% 50%, #000, transparent);
+  }
+  .home-hero-mark {
+    @apply pointer-events-none absolute top-1/2 -right-12 -z-10 hidden size-80 -translate-y-1/2 fill-none stroke-current stroke-[0.55] text-orange-500/30 md:block lg:size-96;
+    stroke-linecap: round;
+  }
+  .home-hero-eyebrow {
+    @apply inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold tracking-wider text-orange-300;
+  }
+  .home-hero-title {
+    @apply mt-6 max-w-2xl text-3xl leading-tight font-semibold tracking-tight sm:text-4xl;
+  }
+  .home-hero-text {
+    @apply mt-4 max-w-xl text-sm leading-7 text-white/60 sm:text-base sm:leading-8;
+  }
+  .home-cta {
+    @apply inline-flex min-h-12 max-w-full items-center gap-2.5 rounded-full bg-orange-600 px-5 py-3 text-sm font-semibold text-white shadow-[0_12px_32px_-12px_#e85220] transition-colors hover:bg-orange-500;
+  }
+  .home-cta-radio {
+    @apply -my-1 -mr-2 ml-1 max-w-40 truncate rounded-full bg-black/20 px-3 py-1 text-xs font-medium text-white/85;
+  }
+  .home-secondary {
+    @apply inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white;
+  }
+  .home-section-title {
+    @apply text-sm font-semibold text-stone-500;
+  }
+  .home-stat {
+    @apply flex flex-col p-5;
+  }
+  .home-stat-label {
+    @apply flex items-center gap-3 text-sm font-medium text-stone-500;
+  }
+  .home-stat-icon {
+    @apply grid size-9 shrink-0 place-items-center rounded-xl;
+  }
+  .home-stat-icon svg {
+    @apply size-4.5;
+  }
+  .home-stat-value {
+    @apply mt-4 text-3xl font-semibold tracking-tight text-stone-950 tabular-nums;
+  }
+  .home-stat-bar {
+    @apply mt-3 h-1.5 overflow-hidden rounded-full bg-stone-100;
+  }
+  .home-stat-bar span {
+    @apply block h-full rounded-full bg-orange-500 transition-[width] duration-500;
+  }
+  .home-stat-hint {
+    @apply mt-2 text-sm leading-6 text-stone-500;
+  }
+  .home-stat-radio {
+    @apply mt-2 inline-flex max-w-full items-center gap-2 text-sm font-medium text-stone-600 transition-colors hover:text-orange-700;
+  }
+  .home-step {
+    @apply p-6;
+  }
+  .home-step-number {
+    @apply grid size-9 place-items-center rounded-full bg-orange-50 text-sm font-semibold text-orange-700;
+  }
+  .home-step-text {
+    @apply mt-2 text-sm leading-6 text-stone-500;
   }
 
   /* Live studio: a dark console whose glow and halo follow the broadcast and the voice. */

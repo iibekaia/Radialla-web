@@ -1,10 +1,11 @@
 import { Routes, UrlMatcher } from '@angular/router';
 import { confirmLeaveGuard } from './core/routing/leave.guard';
+import { FRESH_PER_PARAMS } from './core/routing/route-reuse';
 import { signedInGuard, signedOutGuard } from './core/routing/session.guards';
 import { AuthPageComponent } from './features/auth/auth-page.component';
+import { HomePageComponent } from './features/home/home-page.component';
 import { LivePageComponent } from './features/live/live-page.component';
 import { RadioEditorPageComponent } from './features/radios/radio-editor-page.component';
-import { RadioListPageComponent } from './features/radios/radio-list-page.component';
 
 /** One route for both account modes, so switching tabs keeps what was typed. */
 const accountPage: UrlMatcher = (segments) =>
@@ -24,7 +25,7 @@ export const routes: Routes = [
     path: 'radios',
     canActivate: [signedInGuard],
     children: [
-      { path: '', component: RadioListPageComponent, title: 'ჩემი რადიოები · Radialla Studio' },
+      { path: '', component: HomePageComponent, title: 'Radialla Studio' },
       { path: 'new', component: RadioEditorPageComponent, title: 'ახალი რადიო · Radialla Studio' },
       {
         path: ':id/edit',
@@ -35,6 +36,7 @@ export const routes: Routes = [
         path: ':id/live',
         component: LivePageComponent,
         canDeactivate: [confirmLeaveGuard],
+        data: { [FRESH_PER_PARAMS]: true },
         title: 'ეთერში გასვლა · Radialla Studio',
       },
     ],

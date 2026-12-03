@@ -1,14 +1,14 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { User } from '@radialla/contracts';
+import { Router, provideRouter } from '@angular/router';
+import { Radio, User } from '@radialla/contracts';
 import { StudioStore } from '../../core/studio-store.service';
 import { LiveBroadcast, LiveState } from '../../core/live/live-broadcast.service';
 import { Mixer } from '../../core/live/mixer';
 import { MusicDeck } from '../../core/live/music-deck';
 import { LivePageComponent } from './live-page.component';
 
-const radio = { id: 'radialla-one', name: 'Voice FM', imageUrl: '' };
+const radio = { id: 'radialla-one', name: 'Voice FM', imageUrl: '' } as Radio;
 
 function setup(id = radio.id) {
   const live = {
@@ -32,18 +32,19 @@ function setup(id = radio.id) {
     toggleMonitor: vi.fn(() => mixer.monitorOn.update((on) => !on)),
   };
   const user = signal<User | null>({ id: 'u1', email: 'voice@example.com' });
+  const radios = signal([radio]);
+  const store = {
+    user,
+    radios,
+    busy: signal(false),
+    listenerBaseUrl: signal('https://radialla.test/'),
+    remove: vi.fn(async (id: string) => {
+      radios.update((items) => items.filter((item) => item.id !== id));
+      return true;
+    }),
+  };
   TestBed.configureTestingModule({
-    providers: [
-      provideRouter([]),
-      {
-        provide: StudioStore,
-        useValue: {
-          user,
-          radios: signal([radio]),
-          listenerBaseUrl: signal('https://radialla.test/'),
-        },
-      },
-    ],
+    providers: [provideRouter([]), { provide: StudioStore, useValue: store }],
   });
   TestBed.overrideComponent(LivePageComponent, {
     set: {
@@ -59,15 +60,27 @@ function setup(id = radio.id) {
   fixture.detectChanges();
   const element = fixture.nativeElement as HTMLElement;
   const text = () => element.textContent as string;
-  return { fixture, element, live, mixer, user, text };
+  const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+  return { fixture, element, live, mixer, user, store, navigate, text };
 }
 
-// jsdom does not play media; the music deck pauses its player when the page closes.
-beforeEach(() => vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {}));
+// jsdom neither plays media nor opens modal dialogs; the music deck pauses its player when the page closes.
+beforeEach(() => {
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+  HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
+    this.open = true;
+  });
+  HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) {
+    this.open = false;
+  });
+});
 afterEach(() => {
   // Closes the page while the media stubs are still in place.
   TestBed.resetTestingModule();
   vi.restoreAllMocks();
+  const dialog = HTMLDialogElement.prototype as Partial<HTMLDialogElement>;
+  delete dialog.showModal;
+  delete dialog.close;
 });
 
 describe('live page', () => {
@@ -111,11 +124,39 @@ describe('live page', () => {
     expect(live.stop).not.toHaveBeenCalled();
   });
 
-  it('leads back to my radios', () => {
+  it('opens the radio’s editor', () => {
     const { element } = setup();
-    const back = element.querySelector('a.back-link') as HTMLAnchorElement;
-    expect(back.textContent).toContain('ჩემი რადიოები');
-    expect(back.getAttribute('href')).toBe('/radios');
+    const edit = element.querySelector('.live-header a.header-action') as HTMLAnchorElement;
+    expect(edit.getAttribute('aria-label')).toBe('რადიოს რედაქტირება');
+    expect(edit.getAttribute('href')).toBe('/radios/radialla-one/edit');
+  });
+
+  it('deletes the radio after asking, then goes back to my radios', async () => {
+    const { fixture, element, store, navigate, text } = setup();
+    const remove = element.querySelector('.header-action.danger') as HTMLButtonElement;
+    expect(remove.getAttribute('aria-label')).toBe('რადიოს წაშლა');
+    remove.click();
+    fixture.detectChanges();
+    const dialog = element.querySelector('dialog') as HTMLDialogElement;
+    expect(dialog.open).toBe(true);
+    expect(dialog.textContent).toContain('„Voice FM“');
+    expect(store.remove).not.toHaveBeenCalled();
+    (dialog.querySelector('.danger-button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(store.remove).toHaveBeenCalledWith('radialla-one');
+    expect(navigate).toHaveBeenCalledWith('/radios');
+    // The page leaves quietly instead of reporting its own radio as missing.
+    expect(text()).not.toContain('რადიო ვერ მოიძებნა');
+  });
+
+  it('keeps the radio from being deleted while it is on air', () => {
+    const { fixture, element, live } = setup();
+    const remove = element.querySelector('.header-action.danger') as HTMLButtonElement;
+    expect(remove.disabled).toBe(false);
+    live.state.set('live');
+    fixture.detectChanges();
+    expect(remove.disabled).toBe(true);
+    expect(remove.title).toContain('ჯერ დაასრულე ეთერი');
   });
 
   it('shows why the broadcast stopped', () => {
@@ -149,9 +190,9 @@ describe('live page', () => {
     expect(page.leaveWarning()).toBeNull();
   });
 
-  it('explains a radio that is missing or someone else’s, with the way back', () => {
+  it('explains a radio that is missing or someone else’s', () => {
     const { element, text } = setup('radialla-other');
     expect(text()).toContain('რადიო ვერ მოიძებნა');
-    expect(element.querySelector('a.back-link')?.getAttribute('href')).toBe('/radios');
+    expect(element.querySelector('.live-header')).toBeNull();
   });
 });

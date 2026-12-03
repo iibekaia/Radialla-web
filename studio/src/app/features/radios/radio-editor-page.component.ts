@@ -18,7 +18,11 @@ export class RadioEditorPageComponent {
     const id = this.id();
     return id ? (this.store.radios().find((radio) => radio.id === id) ?? null) : null;
   });
+  /** An edited radio returns to its live page, where editing starts; a new one to home. */
   back() {
-    void this.router.navigateByUrl('/radios');
+    const radio = this.radio();
+    void (radio
+      ? this.router.navigate(['/radios', radio.id, 'live'])
+      : this.router.navigateByUrl('/radios'));
   }
 }

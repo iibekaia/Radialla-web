@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, effect, inject, untracked } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { NotificationsComponent } from '@radialla/notifications';
 import { StudioStore } from './core/studio-store.service';
+import { RadioNavComponent } from './features/radios/radio-nav.component';
 
 @Component({
   selector: 'studio-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificationsComponent],
+  imports: [RouterOutlet, RouterLink, NotificationsComponent, RadioNavComponent],
   templateUrl: './app.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

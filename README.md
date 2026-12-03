@@ -10,7 +10,7 @@ The production API serves Studio directly at `https://studio.radialla.ge/`. `STU
 
 The old Railway domain remains available for `/api/*` and station share previews. Its listener page redirects to `radialla.ge`, and its Studio entry redirects to the Studio custom domain. Do not remove the Railway domain while the listener's `apiBaseUrl` still uses it. GitHub Pages publishes `studioBaseUrl: "https://studio.radialla.ge/"` so the Create radio action goes directly to Studio. These routes take effect after this server version is deployed; DNS alone does not select a workspace/application.
 
-Radio cards include Edit: the existing profile opens in the same validated form, including coordinates and private contact fields. Saving uses the owner-authorized `PUT /api/studio/radios/:id`, preserving station ID and creation date; it updates the existing profile and broadcasts a public catalog change. Editing is allowed at the five-radio limit and does not create another station. Deploy this API version to Railway before using Edit in `dev:railway` mode; the local UI cannot add routes to an already deployed server.
+A radio's live page includes Edit: the existing profile opens in the same validated form, including coordinates and private contact fields. Saving uses the owner-authorized `PUT /api/studio/radios/:id`, preserving station ID and creation date; it updates the existing profile and broadcasts a public catalog change. Editing is allowed at the five-radio limit and does not create another station. Deploy this API version to Railway before using Edit in `dev:railway` mode; the local UI cannot add routes to an already deployed server.
 
 ### Use Railway from local development
 
@@ -105,8 +105,11 @@ its service settings or Railway's Infrastructure as Code.
 
 ## Live broadcasting from Studio
 
-An owner opens **ეთერში გასვლა** on a radio card (`/radios/:id/live` in Studio)
-and broadcasts their microphone, with music if they want it. Listeners on
+Studio opens on a home page with the owner's radios in numbers and an
+**ეთერში გასვლა** button; the sidebar lists every radio. Either opens a radio's
+live page (`/radios/:id/live`), which broadcasts the microphone, with music if
+they want it. The same page edits or deletes the radio; deleting waits until the
+broadcast ends, and moving to another radio closes this one's page. Listeners on
 radialla.ge hear it with an "On air now" badge on the station. There is no
 recording and no schedule yet.
 

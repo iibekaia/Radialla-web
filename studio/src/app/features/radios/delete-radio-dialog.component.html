@@ -1,0 +1,19 @@
+<dialog
+  #dialog
+  class="delete-dialog panel max-w-md p-7"
+  aria-labelledby="delete-radio-title"
+  (cancel)="store.busy() ? $event.preventDefault() : pending.set(null)"
+>
+  <h2 id="delete-radio-title" class="text-xl font-semibold">წავშალოთ რადიო?</h2>
+  <p class="mt-4 text-sm leading-7 text-stone-600">
+    „{{ pending()?.name }}“ წაიშლება შენი კაბინეტიდან, საჯარო სიიდან და რუკიდან. ამ მოქმედების
+    გაუქმება შეუძლებელია.
+  </p>
+  <div class="mt-7 flex justify-end gap-3">
+    <button type="button" class="secondary-button" [disabled]="store.busy()" (click)="close()">
+      გაუქმება</button
+    ><button type="button" class="danger-button" [disabled]="store.busy()" (click)="confirm()">
+      {{ store.busy() ? 'იშლება…' : 'წაშლა' }}
+    </button>
+  </div>
+</dialog>
