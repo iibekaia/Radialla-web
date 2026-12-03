@@ -40,7 +40,8 @@ async function goLive(app, radioId = radio) {
 test('the owner goes live with a ticket and listeners hear the audio as it arrives', async () => {
   const app = await start();
   try {
-    assert.deepEqual(await (await fetch(app.base + '/health')).json(), { status: 'ok', live: 0 });
+    for (const path of ['/health', '/api/health'])
+      assert.deepEqual(await (await fetch(app.base + path)).json(), { status: 'ok', live: 0 });
     assert.equal((await fetch(`${app.base}/live/${radio}`)).status, 404);
     const ws = await goLive(app);
     assert.deepEqual(app.sessions.live(), [radio]);
