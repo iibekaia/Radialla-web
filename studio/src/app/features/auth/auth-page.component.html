@@ -1,0 +1,43 @@
+<div class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
+  <section class="intro-card relative overflow-hidden rounded-3xl p-7 text-stone-900 sm:p-10">
+    <span class="text-xs font-semibold tracking-[0.2em] text-stone-500"
+      >RAD I ALL A · CREATOR SPACE</span
+    >
+    <h1 class="mt-9 max-w-lg text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
+      შენი ხმა.<br /><span class="text-stone-600">შენი რადიო.</span>
+    </h1>
+    <p class="mt-6 max-w-md text-base leading-8 text-stone-600">
+      ყველა რადიო იდეით იწყება. შექმენი შენი პროფილი და დაიკავე ადგილი Radialla-ს რუკაზე.
+    </p>
+    <div class="waveform my-12" aria-hidden="true">
+      @for (
+        height of [
+          22, 40, 30, 65, 42, 86, 56, 100, 67, 42, 80, 54, 96, 63, 35, 72, 46, 88, 50, 31, 60, 40,
+          20,
+        ];
+        track $index
+      ) {
+        <i [style.height.%]="height"></i>
+      }
+    </div>
+    <div class="grid gap-5 border-t border-stone-200 pt-7 sm:grid-cols-3">
+      <div>
+        <strong class="text-sm">შექმენი პროფილი</strong>
+        <p class="mt-2 text-sm leading-6 text-stone-500">სახელი, ხასიათი და ამბავი.</p>
+      </div>
+      <div>
+        <strong class="text-sm">გამოჩნდი რუკაზე</strong>
+        <p class="mt-2 text-sm leading-6 text-stone-500">შენი ადგილი რადიოებს შორის.</p>
+      </div>
+      <div>
+        <strong class="text-sm">მოემზადე ეთერისთვის</strong>
+        <p class="mt-2 text-sm leading-6 text-stone-500">მაუწყებლობა შემდეგ ეტაპზე.</p>
+      </div>
+    </div>
+  </section>
+  <studio-auth
+    [initialMode]="mode()"
+    (modeChanged)="changeMode($event)"
+    (authenticated)="authenticated()"
+  />
+</div>

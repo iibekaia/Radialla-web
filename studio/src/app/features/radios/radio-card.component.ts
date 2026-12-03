@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { Radio, COUNTRIES } from '@radialla/contracts';
 
 @Component({
@@ -7,9 +7,22 @@ import { Radio, COUNTRIES } from '@radialla/contracts';
   template: ` <article class="panel overflow-hidden">
     <div class="radio-art relative flex h-40 items-end justify-between p-5">
       <span
-        class="grid size-16 place-items-center rounded-2xl bg-white text-3xl font-bold text-orange-600 shadow-sm"
-        >{{ radio().name.slice(0, 1) }}</span
+        class="grid size-16 place-items-center overflow-hidden rounded-2xl bg-white text-3xl font-bold text-orange-600 shadow-sm"
       >
+        @if (logo(); as src) {
+          <img
+            [src]="src"
+            alt=""
+            class="size-full object-contain"
+            loading="lazy"
+            decoding="async"
+            referrerpolicy="no-referrer"
+            (error)="failedLogo.set(src)"
+          />
+        } @else {
+          {{ radio().name.slice(0, 1) }}
+        }
+      </span>
       <span class="rounded-full bg-white/95 px-3 py-1.5 text-xs font-medium text-stone-700"
         >ეთერის გარეშე</span
       >
@@ -66,6 +79,12 @@ export class RadioCardComponent {
     const url = new URL(this.listenerBaseUrl(), location.href);
     url.searchParams.set('station', this.radio().id);
     return url.href;
+  });
+  /** A logo that fails to load falls back to the name's first letter. */
+  readonly failedLogo = signal('');
+  readonly logo = computed(() => {
+    const url = this.radio().imageUrl;
+    return url && url !== this.failedLogo() ? url : '';
   });
   readonly busy = input(false);
   readonly remove = output<Radio>();

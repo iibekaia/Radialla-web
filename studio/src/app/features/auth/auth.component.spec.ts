@@ -27,3 +27,42 @@ it.each(['register', 'login'] as const)(
     expect(component.form.controls.password.value).toBe('');
   },
 );
+
+it('opens in the URL mode, reports tab changes and keeps typed values', () => {
+  const store = { busy: signal(false), ready: signal(true), authenticate: vi.fn() };
+  TestBed.configureTestingModule({ providers: [{ provide: StudioStore, useValue: store }] });
+  const fixture = TestBed.createComponent(AuthComponent);
+  fixture.componentRef.setInput('initialMode', 'login');
+  fixture.detectChanges();
+  const component = fixture.componentInstance;
+  expect(component.mode()).toBe('login');
+  const changed = vi.fn();
+  component.modeChanged.subscribe(changed);
+  component.form.patchValue({ email: 'me@example.com' });
+  (fixture.nativeElement.querySelector('.auth-tab') as HTMLButtonElement).click();
+  expect(changed).toHaveBeenCalledWith('register');
+  fixture.componentRef.setInput('initialMode', 'register');
+  fixture.detectChanges();
+  expect(component.mode()).toBe('register');
+  expect(component.form.controls.email.value).toBe('me@example.com');
+});
+
+it('reports a successful sign-in only once the account is open', async () => {
+  const store = {
+    busy: signal(false),
+    ready: signal(true),
+    authenticate: vi.fn().mockResolvedValue(false),
+  };
+  TestBed.configureTestingModule({ providers: [{ provide: StudioStore, useValue: store }] });
+  const fixture = TestBed.createComponent(AuthComponent);
+  fixture.detectChanges();
+  const component = fixture.componentInstance;
+  const authenticated = vi.fn();
+  component.authenticated.subscribe(authenticated);
+  component.form.patchValue({ email: 'me@example.com', password: 'my-secure-password' });
+  await component.submit();
+  expect(authenticated).not.toHaveBeenCalled();
+  store.authenticate.mockResolvedValue(true);
+  await component.submit();
+  expect(authenticated).toHaveBeenCalledOnce();
+});

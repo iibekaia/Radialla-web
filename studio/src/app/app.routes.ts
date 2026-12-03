@@ -1,0 +1,35 @@
+import { Routes, UrlMatcher } from '@angular/router';
+import { signedInGuard, signedOutGuard } from './core/routing/session.guards';
+import { AuthPageComponent } from './features/auth/auth-page.component';
+import { RadioEditorPageComponent } from './features/radios/radio-editor-page.component';
+import { RadioListPageComponent } from './features/radios/radio-list-page.component';
+
+/** One route for both account modes, so switching tabs keeps what was typed. */
+const accountPage: UrlMatcher = (segments) =>
+  segments.length === 1 && ['register', 'login'].includes(segments[0].path)
+    ? { consumed: segments, posParams: { mode: segments[0] } }
+    : null;
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'radios' },
+  {
+    matcher: accountPage,
+    canActivate: [signedOutGuard],
+    component: AuthPageComponent,
+    title: 'Radialla Studio · შენი რადიო',
+  },
+  {
+    path: 'radios',
+    canActivate: [signedInGuard],
+    children: [
+      { path: '', component: RadioListPageComponent, title: 'ჩემი რადიოები · Radialla Studio' },
+      { path: 'new', component: RadioEditorPageComponent, title: 'ახალი რადიო · Radialla Studio' },
+      {
+        path: ':id/edit',
+        component: RadioEditorPageComponent,
+        title: 'რადიოს რედაქტირება · Radialla Studio',
+      },
+    ],
+  },
+  { path: '**', redirectTo: 'radios' },
+];

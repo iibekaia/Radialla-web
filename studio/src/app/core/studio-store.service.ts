@@ -32,7 +32,13 @@ export class StudioStore {
   readonly error = signal('');
   readonly notice = signal('');
 
-  async initialize() {
+  private loading?: Promise<void>;
+
+  /** Loads the session once; route guards and the shell share the same request. */
+  initialize() {
+    return (this.loading ??= this.load());
+  }
+  private async load() {
     try {
       await this.api.configure();
       this.userState.set((await this.api.session()).user);

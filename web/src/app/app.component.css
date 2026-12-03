@@ -1,13 +1,6 @@
 :host {
   display: block;
 }
-.studio-link {
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
 .explorer {
   --explorer-header-top: 24px;
   position: relative;
