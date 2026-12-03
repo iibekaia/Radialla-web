@@ -50,9 +50,6 @@
                 <path d="m16 9 5 6M21 9l-5 6" />
               }
             </svg>
-            @if (!mixer.monitorOn()) {
-              <span class="hidden sm:inline">შენთან ჩუმადაა</span>
-            }
           </button>
           @if (onAir()) {
             <a class="stage-link" [href]="listenUrl()" target="_blank" rel="noopener">
