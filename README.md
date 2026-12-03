@@ -97,9 +97,10 @@ independent. Audio relayed through `/api/stream` consumes hosting bandwidth;
 direct HTTPS station streams do not pass through this server.
 
 Railway configuration reference: https://docs.railway.com/config-as-code/reference.
-Railway now marks config-as-code files as deprecated. Its reference says existing
-files keep working for legacy services until 2027-01-01. Before then, move these
-settings into the service settings or Railway's Infrastructure as Code.
+Railway has deprecated config-as-code files. Existing ones keep working until
+2027-01-01, and since 2026-08-28 services that never used one cannot adopt one. Before
+2027-01-01, set the API's health check path (`/api/health`) and restart policy in
+its service settings or Railway's Infrastructure as Code.
 
 ## Live broadcasting from Studio
 
@@ -156,14 +157,14 @@ To deploy the broadcaster on Railway:
 1. In the existing project, choose **Create → GitHub Repo** and pick this
    repository again. This adds a second service. Leave its Root Directory empty,
    because the image needs the root lock file.
-2. In the new service's settings, set the Railway config file to
-   `/broadcaster/railway.json`. Without this, the service reads the root
-   `railway.json` and builds the API instead. If that setting is not available,
-   add the variable `RAILWAY_DOCKERFILE_PATH=/broadcaster/Dockerfile`, set the
-   health check path to `/health`, and set the watch paths to `/broadcaster/**`,
+2. New services cannot use a config file, so configure this one in its
+   settings. Add the variables `RAILWAY_DOCKERFILE_PATH=/broadcaster/Dockerfile`
+   and `PORT=3100`, plus the broadcaster variables above. Without the Dockerfile
+   path, Railway builds the root `Dockerfile`, which is the API. Set the health
+   check path to `/health`. Optionally set the watch paths to `/broadcaster/**`,
    `/libs/live-protocol/**` and `/package-lock.json`.
-3. Add the broadcaster variables, then generate a public domain under
-   **Networking**. It needs no volume.
+3. Deploy, then generate a public domain for port 3100 under **Networking**. It
+   needs no volume.
 4. On the API service, set `LIVE_SECRET` and `BROADCASTER_URL`, then redeploy it.
 5. Check that `https://<broadcaster>/health` returns `{"status":"ok","live":0}`.
    Then go live from Studio and open the radio on radialla.ge.
