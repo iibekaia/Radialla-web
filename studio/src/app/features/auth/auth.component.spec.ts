@@ -66,3 +66,40 @@ it('reports a successful sign-in only once the account is open', async () => {
   await component.submit();
   expect(authenticated).toHaveBeenCalledOnce();
 });
+
+it('shows the password with the eye and hides it again before sending', async () => {
+  const store = {
+    busy: signal(false),
+    ready: signal(true),
+    authenticate: vi.fn().mockResolvedValue(false),
+  };
+  TestBed.configureTestingModule({ providers: [{ provide: StudioStore, useValue: store }] });
+  const fixture = TestBed.createComponent(AuthComponent);
+  fixture.detectChanges();
+  const element = fixture.nativeElement as HTMLElement;
+  const field = element.querySelector('#account-password') as HTMLInputElement;
+  const eye = element.querySelector('.password-toggle') as HTMLButtonElement;
+  expect(field.type).toBe('password');
+  expect(eye.getAttribute('aria-label')).toBe('პაროლის ჩვენება');
+  expect(eye.getAttribute('aria-controls')).toBe('account-password');
+  expect(eye.getAttribute('aria-pressed')).toBe('false');
+
+  eye.click();
+  fixture.detectChanges();
+  expect(field.type).toBe('text');
+  expect(eye.getAttribute('aria-pressed')).toBe('true');
+  expect(eye.title).toBe('პაროლის დამალვა');
+
+  // A form that fails its checks keeps the password visible for fixing.
+  await fixture.componentInstance.submit();
+  fixture.detectChanges();
+  expect(field.type).toBe('text');
+  fixture.componentInstance.form.patchValue({
+    email: 'me@example.com',
+    password: 'my-secure-password',
+  });
+  await fixture.componentInstance.submit();
+  fixture.detectChanges();
+  expect(field.type).toBe('password');
+  expect(eye.getAttribute('aria-pressed')).toBe('false');
+});
