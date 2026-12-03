@@ -110,8 +110,15 @@ export class StudioStore {
     return this.act(async () => {
       const { radio } = await this.api.update(id, data);
       this.radioState.update((items) => items.map((item) => (item.id === id ? radio : item)));
+      this.notifications.success('რადიოს მონაცემები განახლდა.');
+    });
+  }
+  setVisibility(id: string, hidden: boolean) {
+    return this.act(async () => {
+      const { radio } = await this.api.setVisibility(id, hidden);
+      this.radioState.update((items) => items.map((item) => (item.id === id ? radio : item)));
       this.notifications.success(
-        'რადიოს მონაცემები განახლდა. ცვლილებები საჯარო სიასა და რუკაზეც აისახება.',
+        radio.hidden ? 'რადიო მსმენელებისთვის დამალულია.' : 'რადიო ისევ ჩანს რუკასა და სიებში.',
       );
     });
   }

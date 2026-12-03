@@ -78,6 +78,21 @@ export function createStudioService(repository, { liveTicket } = {}) {
     if (!user) throw new StudioError(401, 'signInRequired');
     return user;
   }
+  function ownedRadio(token, id) {
+    const owner = requireUser(token).id;
+    const radio = repository.owned(owner).find((item) => item.id === id);
+    if (!radio) throw new StudioError(404, 'radioNotFound');
+    return { owner, radio };
+  }
+  function saveRadio(owner, radio) {
+    if (!repository.updateRadio(owner, radio)) throw new StudioError(404, 'radioNotFound');
+    events.emit('change');
+    return radio;
+  }
+  function publicRadio(id) {
+    const radio = repository.radio(id);
+    return radio && !radio.hidden ? radio : null;
+  }
   return {
     async register(data) {
       const email = credentials(data);
@@ -118,20 +133,20 @@ export function createStudioService(repository, { liveTicket } = {}) {
       return radio;
     },
     update(token, id, data) {
-      const user = requireUser(token);
-      const existing = repository.owned(user.id).find((radio) => radio.id === id);
-      if (!existing) throw new StudioError(404, 'radioNotFound');
+      const { owner, radio } = ownedRadio(token, id);
       const draft = validRadio(data);
-      const radio = {
+      return saveRadio(owner, {
+        ...radio,
         ...draft,
-        id: existing.id,
-        createdAt: existing.createdAt,
         updatedAt: new Date().toISOString(),
         status: radioStatus(draft),
-      };
-      if (!repository.updateRadio(user.id, radio)) throw new StudioError(404, 'radioNotFound');
-      events.emit('change');
-      return radio;
+      });
+    },
+    setVisibility(token, id, hidden) {
+      const { owner, radio } = ownedRadio(token, id);
+      if (typeof hidden !== 'boolean') throw new StudioError(400, 'invalidVisibility');
+      if (Boolean(radio.hidden) === hidden) return radio;
+      return saveRadio(owner, { ...radio, hidden, updatedAt: new Date().toISOString() });
     },
     remove(token, id) {
       if (!repository.removeRadio(requireUser(token).id, id))
@@ -146,9 +161,13 @@ export function createStudioService(repository, { liveTicket } = {}) {
       return liveTicket(id);
     },
     publicStations: (liveUrl = () => null) =>
-      repository.radios().map((radio) => toPublicStation(radio, liveUrl(radio.id))),
+      repository
+        .radios()
+        .filter((radio) => !radio.hidden)
+        .map((radio) => toPublicStation(radio, liveUrl(radio.id))),
+    publicRadio,
     /** The owner-set stream of a public Studio radio, for the relay and now-playing. */
-    streamUrl: (id) => repository.radio(id)?.streamUrl || null,
+    streamUrl: (id) => publicRadio(id)?.streamUrl || null,
     subscribe(listener) {
       events.on('change', listener);
       return () => events.off('change', listener);

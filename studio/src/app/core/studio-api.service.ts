@@ -75,4 +75,13 @@ export class StudioApi {
       }),
     );
   }
+  setVisibility(id: string, hidden: boolean) {
+    return firstValueFrom(
+      this.http.put<{ radio: Radio }>(
+        this.url('radios/' + encodeURIComponent(id) + '/visibility'),
+        { hidden },
+        { withCredentials: true },
+      ),
+    );
+  }
 }

@@ -237,7 +237,12 @@ export class ExplorerService {
       );
     });
     effect(() => {
-      if (this.sharedStationId() || !this.pendingAutoplay() || !this.catalog.playbackReady())
+      if (
+        this.sharedStationId() ||
+        !this.pendingAutoplay() ||
+        !this.catalog.playbackReady() ||
+        this.player.restoringStation()
+      )
         return;
       const station = startupStation(
         this.catalog.stations(),
