@@ -1,10 +1,11 @@
+import { isStreamStationId } from '@radialla/contracts';
 import { openPublicStream } from '../streaming/public-stream.mjs';
 import { readIcyTrack } from './icy-metadata.mjs';
 import { resolveStationStream } from '../streaming/station-stream.mjs';
 
-export async function readStationTrack(id) {
+export async function readStationTrack(id, resolveStream = resolveStationStream) {
   const signal = AbortSignal.timeout(12000);
-  const url = await resolveStationStream(id, signal);
+  const url = await resolveStream(id, signal);
   if (!url) return null;
   const stream = await openPublicStream(url, signal);
   try {
@@ -18,7 +19,7 @@ export function createMetadataProvider(reader = readStationTrack) {
   const cache = new Map();
   let active = 0;
   return async (id) => {
-    if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return null;
+    if (!isStreamStationId(id)) return null;
     const cached = cache.get(id);
     if (cached && cached.expires > Date.now()) return cached.result;
     if (active >= 8) return null;

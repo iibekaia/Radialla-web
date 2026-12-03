@@ -78,5 +78,9 @@ test('provider deduplicates concurrent requests, caches absence, rejects non-sta
   assert.equal(await second, null);
   assert.equal(await provider(id), null);
   assert.equal(await provider('https://localhost'), null);
+  assert.equal(await provider('radialla-test'), null);
   assert.equal(calls, 1);
+  // Studio radios use the same provider with their prefixed ID.
+  await provider('radialla-' + id);
+  assert.equal(calls, 2);
 });

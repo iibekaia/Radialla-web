@@ -7,14 +7,16 @@ import {
 } from 'node:crypto';
 import { promisify } from 'node:util';
 import { EventEmitter } from 'node:events';
+import { isIP } from 'node:net';
 import {
   RADIO_PREFIX,
-  RADIO_STATUS,
   RADIO_LIMIT,
+  radioStatus,
   validateRadio,
   validEmail,
   toPublicStation,
 } from '@radialla/contracts';
+import { isPublicAddress } from '../streaming/public-stream.mjs';
 
 const scrypt = promisify(scryptCallback);
 export const SESSION_SECONDS = 7 * 24 * 60 * 60;
@@ -27,6 +29,17 @@ export class StudioError extends Error {
 }
 const digest = (token) => createHash('sha256').update(token).digest('hex');
 const publicUser = (user) => ({ id: user.id, email: user.email });
+
+function validRadio(data) {
+  const result = validateRadio(data);
+  if (!result.ok) throw new StudioError(400, 'invalidRadio', result.errors);
+  // The shared check covers common private hosts; IP literals get the relay's full public test.
+  const host = result.data.streamUrl && new URL(result.data.streamUrl).hostname;
+  const address = host?.replace(/^\[|\]$/g, '');
+  if (address && isIP(address) && !isPublicAddress(address))
+    throw new StudioError(400, 'invalidRadio', { streamUrl: 'private' });
+  return result.data;
+}
 
 export function createStudioService(repository) {
   const events = new EventEmitter();
@@ -90,15 +103,14 @@ export function createStudioService(repository) {
     mine: (token) => repository.owned(requireUser(token).id),
     create(token, data) {
       const user = requireUser(token);
-      const result = validateRadio(data);
-      if (!result.ok) throw new StudioError(400, 'invalidRadio', result.errors);
+      const draft = validRadio(data);
       if (repository.owned(user.id).length >= RADIO_LIMIT || repository.count() >= 10000)
         throw new StudioError(409, 'radioLimit');
       const radio = {
-        ...result.data,
+        ...draft,
         id: RADIO_PREFIX + randomUUID(),
         createdAt: new Date().toISOString(),
-        status: RADIO_STATUS,
+        status: radioStatus(draft),
       };
       repository.addRadio(user.id, radio);
       events.emit('change');
@@ -108,14 +120,13 @@ export function createStudioService(repository) {
       const user = requireUser(token);
       const existing = repository.owned(user.id).find((radio) => radio.id === id);
       if (!existing) throw new StudioError(404, 'radioNotFound');
-      const result = validateRadio(data);
-      if (!result.ok) throw new StudioError(400, 'invalidRadio', result.errors);
+      const draft = validRadio(data);
       const radio = {
-        ...result.data,
+        ...draft,
         id: existing.id,
         createdAt: existing.createdAt,
         updatedAt: new Date().toISOString(),
-        status: RADIO_STATUS,
+        status: radioStatus(draft),
       };
       if (!repository.updateRadio(user.id, radio)) throw new StudioError(404, 'radioNotFound');
       events.emit('change');
@@ -127,6 +138,8 @@ export function createStudioService(repository) {
       events.emit('change');
     },
     publicStations: () => repository.radios().map(toPublicStation),
+    /** The owner-set stream of a public Studio radio, for the relay and now-playing. */
+    streamUrl: (id) => repository.radio(id)?.streamUrl || null,
     subscribe(listener) {
       events.on('change', listener);
       return () => events.off('change', listener);

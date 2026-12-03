@@ -1,3 +1,5 @@
+import type { RadioStatus } from '@radialla/contracts';
+
 export interface Station {
   id: string;
   duplicateIds?: string[];
@@ -10,5 +12,6 @@ export interface Station {
   streamUrl: string | null;
   latitude?: number;
   longitude?: number;
-  status?: 'not-broadcasting';
+  /** Set only on Studio radios. */
+  status?: RadioStatus;
 }

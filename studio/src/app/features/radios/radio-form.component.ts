@@ -69,6 +69,7 @@ export class RadioFormComponent {
     ]),
     website: this.fb.nonNullable.control('', Validators.maxLength(1000)),
     imageUrl: this.fb.nonNullable.control('', Validators.maxLength(1000)),
+    streamUrl: this.fb.nonNullable.control('', Validators.maxLength(1000)),
     contactEmail: this.fb.nonNullable.control(this.store.user()?.email || '', [
       Validators.required,
       Validators.email,
@@ -141,6 +142,14 @@ export class RadioFormComponent {
       required: false,
     },
   ] as const;
+  readonly streamMessages: Record<string, string> = {
+    stream: 'საჭიროა სრული HTTP ან HTTPS ბმული.',
+    private: 'ეს ლოკალური ქსელის მისამართია. მსმენელებს საჯარო ბმული სჭირდებათ.',
+    playlist: 'ეს პლეილისტის ფაილია (.m3u, .pls). ჩასვი მასში მითითებული პირდაპირი სტრიმის ბმული.',
+  };
+  streamError() {
+    return this.streamMessages[this.errors()['streamUrl']] || this.streamMessages['stream'];
+  }
   invalid(key: string) {
     const control = this.form.get(key);
     return !!this.errors()[key] || !!(control?.invalid && control.touched);

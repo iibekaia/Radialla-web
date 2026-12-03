@@ -44,6 +44,19 @@ describe('radio card', () => {
     expect(edit).toHaveBeenCalledWith(expect.objectContaining({ id: 'radialla-one' }));
     expect(remove).toHaveBeenCalledWith(expect.objectContaining({ id: 'radialla-one' }));
   });
+  it('shows whether the radio has a connected stream', () => {
+    const fixture = render('');
+    const art = () => fixture.nativeElement.querySelector('.radio-art').textContent;
+    expect(art()).toContain('ეთერის გარეშე');
+    fixture.componentRef.setInput('radio', {
+      ...radio,
+      streamUrl: 'https://stream.example.com/live',
+      status: 'broadcasting',
+    });
+    fixture.detectChanges();
+    expect(art()).toContain('სტრიმი დაკავშირებულია');
+    expect(art()).not.toContain('ეთერის გარეშე');
+  });
   it('shows the first letter of the name when the radio has no logo', () => {
     const fixture = render('');
     expect(fixture.nativeElement.querySelector('img')).toBeNull();

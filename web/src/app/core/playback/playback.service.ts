@@ -1,12 +1,13 @@
 import { readPlaybackResume, writePlaybackResume } from './playback-resume.mjs';
 import { PassportService } from '../passport/passport.service';
 import { Injectable, OnDestroy, computed, effect, inject, signal, untracked } from '@angular/core';
-import { RADIO_PREFIX } from '@radialla/contracts';
+import { RADIO_PREFIX, isStreamStationId } from '@radialla/contracts';
 import { AudioSession, PlaybackStatus } from './audio-session.mjs';
 import { NowPlayingService } from './now-playing.service';
 import { CatalogService } from '../catalog/catalog.service';
 import { Station } from '../../shared/models/station';
 import { readLastStation, writeLastStation } from './last-station.mjs';
+import { followCommunityStation } from './community-playback.mjs';
 import { readVolume, writeVolume } from './volume.mjs';
 import { PairingService } from '../pairing/pairing.service';
 
@@ -60,15 +61,18 @@ export class PlaybackService implements OnDestroy {
       const active = this.active();
       if (!active?.id.startsWith(RADIO_PREFIX) || !this.catalog.community.loaded()) return;
       const current = this.catalog.community.stations().find((station) => station.id === active.id);
-      if (current) {
-        const updated = { ...active, ...current };
-        if (JSON.stringify(updated) !== JSON.stringify(active))
-          untracked(() => this.active.set(updated));
-      } else
-        untracked(() => {
-          this.pause();
-          this.active.set(null);
-        });
+      const running = untracked(() => this.playing() || this.loading());
+      const { station, action } = followCommunityStation(active, current, running);
+      if (station && JSON.stringify(station) === JSON.stringify(active)) return;
+      untracked(() => {
+        if (action === 'restart') {
+          void this.play(station);
+          return;
+        }
+        if (action === 'stop') this.pause();
+        this.active.set(station);
+        if (station?.status === 'not-broadcasting') this.message.set('notBroadcasting');
+      });
     });
     let revision = -1;
     effect(() => {
@@ -139,7 +143,7 @@ export class PlaybackService implements OnDestroy {
       }
       if (url.protocol === 'http:') {
         const base = this.catalog.config().apiBaseUrl;
-        if (!base || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(station.id)) {
+        if (!base || !isStreamStationId(station.id)) {
           this.message.set('serverRequired');
           return;
         }

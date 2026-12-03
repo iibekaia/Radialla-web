@@ -69,12 +69,7 @@ test('Studio contract: registration, live publication, ownership, deletion, logo
     reader = stream.body.getReader();
     await reader.read();
     const changed = reader.read();
-    const response = await app.request(
-      '/api/studio/radios',
-      'POST',
-      { ...draft, streamUrl: 'https://injected.example' },
-      cookie,
-    );
+    const response = await app.request('/api/studio/radios', 'POST', draft, cookie);
     assert.equal(response.status, 201);
     const { radio } = await response.json();
     assert.ok(new TextDecoder().decode((await changed).value).includes('data: {}'));
@@ -97,11 +92,20 @@ test('Studio contract: registration, live publication, ownership, deletion, logo
       (await app.request(radioPath, 'PUT', { ...corrected, longitude: 181 }, cookie)).status,
       400,
     );
+    // The shared check misses some reserved IPv6 ranges; the API applies the relay's public test.
+    const privateStream = await app.request(
+      radioPath,
+      'PUT',
+      { ...corrected, streamUrl: 'http://[2001:db8::1]/live' },
+      cookie,
+    );
+    assert.equal(privateStream.status, 400);
+    assert.deepEqual((await privateStream.json()).fields, { streamUrl: 'private' });
     const editedEvent = reader.read();
     const updatedResponse = await app.request(
       radioPath,
       'PUT',
-      { ...corrected, id: 'fake', streamUrl: 'https://injected.example', createdAt: 'fake' },
+      { ...corrected, id: 'fake', streamUrl: 'https://stream.example/live', createdAt: 'fake' },
       cookie,
     );
     assert.equal(updatedResponse.status, 200);
@@ -109,12 +113,15 @@ test('Studio contract: registration, live publication, ownership, deletion, logo
     assert.equal(updated.id, radio.id);
     assert.equal(updated.createdAt, radio.createdAt);
     assert.equal(updated.name, corrected.name);
+    assert.equal(updated.status, 'broadcasting');
     assert.ok(updated.updatedAt);
     assert.ok(new TextDecoder().decode((await editedEvent).value).includes('data: {}'));
     const updatedCatalog = await (await app.request('/api/community-stations')).json();
     assert.equal(updatedCatalog.length, 1);
     assert.equal(updatedCatalog[0].longitude, corrected.longitude);
-    assert.equal(updatedCatalog[0].streamUrl, null);
+    assert.equal(updatedCatalog[0].streamUrl, 'https://stream.example/live');
+    assert.equal(updatedCatalog[0].status, 'broadcasting');
+    assert.equal(validStationCatalog(updatedCatalog), true);
     assert.equal(updatedCatalog[0].contactEmail, undefined);
     assert.equal(
       (await app.request('/api/studio/radios/' + radio.id, 'DELETE', {}, other)).status,

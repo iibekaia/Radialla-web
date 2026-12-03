@@ -206,6 +206,43 @@
         }
       </div>
     </section>
+    <section class="panel p-6 sm:p-8" aria-labelledby="broadcast-title">
+      <div class="section-heading">
+        <span class="section-icon" aria-hidden="true">04</span>
+        <div>
+          <h2 id="broadcast-title" class="font-semibold">ეთერი</h2>
+          <p class="mt-1 text-sm text-stone-500">
+            თუ უკვე მაუწყებლობ, დააკავშირე შენი სტრიმი და Radialla-ზე მოგისმენენ.
+          </p>
+        </div>
+      </div>
+      <div class="mt-7">
+        <label for="streamUrl" class="field-label">სტრიმის ბმული</label
+        ><input
+          id="streamUrl"
+          type="url"
+          formControlName="streamUrl"
+          placeholder="https://stream.example.com/live"
+          maxlength="1000"
+          class="field"
+          [attr.aria-invalid]="invalid('streamUrl')"
+          aria-describedby="streamUrl-hint"
+        />
+        <p
+          id="streamUrl-hint"
+          class="mt-2 text-sm leading-6"
+          [class.text-red-700]="invalid('streamUrl')"
+          [class.text-stone-500]="!invalid('streamUrl')"
+        >
+          @if (invalid('streamUrl')) {
+            {{ streamError() }}
+          } @else {
+            Icecast-ის ან Shoutcast-ის პირდაპირი ბმული (MP3, AAC ან Ogg). HTTPS ბმული პირდაპირ
+            ირთვება, HTTP — Radialla-ს სერვერის გავლით. ცარიელი ველით მოსმენის ღილაკი გამორთულია.
+          }
+        </p>
+      </div>
+    </section>
     @if (form.touched && (form.invalid || errors()['publicLocation'])) {
       <p class="text-sm text-stone-600">ვარსკვლავით მონიშნული ველები სავალდებულოა.</p>
     }
@@ -217,15 +254,16 @@
     </div>
   </fieldset>
   <aside class="panel p-6 xl:sticky xl:top-8" aria-label="რეგისტრაციის შესახებ">
-    <span class="eyebrow">შემდეგი ნაბიჯი</span>
-    <h3 class="mt-4 text-lg font-semibold">ჯერ პროფილი.<br />მალე — შენი ეთერი.</h3>
+    <span class="eyebrow">როგორ მუშაობს</span>
+    <h3 class="mt-4 text-lg font-semibold">პროფილი და<br />შენი ეთერი.</h3>
     <p class="mt-4 text-sm leading-7 text-stone-500">
       შენახვისთანავე რადიო გამოჩნდება ჩვენს კატალოგსა და რუკაზე.
     </p>
     <div
       class="mt-5 rounded-xl border border-orange-100 bg-orange-50 p-4 text-sm leading-7 text-orange-900"
     >
-      აუდიოს ატვირთვა და ეთერის გაშვება შემდეგ ეტაპზე დაემატება. მანამდე მოსმენის ღილაკი გამორთულია.
+      სტრიმის ბმულით მსმენელები რადიოს Radialla-ზე ჩართავენ. აუდიოს ატვირთვა და ეთერის განრიგი
+      შემდეგ ეტაპზე დაემატება.
     </div>
     <p class="mt-5 text-sm leading-6 text-stone-500">
       კოორდინატებისთვის გამოიყენე შენი სტუდიის ან არჩეული საჯარო მდებარეობის წერტილი.

@@ -1,3 +1,7 @@
+import { RADIO_PREFIX } from '@radialla/contracts';
+
+// Creator profiles have independent ownership, even when they share a name or stream.
+const creator = (station) => station.id.startsWith(RADIO_PREFIX);
 const text = (value) => (value || '').normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
 const coordinates = (s) => Number.isFinite(s.latitude) && Number.isFinite(s.longitude);
 function streamKey(value) {
@@ -11,8 +15,7 @@ function streamKey(value) {
   }
 }
 function compatible(a, b) {
-  // Creator profiles have independent ownership, even when they share a station name.
-  if (a.status === 'not-broadcasting' || b.status === 'not-broadcasting') return a.id === b.id;
+  if (creator(a) || creator(b)) return a.id === b.id;
   if (a.frequency && b.frequency && a.frequency !== b.frequency) return false;
   // Same-name regional stations remain separate when both locations are known.
   return (
@@ -42,7 +45,7 @@ export function groupDuplicateStations(stations, countries = []) {
       station.countryCode?.toUpperCase() ||
       countryCodes.get(text(station.country)) ||
       text(station.country);
-    const stream = streamKey(station.streamUrl);
+    const stream = creator(station) ? '' : streamKey(station.streamUrl);
     const streamId = stream ? JSON.stringify([country, stream]) : '';
     const nameId =
       country && text(station.name) ? JSON.stringify([country, text(station.name)]) : '';

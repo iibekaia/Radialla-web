@@ -1,7 +1,8 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
-import { RADIO_PREFIX, RADIO_STATUS } from '@radialla/contracts';
+import { RADIO_PREFIX } from '@radialla/contracts';
 import { Station } from '../../shared/models/station';
 import { validStationCatalog } from './live-catalog.mjs';
+import { communityStation } from './community-station.mjs';
 
 /** Server-owned records stay separate from the offline/upstream catalog cache. */
 @Injectable({ providedIn: 'root' })
@@ -58,9 +59,7 @@ export class CommunityCatalogService {
         if (!validStationCatalog(data)) throw Error('Invalid community catalog');
         if (!this.destroyed) {
           this.state.set(
-            (data as Station[])
-              .filter((s) => s.id.startsWith(RADIO_PREFIX))
-              .map((s) => ({ ...s, streamUrl: null, status: RADIO_STATUS })),
+            (data as Station[]).filter((s) => s.id.startsWith(RADIO_PREFIX)).map(communityStation),
           );
           this.loaded.set(true);
         }

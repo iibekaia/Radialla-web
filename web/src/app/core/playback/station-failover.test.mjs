@@ -145,4 +145,7 @@ test('eligibility excludes unsafe URLs and unsupported HTTP relays', () => {
   assert.equal(canPlayStation(http, false), false);
   assert.equal(canPlayStation(http, true), true);
   assert.equal(canPlayStation({ ...http, id: 'demo' }, true), false);
+  // Studio radios relay their owner's HTTP stream by their prefixed ID.
+  assert.equal(canPlayStation({ ...http, id: 'radialla-' + http.id }, true), true);
+  assert.equal(canPlayStation({ ...http, id: 'radialla-test' }, true), false);
 });
