@@ -29,6 +29,8 @@ export class AuthComponent {
     password: ['', [Validators.required, Validators.minLength(12), Validators.maxLength(128)]],
   });
   readonly submitted = signal(false);
+  /** The eye beside the password shows what was typed. */
+  readonly passwordShown = signal(false);
   select(mode: AuthMode) {
     this.mode.set(mode);
     this.submitted.set(false);
@@ -38,6 +40,8 @@ export class AuthComponent {
     this.submitted.set(true);
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
+    // Hidden again before sending, so password managers see a password field.
+    this.passwordShown.set(false);
     if (await this.store.authenticate(this.mode(), this.form.getRawValue())) {
       this.form.reset();
       this.authenticated.emit();

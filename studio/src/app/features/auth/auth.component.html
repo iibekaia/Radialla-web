@@ -43,15 +43,38 @@
         />
       </div>
       <div>
-        <label for="account-password" class="field-label">პაროლი</label
-        ><input
-          id="account-password"
-          type="password"
-          formControlName="password"
-          [autocomplete]="mode() === 'register' ? 'new-password' : 'current-password'"
-          class="field"
-          aria-describedby="password-hint"
-        />
+        <label for="account-password" class="field-label">პაროლი</label>
+        <div class="relative">
+          <!-- Edge's own reveal button is hidden so that only one eye shows. -->
+          <input
+            id="account-password"
+            [type]="passwordShown() ? 'text' : 'password'"
+            formControlName="password"
+            [autocomplete]="mode() === 'register' ? 'new-password' : 'current-password'"
+            class="field pr-12 [&::-ms-reveal]:hidden"
+            aria-describedby="password-hint"
+          />
+          <button
+            type="button"
+            class="password-toggle absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-stone-400 transition-colors hover:text-stone-700 focus-visible:text-stone-700 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-400 disabled:pointer-events-none disabled:opacity-50"
+            aria-controls="account-password"
+            aria-label="პაროლის ჩვენება"
+            [attr.aria-pressed]="passwordShown()"
+            [title]="passwordShown() ? 'პაროლის დამალვა' : 'პაროლის ჩვენება'"
+            (click)="passwordShown.set(!passwordShown())"
+          >
+            <svg viewBox="0 0 24 24" class="stroke-icon size-5" aria-hidden="true">
+              @if (passwordShown()) {
+                <path
+                  d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.9 8.4 2.5 12 2.5 12s3.5 7 9.5 7a9.3 9.3 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"
+                />
+              } @else {
+                <path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              }
+            </svg>
+          </button>
+        </div>
         <p id="password-hint" class="mt-2 text-sm text-stone-500">მინიმუმ 12 სიმბოლო.</p>
       </div>
       @if (submitted() && form.invalid) {
