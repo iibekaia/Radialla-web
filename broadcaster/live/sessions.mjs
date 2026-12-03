@@ -9,7 +9,8 @@ export function createLiveSessions({
   transcode = startTranscoder,
   maxSessions = 3,
   maxListeners = 50,
-  backlogBytes = 16 * 1024,
+  // About two seconds of 128 kbps audio.
+  backlogBytes = 32 * 1024,
   slowListenerBytes = 256 * 1024,
 } = {}) {
   const sessions = new Map();

@@ -106,9 +106,18 @@ its service settings or Railway's Infrastructure as Code.
 ## Live broadcasting from Studio
 
 An owner opens **ეთერში გასვლა** on a radio card (`/radios/:id/live` in Studio)
-and broadcasts their microphone. Listeners on radialla.ge hear it with an
-"On air now" badge on the station. This first version is meant for testing: no
-recording, no schedule and no music mixing.
+and broadcasts their microphone, with music if they want it. Listeners on
+radialla.ge hear it with an "On air now" badge on the station. There is no
+recording and no schedule yet.
+
+The music deck under the stage plays songs from the owner's own computer:
+picked or dropped files, played in order, with repeat. Files are never uploaded;
+the list lasts as long as the page. In the browser, the microphone and the music
+meet on one stereo bus (Web Audio) behind a limiter, and the broadcast records
+that bus. The owner hears the music but not their own voice, so headphones keep
+the music out of the microphone. The microphone can be muted, both channels have
+faders, and while the owner speaks the music drops by about 12 dB, returning a
+moment after they stop (ducking, which can be turned off).
 
 The audio goes through a separate service, `broadcaster/`. It does not share a
 database with the API.
@@ -117,9 +126,9 @@ database with the API.
    Only the owner gets one. The API returns a ticket signed with HMAC-SHA256 and
    valid for 60 seconds, plus the broadcaster's `wss://…/ingest` address.
 2. Studio opens that WebSocket and sends the ticket as the first message, never
-   in the URL. It then sends 250 ms `MediaRecorder` chunks: Opus in WebM or Ogg,
-   or AAC in MP4 on Safari.
-3. The broadcaster pipes the chunks through ffmpeg into mono 64 kbps MP3. Every
+   in the URL. It then sends 250 ms `MediaRecorder` chunks of the mix at
+   128 kbps: Opus in WebM or Ogg, or AAC in MP4 on Safari.
+3. The broadcaster pipes the chunks through ffmpeg into stereo 128 kbps MP3. Every
    listener of `GET /live/radialla-<id>` gets the same stream.
 4. The broadcaster sends a signed list of live radios to the API's
    `POST /api/live/status` on every change and every 20 seconds. The API adds
@@ -174,7 +183,7 @@ To deploy the broadcaster on Railway:
    Then go live from Studio and open the radio on radialla.ge.
 
 The broadcaster uses almost no CPU while nobody is live. Each listener receives
-64 kbps, about 29 MB per hour of listening.
+128 kbps, about 58 MB per hour of listening.
 
 ## Device pairing
 

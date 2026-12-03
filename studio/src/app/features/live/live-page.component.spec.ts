@@ -4,6 +4,8 @@ import { provideRouter } from '@angular/router';
 import { User } from '@radialla/contracts';
 import { StudioStore } from '../../core/studio-store.service';
 import { LiveBroadcast, LiveState } from '../../core/live/live-broadcast.service';
+import { Mixer } from '../../core/live/mixer';
+import { MusicDeck } from '../../core/live/music-deck';
 import { LivePageComponent } from './live-page.component';
 
 const radio = { id: 'radialla-one', name: 'Voice FM', imageUrl: '' };
@@ -17,6 +19,15 @@ function setup(id = radio.id) {
     level: signal(0),
     start: vi.fn(),
     stop: vi.fn(),
+  };
+  const mixer = {
+    micOn: signal(true),
+    micVolume: signal(100),
+    musicVolume: signal(70),
+    micLevel: signal(0),
+    ducking: signal(true),
+    ducked: signal(false),
+    attachMusic: vi.fn(),
   };
   const user = signal<User | null>({ id: 'u1', email: 'voice@example.com' });
   TestBed.configureTestingModule({
@@ -33,7 +44,13 @@ function setup(id = radio.id) {
     ],
   });
   TestBed.overrideComponent(LivePageComponent, {
-    set: { providers: [{ provide: LiveBroadcast, useValue: live }] },
+    set: {
+      providers: [
+        { provide: LiveBroadcast, useValue: live },
+        { provide: Mixer, useValue: mixer },
+        MusicDeck,
+      ],
+    },
   });
   const fixture = TestBed.createComponent(LivePageComponent);
   fixture.componentRef.setInput('id', id);
@@ -43,11 +60,20 @@ function setup(id = radio.id) {
   return { fixture, element, live, user, text };
 }
 
+// jsdom does not play media; the music deck pauses its player when the page closes.
+beforeEach(() => vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {}));
+afterEach(() => {
+  // Closes the page while the media stubs are still in place.
+  TestBed.resetTestingModule();
+  vi.restoreAllMocks();
+});
+
 describe('live page', () => {
   it('starts and ends the broadcast from one microphone button', () => {
     const { fixture, element, live, text } = setup();
     expect(text()).toContain('Voice FM');
     expect(text()).toContain('მზად ხარ ეთერისთვის?');
+    expect(element.querySelector('studio-music-deck')).not.toBeNull();
     const button = element.querySelector('.live-button') as HTMLButtonElement;
     button.click();
     expect(live.start).toHaveBeenCalledWith('radialla-one');

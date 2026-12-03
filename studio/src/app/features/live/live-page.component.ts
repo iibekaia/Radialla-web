@@ -10,16 +10,18 @@ import {
 import { RouterLink } from '@angular/router';
 import { StudioStore } from '../../core/studio-store.service';
 import { LiveBroadcast } from '../../core/live/live-broadcast.service';
-import { Microphone } from '../../core/live/microphone';
+import { Mixer } from '../../core/live/mixer';
+import { MusicDeck } from '../../core/live/music-deck';
 import { LeaveWarning } from '../../core/routing/leave.guard';
+import { MusicDeckComponent } from './music-deck.component';
 
 const LEAVE_WARNING = 'ეთერი მიმდინარეობს და გვერდის დატოვება მას დაასრულებს. დავტოვო გვერდი?';
 
 @Component({
   selector: 'studio-live-page',
-  imports: [RouterLink],
+  imports: [RouterLink, MusicDeckComponent],
   templateUrl: './live-page.component.html',
-  providers: [LiveBroadcast, Microphone],
+  providers: [LiveBroadcast, Mixer, MusicDeck],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:beforeunload)': 'confirmLeave($event)' },
 })
