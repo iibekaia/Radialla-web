@@ -106,7 +106,8 @@ describe('live page', () => {
     expect(mixer.toggleMonitor).toHaveBeenCalledOnce();
     expect(mute.getAttribute('aria-pressed')).toBe('true');
     expect(mute.classList).toContain('muted');
-    expect(mute.textContent).toContain('შენთან ჩუმადაა');
+    // The crossed-out speaker says it all; no label beside it.
+    expect(mute.textContent?.trim()).toBe('');
     expect(live.stop).not.toHaveBeenCalled();
   });
 
