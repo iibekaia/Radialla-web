@@ -14,6 +14,7 @@
     "test": "npm run check:architecture && npm run test:node && node scripts/run-nx.mjs run-many -t test --projects=web,studio,notifications",
     "test:node": "node scripts/run-node-tests.mjs",
     "check:architecture": "node scripts/check-architecture.mjs",
+    "hooks:install": "git config core.hooksPath .githooks && git config fetch.prune true",
     "format": "prettier --write \"web/src/**/*.{ts,mts,mjs,html,css}\" \"web/scripts/**/*.{mjs,cjs}\" \"server/**/*.mjs\" \"scripts/**/*.{mjs,cjs}\" \"tests/**/*.mjs\" \"studio/src/**/*.{ts,html,css}\" \"libs/**/*.{mjs,ts,html,css}\"",
     "format:check": "prettier --check \"web/src/**/*.{ts,mts,mjs,html,css}\" \"web/scripts/**/*.{mjs,cjs}\" \"server/**/*.mjs\" \"scripts/**/*.{mjs,cjs}\" \"tests/**/*.mjs\" \"studio/src/**/*.{ts,html,css}\" \"libs/**/*.{mjs,ts,html,css}\"",
     "dev:studio": "node scripts/run-nx.mjs run studio:start",

@@ -1,0 +1,18 @@
+#!/bin/sh
+# After a merge or pull into main, deletes local branches that main already contains.
+# `git branch -d` refuses unmerged branches and branches checked out in a worktree.
+# A branch that never got a commit of its own (only created from main) is kept.
+# Enable once per clone with: npm run hooks:install
+
+[ "$(git symbolic-ref --quiet --short HEAD)" = "main" ] || exit 0
+
+git for-each-ref --merged=main --format='%(refname:short)' refs/heads/ |
+  while IFS= read -r branch; do
+    [ "$branch" = "main" ] && continue
+    # A reflog with anything besides "branch: Created from ..." means work happened on it.
+    if git reflog show --format=%gs "refs/heads/$branch" -- 2>/dev/null |
+      grep -qv '^branch: Created from'; then
+      git branch -d "$branch" >/dev/null 2>&1 && echo "Deleted merged branch $branch"
+    fi
+  done
+exit 0
