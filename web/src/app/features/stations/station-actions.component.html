@@ -4,9 +4,11 @@
     (click)="open('favorites')"
     aria-haspopup="dialog"
     [title]="vm.i18n.t('ფავორიტები')"
+    [attr.aria-label]="vm.i18n.t('ფავორიტები') + ' (' + vm.i18n.number(vm.favoriteCount()) + ')'"
   >
-    <app-icon name="heart" /><span>{{ vm.i18n.t('ფავორიტები') }}</span
-    ><small>{{ vm.i18n.number(vm.favoriteCount()) }}</small>
+    <app-icon name="heart" /><small aria-hidden="true">{{
+      vm.i18n.number(vm.favoriteCount())
+    }}</small>
   </button>
   <button
     type="button"
@@ -14,22 +16,31 @@
     [disabled]="vm.discovering() || !vm.catalog.playbackReady()"
     [attr.aria-busy]="vm.discovering()"
     [title]="vm.i18n.t('discover')"
+    [attr.aria-label]="vm.i18n.t(vm.discovering() ? 'discovering' : 'discover')"
   >
     @if (vm.discovering()) {
       <app-loading-spinner />
     } @else {
       <app-icon name="shuffle" />
     }
-    <span>{{ vm.i18n.t(vm.discovering() ? 'discovering' : 'discover') }}</span>
   </button>
   <button
     type="button"
     (click)="open('passport')"
     aria-haspopup="dialog"
     [title]="vm.i18n.t('radioPassport')"
+    [attr.aria-label]="vm.i18n.t('radioPassport')"
   >
-    <app-icon name="passport" /><span>{{ vm.i18n.t('radioPassport') }}</span>
+    <app-icon name="passport" />
   </button>
+  <a
+    class="create-radio"
+    [href]="vm.catalog.studioUrl()"
+    [title]="vm.i18n.t('creatorStudio')"
+    [attr.aria-label]="vm.i18n.t('creatorStudio')"
+  >
+    <app-icon name="plus" />
+  </a>
 </div>
 @if (vm.discoveryNotice()) {
   <p class="discovery-status" role="status">

@@ -5,7 +5,7 @@
       class="auth-tab"
       [class.active]="mode() === 'register'"
       [disabled]="store.busy()"
-      (click)="mode.set('register'); submitted.set(false)"
+      (click)="select('register')"
     >
       რეგისტრაცია
     </button>
@@ -14,7 +14,7 @@
       class="auth-tab"
       [class.active]="mode() === 'login'"
       [disabled]="store.busy()"
-      (click)="mode.set('login'); submitted.set(false)"
+      (click)="select('login')"
     >
       შესვლა
     </button>

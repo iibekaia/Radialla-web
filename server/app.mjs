@@ -68,16 +68,6 @@ export function createApp(stations, config = {}) {
     }
     if (communityRoutes(req, res, path)) return;
     if (await studioSite(req, res, requestUrl)) return;
-    if (path === '/studio') {
-      res.writeHead(301, { Location: '/studio/' });
-      res.end();
-      return;
-    }
-    if (path.startsWith('/studio/')) {
-      const studioUrl = new URL(requestUrl);
-      studioUrl.pathname = path.slice('/studio'.length);
-      if (await serveStudio(studioUrl, res)) return;
-    }
     if (path === '/api/stream') {
       await relay(requestUrl.searchParams.get('station') || '', res);
       return;

@@ -19,7 +19,7 @@ describe('StationActionsComponent', () => {
     countries: signal([]),
     discovering: signal(false),
     discoveryNotice: signal(''),
-    catalog: { playbackReady: signal(true) },
+    catalog: { playbackReady: signal(true), studioUrl: signal('https://studio.example/') },
     favorites: { ids: signal(['one']), notice: signal(''), loading: signal(false) },
     choose: vi.fn(),
     discover: vi.fn(async () => {}),
@@ -62,6 +62,21 @@ describe('StationActionsComponent', () => {
     button.click();
     expect(vm.discover).toHaveBeenCalledTimes(1);
     vm.discovering.set(false);
+  });
+  it('shows icon-only actions with accessible names, ending with a link to create a radio', () => {
+    const { fixture } = setup();
+    const actions = [...fixture.nativeElement.querySelectorAll('.action-bar > *')] as HTMLElement[];
+    expect(actions.map((action) => action.getAttribute('aria-label'))).toEqual([
+      'ფავორიტები (1)',
+      'discover',
+      'radioPassport',
+      'creatorStudio',
+    ]);
+    expect(actions.every((action) => action.querySelector('span') === null)).toBe(true);
+    const create = actions[3] as HTMLAnchorElement;
+    expect(create.tagName).toBe('A');
+    expect(create.href).toBe('https://studio.example/');
+    expect(create.title).toBe('creatorStudio');
   });
   it('does not dismiss when clicking inside the dialog content', () => {
     const { component, dialog } = setup();

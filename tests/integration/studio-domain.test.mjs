@@ -81,6 +81,32 @@ test('Studio host serves the creator app at root, preserves assets/API, and link
       (await request('/?next=https://attacker.example', 'legacy.example')).headers.get('location'),
       'https://listener.example/?next=https://attacker.example',
     );
+
+    // Reloading or sharing a Studio page URL opens the app on that page.
+    for (const path of ['/radios', '/radios/new', '/radios/radialla-one/edit', '/login']) {
+      const deepLink = await request(path, 'studio.example');
+      assert.equal(deepLink.status, 200, path);
+      assert.match(await deepLink.text(), /Creator Studio/);
+    }
+    assert.match(
+      await (await request('/studio/radios/radialla-one/edit', 'localhost')).text(),
+      /Creator Studio/,
+    );
+    assert.equal((await request('/studio/missing.js', 'localhost')).status, 404);
+    assert.equal((await request('/studio', 'localhost')).headers.get('location'), '/studio/');
+    // Shared-host page URLs move to the Studio domain without leaving it.
+    assert.equal(
+      (await request('/studio/radios/new?x=1', 'studio.example')).headers.get('location'),
+      '/radios/new?x=1',
+    );
+    assert.equal(
+      (await request('/studio//attacker.example/radios', 'studio.example')).headers.get('location'),
+      '/attacker.example/radios',
+    );
+    assert.equal(
+      (await request('/studio/radios', 'legacy.example')).headers.get('location'),
+      'https://studio.example/radios',
+    );
   } finally {
     await new Promise((resolve) => server.close(resolve));
     await rm(directory, { recursive: true, force: true });
