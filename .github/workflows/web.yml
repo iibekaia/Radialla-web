@@ -36,7 +36,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
     concurrency:
       group: github-pages
       cancel-in-progress: false
@@ -56,12 +56,27 @@ jobs:
           config.studioBaseUrl = 'https://studio.radialla.ge/';
           writeFileSync(path, JSON.stringify(config, null, 2) + '\n');
           NODE
+      # One artifact name per attempt: re-running this job must not find two "github-pages" artifacts.
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+          name: github-pages-${{ github.run_attempt }}
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      # GitHub sometimes lists a just-uploaded artifact only seconds later; try once more.
+      - name: Wait before retrying the deployment
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - name: Retry GitHub Pages deployment
+        id: deployment-retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
       # Bing, Yandex, Naver, Seznam and other IndexNow engines learn about updated pages
       # immediately. The key is public by design and served at /<key>.txt.
       - name: Notify search engines (IndexNow)
