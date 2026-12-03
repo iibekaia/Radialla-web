@@ -1,0 +1,68 @@
+<nav class="radio-nav" aria-label="შენი რადიოები">
+  <div class="radio-nav-head" aria-hidden="true">
+    <span>რადიოები</span>
+    <span class="radio-nav-count">{{ store.radios().length }}/{{ limit }}</span>
+  </div>
+  <div class="radio-nav-list">
+    @if (full()) {
+      <span
+        class="radio-nav-add disabled"
+        aria-disabled="true"
+        [title]="'მეტი რადიოს დამატება ჯერ ვერ მოხერხდება: ლიმიტი ' + limit + ' რადიოა'"
+      >
+        <span class="radio-nav-add-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="stroke-icon"><path d="M12 5v14M5 12h14" /></svg>
+        </span>
+        <span class="truncate">ახალი რადიო</span>
+      </span>
+    } @else {
+      <a
+        routerLink="/radios/new"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        class="radio-nav-add"
+      >
+        <span class="radio-nav-add-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="stroke-icon"><path d="M12 5v14M5 12h14" /></svg>
+        </span>
+        <span class="truncate">ახალი რადიო</span>
+      </a>
+    }
+    @if (store.radios().length) {
+      <span class="radio-nav-divider" aria-hidden="true"></span>
+      <ul class="radio-nav-radios">
+        @for (radio of store.radios(); track radio.id) {
+          <li class="min-w-0 shrink-0 lg:shrink">
+            <a
+              class="radio-nav-item"
+              [class.active]="radio.id === currentId()"
+              [attr.aria-current]="radio.id === currentId() ? 'page' : null"
+              [routerLink]="['/radios', radio.id, 'live']"
+              [title]="radio.name"
+            >
+              <span class="relative shrink-0" aria-hidden="true">
+                <studio-radio-logo
+                  class="size-9 rounded-xl text-sm"
+                  [name]="radio.name"
+                  [src]="radio.imageUrl"
+                />
+                @if (radio.status === 'broadcasting') {
+                  <span class="radio-nav-dot" title="სტრიმი დაკავშირებულია"></span>
+                }
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate">{{ radio.name }}</span>
+                <span class="radio-nav-meta">
+                  {{ radio.genre }}
+                  @if (radio.status === 'broadcasting') {
+                    <span class="sr-only">, სტრიმი დაკავშირებულია</span>
+                  }
+                </span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</nav>

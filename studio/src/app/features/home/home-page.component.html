@@ -1,0 +1,170 @@
+<section class="home-hero" aria-labelledby="home-title">
+  <svg viewBox="0 0 24 24" class="home-hero-mark" aria-hidden="true">
+    <circle cx="12" cy="12" r="1.8" class="fill-current stroke-none" />
+    <path
+      d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"
+    />
+  </svg>
+  <span class="home-hero-eyebrow">Radialla Studio</span>
+  <h1 id="home-title" class="home-hero-title">
+    @if (first()) {
+      შენი რადიო, შენი ეთერი.
+    } @else {
+      დავიწყოთ შენი პირველი რადიოთი.
+    }
+  </h1>
+  <p class="home-hero-text">
+    @if (first()) {
+      მართე რადიოები და ერთი ღილაკით გადი პირდაპირ ეთერში: მიკროფონით, მუსიკით ან ორივეთი ერთად.
+    } @else {
+      დაარქვი სახელი, აირჩიე ადგილი რუკაზე და შენი ეთერის სახლი მზად იქნება. მსმენელები Radialla-ზე
+      გიპოვიან.
+    }
+  </p>
+  <div class="mt-8 flex flex-wrap items-center gap-3">
+    @if (first(); as radio) {
+      <a
+        class="home-cta"
+        [routerLink]="['/radios', radio.id, 'live']"
+        [attr.aria-label]="radio.name + ' — ეთერში გასვლა'"
+      >
+        <svg viewBox="0 0 24 24" class="stroke-icon size-5" aria-hidden="true">
+          <circle cx="12" cy="12" r="1.8" class="fill-current stroke-none" />
+          <path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7" />
+        </svg>
+        ეთერში გასვლა
+        <span class="home-cta-radio">{{ radio.name }}</span>
+      </a>
+      @if (left()) {
+        <a routerLink="/radios/new" class="home-secondary">
+          <svg viewBox="0 0 24 24" class="stroke-icon size-4.5" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          ახალი რადიო
+        </a>
+      }
+    } @else {
+      <a routerLink="/radios/new" class="home-cta">
+        <svg viewBox="0 0 24 24" class="stroke-icon size-5" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        შექმენი პირველი რადიო
+      </a>
+    }
+  </div>
+</section>
+
+@if (first()) {
+  <section class="mt-8" aria-labelledby="home-stats-title">
+    <h2 id="home-stats-title" class="home-section-title">მიმოხილვა</h2>
+    <dl class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="panel home-stat">
+        <dt class="home-stat-label">
+          <span class="home-stat-icon bg-orange-50 text-orange-600" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="stroke-icon">
+              <path
+                d="M5 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM7 8l9-5M14 12.5h3M14 15.5h3M8.5 11.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"
+              />
+            </svg>
+          </span>
+          რადიოები
+        </dt>
+        <dd>
+          <p class="home-stat-value">
+            {{ count()
+            }}<span class="ml-1.5 text-base font-normal text-stone-400">/ {{ limit }}</span>
+          </p>
+          <div
+            class="home-stat-bar"
+            role="progressbar"
+            aria-label="დამატებული რადიოები ლიმიტიდან"
+            aria-valuemin="0"
+            [attr.aria-valuemax]="limit"
+            [attr.aria-valuenow]="count()"
+          >
+            <span [style.width.%]="usage()"></span>
+          </div>
+          <p class="home-stat-hint">
+            @if (left()) {
+              კიდევ {{ left() }} რადიოს დამატება შეგიძლია
+            } @else {
+              ლიმიტი შევსებულია
+            }
+          </p>
+        </dd>
+      </div>
+      <div class="panel home-stat">
+        <dt class="home-stat-label">
+          <span class="home-stat-icon bg-emerald-50 text-emerald-600" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="stroke-icon">
+              <path d="M3 12h3l2.5-6 4 12 3-9 2 3H21" />
+            </svg>
+          </span>
+          სტრიმით
+        </dt>
+        <dd>
+          <p class="home-stat-value">{{ streaming() }}</p>
+          <p class="home-stat-hint">რადიო უკრავს გარე სტრიმის ბმულით</p>
+        </dd>
+      </div>
+      <div class="panel home-stat">
+        <dt class="home-stat-label">
+          <span class="home-stat-icon bg-sky-50 text-sky-600" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="stroke-icon">
+              <path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z" />
+              <circle cx="12" cy="9.5" r="2.5" />
+            </svg>
+          </span>
+          რუკაზე
+        </dt>
+        <dd>
+          <p class="home-stat-value">{{ onMap() }}</p>
+          <p class="home-stat-hint">რადიო ჩანს Radialla-ს რუკაზე</p>
+        </dd>
+      </div>
+      @if (latest(); as latest) {
+        <div class="panel home-stat">
+          <dt class="home-stat-label">
+            <span class="home-stat-icon bg-violet-50 text-violet-600" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="stroke-icon">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+            </span>
+            განახლდა
+          </dt>
+          <dd>
+            <p class="home-stat-value text-2xl leading-9">{{ latest.date }}</p>
+            <a class="home-stat-radio" [routerLink]="['/radios', latest.radio.id, 'live']">
+              <studio-radio-logo
+                class="size-5 rounded-md text-[10px] shadow-none"
+                aria-hidden="true"
+                [name]="latest.radio.name"
+                [src]="latest.radio.imageUrl"
+              />
+              <span class="truncate">{{ latest.radio.name }}</span>
+            </a>
+          </dd>
+        </div>
+      }
+    </dl>
+  </section>
+} @else {
+  <ol class="mt-8 grid gap-4 md:grid-cols-3" aria-label="როგორ მუშაობს">
+    <li class="panel home-step">
+      <span class="home-step-number">1</span>
+      <h2 class="mt-4 font-semibold">შექმენი რადიო</h2>
+      <p class="home-step-text">სახელი, ჟანრი, ლოგო და ადგილი რუკაზე.</p>
+    </li>
+    <li class="panel home-step">
+      <span class="home-step-number">2</span>
+      <h2 class="mt-4 font-semibold">გადი ეთერში</h2>
+      <p class="home-step-text">მიკროფონი და მუსიკა პირდაპირ ბრაუზერიდან.</p>
+    </li>
+    <li class="panel home-step">
+      <span class="home-step-number">3</span>
+      <h2 class="mt-4 font-semibold">მოუყარე მსმენელები</h2>
+      <p class="home-step-text">შენი რადიო Radialla-ზე და რუკაზე გამოჩნდება.</p>
+    </li>
+  </ol>
+}

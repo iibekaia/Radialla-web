@@ -58,4 +58,20 @@ describe('radio editor page', () => {
     fixture.nativeElement.querySelector('button').click();
     expect(navigate).toHaveBeenCalledWith('/radios');
   });
+  it('returns an edited radio to its live page, where editing starts', () => {
+    const { fixture, navigate } = setup(radio.id);
+    const toLive = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const back = fixture.nativeElement.querySelector('.back-link') as HTMLButtonElement;
+    expect(back.textContent).toContain('Anime FM');
+    back.click();
+    expect(toLive).toHaveBeenCalledWith(['/radios', radio.id, 'live']);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+  it('returns a new radio home', () => {
+    const { fixture, navigate } = setup();
+    const back = fixture.nativeElement.querySelector('.back-link') as HTMLButtonElement;
+    expect(back.textContent).toContain('მთავარი');
+    back.click();
+    expect(navigate).toHaveBeenCalledWith('/radios');
+  });
 });

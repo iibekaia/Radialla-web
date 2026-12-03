@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { User } from '@radialla/contracts';
+import { Radio, User } from '@radialla/contracts';
 import { AppComponent } from './app.component';
 import { StudioStore } from './core/studio-store.service';
 
@@ -11,6 +11,7 @@ function setup(user: User | null) {
     busy: signal(false),
     ready: signal(true),
     listenerBaseUrl: signal('/'),
+    radios: signal([{ id: 'radialla-one', name: 'Voice FM', genre: 'Jazz' } as Radio]),
     initialize: vi.fn().mockResolvedValue(undefined),
     logout: vi.fn().mockResolvedValue(true),
   };
@@ -45,5 +46,18 @@ describe('Studio shell account area', () => {
   it('keeps visitors without an account area', () => {
     const { fixture } = setup(null);
     expect(fixture.nativeElement.querySelector('.account-chip')).toBeNull();
+    expect(fixture.nativeElement.querySelector('studio-radio-nav')).toBeNull();
+  });
+
+  it('keeps only the owner’s radios in the sidebar', () => {
+    const { fixture } = setup({ id: 'u1', email: 'imeda@example.com' });
+    const sidebar = fixture.nativeElement.querySelector('aside') as HTMLElement;
+    const nav = sidebar.querySelector('studio-radio-nav') as HTMLElement;
+    expect(sidebar.querySelectorAll('nav')).toHaveLength(1);
+    expect(sidebar.textContent).not.toContain('ჩემი რადიოები');
+    expect(sidebar.textContent).not.toContain('რადიოების მოსმენა');
+    expect(sidebar.querySelector('a')?.getAttribute('href')).toBe('/radios');
+    expect(nav.querySelector('.radio-nav-add')?.getAttribute('href')).toBe('/radios/new');
+    expect(nav.querySelector('.radio-nav-item')?.textContent).toContain('Voice FM');
   });
 });

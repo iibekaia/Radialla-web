@@ -5,7 +5,7 @@
 >
   @if (store.user()) {
     <aside
-      class="flex flex-col border-b border-stone-200/80 bg-white px-5 py-5 lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-b-0 lg:px-6 lg:py-8"
+      class="flex flex-col border-b border-stone-200/80 bg-white px-5 py-5 lg:sticky lg:top-0 lg:h-screen lg:border-r lg:overflow-y-auto lg:border-b-0 lg:px-6 lg:py-8"
     >
       <a routerLink="/radios" class="flex items-center gap-3 text-stone-950"
         ><img src="radio-logo-128.png" alt="" width="40" height="40" class="brand-logo" /><span
@@ -16,24 +16,7 @@
           ></span
         ></a
       >
-      <nav class="mt-7 flex gap-2 lg:mt-12 lg:flex-col" aria-label="მთავარი მენიუ">
-        <a routerLink="/radios" routerLinkActive="active" class="nav-item">
-          <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
-            <path
-              d="M5 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM7 8l9-5M14 12.5h3M14 15.5h3M8.5 11.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"
-            />
-          </svg>
-          ჩემი რადიოები
-        </a>
-        <a [href]="store.listenerBaseUrl()" class="nav-item">
-          <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
-            <path
-              d="M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3v5ZM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3v5Z"
-            />
-          </svg>
-          რადიოების მოსმენა
-        </a>
-      </nav>
+      <studio-radio-nav class="mt-5 lg:mt-12" />
     </aside>
   }
   <div class="min-w-0">
