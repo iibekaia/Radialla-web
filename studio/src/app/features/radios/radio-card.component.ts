@@ -38,36 +38,43 @@ import { Radio, COUNTRIES } from '@radialla/contracts';
       <p class="mt-4 line-clamp-2 min-h-12 text-sm leading-6 text-stone-600">
         {{ radio().description }}
       </p>
-      <div
-        class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-4"
-      >
+      <div class="mt-5 flex items-center justify-end gap-1 border-t border-stone-100 pt-4">
         <a
-          class="text-sm font-semibold text-stone-900 hover:text-orange-600"
+          class="card-action text-stone-700 hover:bg-stone-100 hover:text-orange-600"
           [href]="stationUrl()"
           target="_blank"
           rel="noopener"
-          >ნახვა Radialla-ზე</a
+          title="ნახვა Radialla-ზე"
+          [attr.aria-label]="radio().name + ' — ნახვა Radialla-ზე'"
         >
-        <div class="flex items-center gap-1">
-          <button
-            type="button"
-            class="rounded-lg px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-40"
-            [disabled]="busy()"
-            (click)="edit.emit(radio())"
-            [attr.aria-label]="radio().name + ' — რედაქტირება'"
-          >
-            რედაქტირება
-          </button>
-          <button
-            type="button"
-            class="rounded-lg px-3 py-2 text-sm text-stone-500 hover:bg-red-50 hover:text-red-700 disabled:opacity-40"
-            [disabled]="busy()"
-            (click)="remove.emit(radio())"
-            [attr.aria-label]="radio().name + ' — წაშლა'"
-          >
-            წაშლა
-          </button>
-        </div>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+          </svg>
+        </a>
+        <button
+          type="button"
+          class="card-action text-stone-700 hover:bg-stone-100 hover:text-stone-950"
+          [disabled]="busy()"
+          (click)="edit.emit(radio())"
+          title="რედაქტირება"
+          [attr.aria-label]="radio().name + ' — რედაქტირება'"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="card-action text-stone-500 hover:bg-red-50 hover:text-red-700"
+          [disabled]="busy()"
+          (click)="remove.emit(radio())"
+          title="წაშლა"
+          [attr.aria-label]="radio().name + ' — წაშლა'"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+          </svg>
+        </button>
       </div>
     </div>
   </article>`,
