@@ -104,6 +104,23 @@ export function createStudioService(repository) {
       events.emit('change');
       return radio;
     },
+    update(token, id, data) {
+      const user = requireUser(token);
+      const existing = repository.owned(user.id).find((radio) => radio.id === id);
+      if (!existing) throw new StudioError(404, 'radioNotFound');
+      const result = validateRadio(data);
+      if (!result.ok) throw new StudioError(400, 'invalidRadio', result.errors);
+      const radio = {
+        ...result.data,
+        id: existing.id,
+        createdAt: existing.createdAt,
+        updatedAt: new Date().toISOString(),
+        status: RADIO_STATUS,
+      };
+      if (!repository.updateRadio(user.id, radio)) throw new StudioError(404, 'radioNotFound');
+      events.emit('change');
+      return radio;
+    },
     remove(token, id) {
       if (!repository.removeRadio(requireUser(token).id, id))
         throw new StudioError(404, 'radioNotFound');

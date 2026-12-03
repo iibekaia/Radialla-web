@@ -9,11 +9,13 @@ const messages: Record<string, string> = {
   invalidLogin: 'ელფოსტა ან პაროლი არასწორია.',
   signInRequired: 'სესია დასრულდა. თავიდან შედი ანგარიშში.',
   radioLimit: 'ამ ეტაპზე შეგიძლია შექმნა მაქსიმუმ 5 რადიო.',
+  radioNotFound: 'რადიო აღარ არსებობს ან მისი რედაქტირების უფლება არ გაქვს.',
   invalidRadio: 'შეამოწმე რადიოს მონაცემები და კოორდინატები.',
   busy: 'ძალიან ბევრი მცდელობაა. ცოტა ხანში სცადე.',
   name: 'სერვერი ძველი ვერსიით მუშაობს. საჭიროა API-ის გადატვირთვა.',
   unavailable: 'სერვერზე შეცდომაა. ცოტა ხანში სცადე ხელახლა.',
   origin: 'ამ მისამართიდან შესვლა სერვერზე დაშვებული არ არის.',
+  method: 'სერვერის ეს ვერსია რედაქტირებას ჯერ არ უჭერს მხარს. საჭიროა API-ის განახლება.',
 };
 
 /** Feature facade: API effects and state are independent of components/form presentation. */
@@ -91,6 +93,13 @@ export class StudioStore {
       await this.api.remove(id);
       this.radioState.update((items) => items.filter((item) => item.id !== id));
       this.notice.set('რადიო წაიშალა Studio-დან და საჯარო კატალოგიდან.');
+    });
+  }
+  update(id: string, data: RadioDraft) {
+    return this.act(async () => {
+      const { radio } = await this.api.update(id, data);
+      this.radioState.update((items) => items.map((item) => (item.id === id ? radio : item)));
+      this.notice.set('რადიოს მონაცემები განახლდა. ცვლილებები საჯარო სიასა და რუკაზეც აისახება.');
     });
   }
 }

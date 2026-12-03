@@ -89,6 +89,33 @@ test('Studio contract: registration, live publication, ownership, deletion, logo
     assert.equal(catalog[0].contactEmail, undefined);
     assert.equal(catalog[0].address, undefined);
     const other = await register(app, 'another@example.com');
+    const radioPath = '/api/studio/radios/' + radio.id;
+    const corrected = { ...draft, name: 'Updated City Radio', longitude: 44.84002 };
+    assert.equal((await app.request(radioPath, 'PUT', corrected)).status, 401);
+    assert.equal((await app.request(radioPath, 'PUT', corrected, other)).status, 404);
+    assert.equal(
+      (await app.request(radioPath, 'PUT', { ...corrected, longitude: 181 }, cookie)).status,
+      400,
+    );
+    const editedEvent = reader.read();
+    const updatedResponse = await app.request(
+      radioPath,
+      'PUT',
+      { ...corrected, id: 'fake', streamUrl: 'https://injected.example', createdAt: 'fake' },
+      cookie,
+    );
+    assert.equal(updatedResponse.status, 200);
+    const updated = (await updatedResponse.json()).radio;
+    assert.equal(updated.id, radio.id);
+    assert.equal(updated.createdAt, radio.createdAt);
+    assert.equal(updated.name, corrected.name);
+    assert.ok(updated.updatedAt);
+    assert.ok(new TextDecoder().decode((await editedEvent).value).includes('data: {}'));
+    const updatedCatalog = await (await app.request('/api/community-stations')).json();
+    assert.equal(updatedCatalog.length, 1);
+    assert.equal(updatedCatalog[0].longitude, corrected.longitude);
+    assert.equal(updatedCatalog[0].streamUrl, null);
+    assert.equal(updatedCatalog[0].contactEmail, undefined);
     assert.equal(
       (await app.request('/api/studio/radios/' + radio.id, 'DELETE', {}, other)).status,
       404,
@@ -134,6 +161,19 @@ test('Studio validates requests, rejects cross-site writes and limits each owner
     assert.equal((await invalid.json()).fields.latitude, 'coordinate');
     for (let i = 0; i < 5; i++)
       assert.equal((await app.request('/api/studio/radios', 'POST', draft, cookie)).status, 201);
+    const first = (await (await app.request('/api/studio/radios', 'GET', undefined, cookie)).json())
+      .radios[0];
+    assert.equal(
+      (
+        await app.request(
+          '/api/studio/radios/' + first.id,
+          'PUT',
+          { ...draft, name: 'Edited at quota' },
+          cookie,
+        )
+      ).status,
+      200,
+    );
     assert.equal((await app.request('/api/studio/radios', 'POST', draft, cookie)).status, 409);
     assert.equal(
       (
@@ -155,11 +195,21 @@ test('accounts, sessions and radio profiles survive an API restart', async () =>
   let app = await start({ studioRepository: createStudioRepository(filename) });
   try {
     const cookie = await register(app);
-    await app.request('/api/studio/radios', 'POST', draft, cookie);
+    const { radio } = await (await app.request('/api/studio/radios', 'POST', draft, cookie)).json();
+    await app.request(
+      '/api/studio/radios/' + radio.id,
+      'PUT',
+      { ...draft, longitude: 44.84002 },
+      cookie,
+    );
     await app.close();
     app = await start({ studioRepository: createStudioRepository(filename) });
     assert.equal((await app.request('/api/studio/session', 'GET', undefined, cookie)).status, 200);
     assert.equal((await (await app.request('/api/community-stations')).json()).length, 1);
+    assert.equal(
+      (await (await app.request('/api/community-stations')).json())[0].longitude,
+      44.84002,
+    );
     const login = await app.request('/api/studio/login', 'POST', {
       email: 'owner@example.com',
       password: 'a-secure-passphrase-123',

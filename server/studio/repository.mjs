@@ -61,6 +61,10 @@ export function createStudioRepository(filename = ':memory:') {
     removeRadio: (owner, id) =>
       db.prepare('DELETE FROM studio_radios WHERE owner_id = ? AND id = ?').run(owner, id).changes >
       0,
+    updateRadio: (owner, radio) =>
+      db
+        .prepare('UPDATE studio_radios SET data = ? WHERE owner_id = ? AND id = ?')
+        .run(JSON.stringify(radio), owner, radio.id).changes > 0,
     close: () => db.close(),
   };
 }

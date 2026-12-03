@@ -37,7 +37,7 @@ export function createStudioRoutes(
     }
     if (req.method === 'OPTIONS') {
       res.writeHead(204, {
-        'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type',
       });
       res.end();
@@ -54,7 +54,7 @@ export function createStudioRoutes(
         return send({ user: service.current(token) });
       if (req.method === 'GET' && path === '/api/studio/radios')
         return send({ radios: service.mine(token) });
-      if (!['POST', 'DELETE'].includes(req.method)) return send({ error: 'method' }, 405);
+      if (!['POST', 'PUT', 'DELETE'].includes(req.method)) return send({ error: 'method' }, 405);
       rateLimit(req, path.endsWith('/register') || path.endsWith('/login'));
       // A browser cross-site form cannot send JSON without a successful preflight.
       if (!req.headers['content-type']?.startsWith('application/json'))
@@ -87,6 +87,8 @@ export function createStudioRoutes(
       }
       if (req.method === 'POST' && path === '/api/studio/radios')
         return send({ radio: service.create(token, body) }, 201);
+      if (req.method === 'PUT' && /^\/api\/studio\/radios\/radialla-[a-f0-9-]{36}$/.test(path))
+        return send({ radio: service.update(token, path.split('/').at(-1), body) });
       if (req.method === 'DELETE' && /^\/api\/studio\/radios\/radialla-[a-f0-9-]{36}$/.test(path)) {
         service.remove(token, path.split('/').at(-1));
         return send({ ok: true });

@@ -152,12 +152,19 @@
           >
             ჩემი რადიოები
           </button>
-          <h1 class="text-3xl font-semibold tracking-tight">ახალი რადიო</h1>
+          <h1 class="text-3xl font-semibold tracking-tight">
+            {{ editing() ? 'რადიოს რედაქტირება' : 'ახალი რადიო' }}
+          </h1>
           <p class="mt-3 text-sm leading-7 text-stone-500">
-            შექმენი პროფილი. ვარსკვლავით მონიშნული ველები სავალდებულოა.
+            {{ editing() ? 'შეცვალე პროფილის მონაცემები და მდებარეობა.' : 'შექმენი პროფილი.' }}
+            ვარსკვლავით მონიშნული ველები სავალდებულოა.
           </p>
         </div>
-        <studio-radio-form (cancel)="creating.set(false)" (saved)="creating.set(false)" />
+        <studio-radio-form
+          [radio]="editing()"
+          (cancel)="creating.set(false)"
+          (saved)="creating.set(false)"
+        />
       } @else {
         <div class="mb-8 flex flex-wrap items-end justify-between gap-5">
           <div>
@@ -198,6 +205,7 @@
                 [radio]="radio"
                 [busy]="store.busy()"
                 (remove)="requestDelete($event)"
+                (edit)="editRadio($event)"
               />
             }
           </div>

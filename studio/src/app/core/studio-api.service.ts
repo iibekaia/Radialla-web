@@ -24,10 +24,7 @@ export class StudioApi {
       this.http.get<{ user: User }>(this.url('session'), { withCredentials: true }),
     );
   }
-  authenticate(
-    mode: 'register' | 'login',
-    data: { email: string; password: string },
-  ) {
+  authenticate(mode: 'register' | 'login', data: { email: string; password: string }) {
     return firstValueFrom(
       this.http.post<{ user: User }>(this.url(mode), data, { withCredentials: true }),
     );
@@ -49,6 +46,13 @@ export class StudioApi {
     return firstValueFrom(
       this.http.delete(this.url('radios/' + encodeURIComponent(id)), {
         body: {},
+        withCredentials: true,
+      }),
+    );
+  }
+  update(id: string, data: RadioDraft) {
+    return firstValueFrom(
+      this.http.put<{ radio: Radio }>(this.url('radios/' + encodeURIComponent(id)), data, {
         withCredentials: true,
       }),
     );

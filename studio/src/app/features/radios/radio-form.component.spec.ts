@@ -8,6 +8,7 @@ function setup() {
     user: signal({ email: 'me@example.com' }),
     busy: signal(false),
     create: vi.fn().mockResolvedValue(true),
+    update: vi.fn().mockResolvedValue(true),
   };
   TestBed.configureTestingModule({ providers: [{ provide: StudioStore, useValue: store }] });
   const fixture = TestBed.createComponent(RadioFormComponent);
@@ -15,6 +16,48 @@ function setup() {
   return { fixture, component: fixture.componentInstance, store };
 }
 describe('radio registration', () => {
+  it('prefills an existing profile and updates its original ID without creating another radio', async () => {
+    const { fixture, component, store } = setup();
+    const radio = {
+      id: 'radialla-original',
+      name: 'Anime FM',
+      tagline: '',
+      description: 'Independent music and stories from Tbilisi.',
+      genre: 'Jazz',
+      language: 'ქართული',
+      countryCode: 'GE',
+      city: 'Tbilisi',
+      region: '',
+      address: '',
+      timezone: 'Asia/Tbilisi',
+      website: '',
+      imageUrl: '',
+      contactEmail: 'me@example.com',
+      latitude: 41.736031,
+      longitude: 41.84002,
+      publicLocation: true,
+      createdAt: '2026-12-03T00:00:00Z',
+      status: 'not-broadcasting',
+    };
+    fixture.componentRef.setInput('radio', radio);
+    fixture.detectChanges();
+    expect(component.form.controls.longitude.value).toBe(41.84002);
+    expect(fixture.nativeElement.textContent).toContain('ცვლილებების შენახვა');
+    component.form.controls.longitude.setValue(44.84002);
+    const saved = vi.fn();
+    component.saved.subscribe(saved);
+    await component.submit();
+    expect(store.create).not.toHaveBeenCalled();
+    expect(store.update).toHaveBeenCalledWith(
+      radio.id,
+      expect.objectContaining({ longitude: 44.84002, name: radio.name }),
+    );
+    expect(saved).toHaveBeenCalledOnce();
+    store.update.mockResolvedValue(false);
+    saved.mockClear();
+    await component.submit();
+    expect(saved).not.toHaveBeenCalled();
+  });
   it('does not turn empty coordinates into zero or submit without location consent', async () => {
     const { component, store } = setup();
     component.form.patchValue({

@@ -5,6 +5,7 @@
   "scripts": {
     "start": "ng serve --host 127.0.0.1 --port 4201",
     "dev": "npm start",
+    "railway": "ng serve --host 127.0.0.1 --port 4201 --proxy-config ../scripts/railway-proxy.cjs",
     "build": "ng build",
     "test": "ng test --watch=false"
   },

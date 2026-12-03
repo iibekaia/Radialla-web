@@ -4,6 +4,7 @@
   "scripts": {
     "start": "ng serve --host 127.0.0.1",
     "dev": "npm start",
+    "railway": "ng serve --host 127.0.0.1 --proxy-config ../scripts/railway-proxy.cjs",
     "build": "ng build && node scripts/generate-seo-pages.mjs",
     "test": "ng test --watch=false"
   },

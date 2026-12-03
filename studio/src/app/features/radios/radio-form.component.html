@@ -2,7 +2,7 @@
   [formGroup]="form"
   (ngSubmit)="submit()"
   class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_280px]"
-  aria-label="ახალი რადიოს რეგისტრაცია"
+  [attr.aria-label]="radio() ? 'რადიოს რედაქტირება' : 'ახალი რადიოს რეგისტრაცია'"
 >
   <fieldset class="space-y-6" [disabled]="store.busy()">
     <section class="panel p-6 sm:p-8" aria-labelledby="identity-title">
@@ -212,7 +212,7 @@
     <div class="flex flex-wrap justify-end gap-3 pb-5">
       <button type="button" class="secondary-button" (click)="cancel.emit()">გაუქმება</button
       ><button type="submit" class="primary-button">
-        {{ store.busy() ? 'ინახება…' : 'რადიოს რეგისტრაცია' }}
+        {{ store.busy() ? 'ინახება…' : radio() ? 'ცვლილებების შენახვა' : 'რადიოს რეგისტრაცია' }}
       </button>
     </div>
   </fieldset>

@@ -59,7 +59,12 @@ export class PlaybackService implements OnDestroy {
     effect(() => {
       const active = this.active();
       if (!active?.id.startsWith(RADIO_PREFIX) || !this.catalog.community.loaded()) return;
-      if (!this.catalog.community.stations().some((station) => station.id === active.id))
+      const current = this.catalog.community.stations().find((station) => station.id === active.id);
+      if (current) {
+        const updated = { ...active, ...current };
+        if (JSON.stringify(updated) !== JSON.stringify(active))
+          untracked(() => this.active.set(updated));
+      } else
         untracked(() => {
           this.pause();
           this.active.set(null);

@@ -14,9 +14,10 @@
     "test": "npm run check:architecture && npm run test:node && node scripts/run-nx.mjs run-many -t test --projects=web,studio",
     "test:node": "node scripts/run-node-tests.mjs",
     "check:architecture": "node scripts/check-architecture.mjs",
-    "format": "prettier --write \"web/src/**/*.{ts,mts,mjs,html,css}\" \"web/scripts/**/*.mjs\" \"server/**/*.mjs\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" \"studio/src/**/*.{ts,html,css}\" \"libs/**/*.mjs\"",
-    "format:check": "prettier --check \"web/src/**/*.{ts,mts,mjs,html,css}\" \"web/scripts/**/*.mjs\" \"server/**/*.mjs\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" \"studio/src/**/*.{ts,html,css}\" \"libs/**/*.mjs\"",
+    "format": "prettier --write \"web/src/**/*.{ts,mts,mjs,html,css}\" \"web/scripts/**/*.{mjs,cjs}\" \"server/**/*.mjs\" \"scripts/**/*.{mjs,cjs}\" \"tests/**/*.mjs\" \"studio/src/**/*.{ts,html,css}\" \"libs/**/*.mjs\"",
+    "format:check": "prettier --check \"web/src/**/*.{ts,mts,mjs,html,css}\" \"web/scripts/**/*.{mjs,cjs}\" \"server/**/*.mjs\" \"scripts/**/*.{mjs,cjs}\" \"tests/**/*.mjs\" \"studio/src/**/*.{ts,html,css}\" \"libs/**/*.mjs\"",
     "dev:studio": "node scripts/run-nx.mjs run studio:start",
+    "dev:railway": "node scripts/run-nx.mjs run-many -t railway --projects=web,studio --parallel=2 --outputStyle=stream",
     "dev:all": "node scripts/run-nx.mjs run-many -t dev --projects=web,studio,server --parallel=3"
   },
   "engines": {

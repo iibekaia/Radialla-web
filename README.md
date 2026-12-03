@@ -4,6 +4,14 @@ Angular 21 listener app and creator Studio, a Node.js 22 HTTP API, and shared co
 
 ## Creator Studio
 
+Radio cards include Edit: the existing profile opens in the same validated form, including coordinates and private contact fields. Saving uses the owner-authorized `PUT /api/studio/radios/:id`, preserving station ID and creation date; it updates the existing profile and broadcasts a public catalog change. Editing is allowed at the five-radio limit and does not create another station. Deploy this API version to Railway before using Edit in `dev:railway` mode; the local UI cannot add routes to an already deployed server.
+
+### Use Railway from local development
+
+Run `npm run dev:railway` to connect the local listener (:4200) and local Studio (:4201/studio/) to the live Railway API. Stop existing frontend dev servers on those two ports first. This mode needs no local API process. **Accounts, radio creation and deletion affect the real public database and radialla.ge.** Local SQLite accounts/profiles are not transferred; sign in or register a Railway account. Normal `dev:all` continues using the isolated local API/database.
+
+Both frontends proxy `/api/**` over verified HTTPS to Railway. The loopback-only dev proxy keeps remote Studio cookies under a separate local name, retains HttpOnly/SameSite attributes, and adapts Secure cookies for local HTTP. It never forwards local-database session cookies or unrelated browser cookies to Railway. Production authentication and HTTPS requirements are unchanged. Railway still needs a writable persistent volume for the database to survive redeploys.
+
 Account registration requires only an email address and password. `npm run dev:all` runs both Angular dev servers and the API in Node watch mode, so backend changes are loaded automatically. To run only the watched API, use `npm run dev -w server`; `npm start` remains the production-style command without watching. If switching from an already running `npm start`, restart that API once to load the latest code.
 
 The existing listener app stays in `web/`; `studio/` is a separate Angular application using Tailwind CSS 4, standalone OnPush components, signals and typed reactive forms. `server/studio/` separates HTTP routes, account/radio use cases and SQLite persistence. `libs/contracts/` contains the shared registration schema, country codes and public projection; applications never import each other's runtime code.

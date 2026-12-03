@@ -10,7 +10,7 @@ export interface RadioDraft {
   latitude: number; longitude: number; publicLocation: boolean;
 }
 export interface Radio extends RadioDraft {
-  id: string; createdAt: string; status: 'not-broadcasting';
+  id: string; createdAt: string; updatedAt?: string; status: 'not-broadcasting';
 }
 export interface User { id: string; email: string; }
 export interface PublicStation {

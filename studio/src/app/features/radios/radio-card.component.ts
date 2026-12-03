@@ -25,7 +25,9 @@ import { Radio, COUNTRIES } from '@radialla/contracts';
       <p class="mt-4 line-clamp-2 min-h-12 text-sm leading-6 text-stone-600">
         {{ radio().description }}
       </p>
-      <div class="mt-5 flex items-center justify-between border-t border-stone-100 pt-4">
+      <div
+        class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-4"
+      >
         <a
           class="text-sm font-semibold text-stone-900 hover:text-orange-600"
           [href]="'/?station=' + radio().id"
@@ -33,15 +35,26 @@ import { Radio, COUNTRIES } from '@radialla/contracts';
           rel="noopener"
           >ნახვა Radialla-ზე</a
         >
-        <button
-          type="button"
-          class="rounded-lg px-3 py-2 text-sm text-stone-500 hover:bg-red-50 hover:text-red-700 disabled:opacity-40"
-          [disabled]="busy()"
-          (click)="remove.emit(radio())"
-          [attr.aria-label]="radio().name + ' — წაშლა'"
-        >
-          წაშლა
-        </button>
+        <div class="flex items-center gap-1">
+          <button
+            type="button"
+            class="rounded-lg px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-40"
+            [disabled]="busy()"
+            (click)="edit.emit(radio())"
+            [attr.aria-label]="radio().name + ' — რედაქტირება'"
+          >
+            რედაქტირება
+          </button>
+          <button
+            type="button"
+            class="rounded-lg px-3 py-2 text-sm text-stone-500 hover:bg-red-50 hover:text-red-700 disabled:opacity-40"
+            [disabled]="busy()"
+            (click)="remove.emit(radio())"
+            [attr.aria-label]="radio().name + ' — წაშლა'"
+          >
+            წაშლა
+          </button>
+        </div>
       </div>
     </div>
   </article>`,
@@ -50,6 +63,7 @@ export class RadioCardComponent {
   readonly radio = input.required<Radio>();
   readonly busy = input(false);
   readonly remove = output<Radio>();
+  readonly edit = output<Radio>();
   country(code: string) {
     return COUNTRIES.find((country) => country.code === code)?.name || code;
   }

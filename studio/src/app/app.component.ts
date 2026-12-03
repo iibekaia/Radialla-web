@@ -21,6 +21,7 @@ import { RadioCardComponent } from './features/radios/radio-card.component';
 export class AppComponent {
   readonly store = inject(StudioStore);
   readonly creating = signal(false);
+  readonly editing = signal<Radio | null>(null);
   readonly pendingDelete = signal<Radio | null>(null);
   readonly deleteDialog = viewChild.required<ElementRef<HTMLDialogElement>>('deleteDialog');
   constructor() {
@@ -40,6 +41,13 @@ export class AppComponent {
   newRadio() {
     this.store.error.set('');
     this.store.notice.set('');
+    this.creating.set(true);
+    this.editing.set(null);
+  }
+  editRadio(radio: Radio) {
+    this.store.error.set('');
+    this.store.notice.set('');
+    this.editing.set(radio);
     this.creating.set(true);
   }
 }

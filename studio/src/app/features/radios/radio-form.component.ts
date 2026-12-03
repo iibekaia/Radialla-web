@@ -1,6 +1,15 @@
-import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { COUNTRIES, validateRadio } from '@radialla/contracts';
+import { COUNTRIES, Radio, validateRadio } from '@radialla/contracts';
 import { StudioStore } from '../../core/studio-store.service';
 
 @Component({
@@ -10,6 +19,7 @@ import { StudioStore } from '../../core/studio-store.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RadioFormComponent {
+  readonly radio = input<Radio | null>(null);
   readonly store = inject(StudioStore);
   readonly cancel = output<void>();
   readonly saved = output<void>();
@@ -135,11 +145,25 @@ export class RadioFormComponent {
     const control = this.form.get(key);
     return !!this.errors()[key] || !!(control?.invalid && control.touched);
   }
+  constructor() {
+    effect(() => {
+      const radio = this.radio();
+      if (radio)
+        untracked(() => {
+          this.form.reset(radio);
+          this.errors.set({});
+        });
+    });
+  }
   async submit() {
     this.form.markAllAsTouched();
     const result = validateRadio(this.form.getRawValue());
     this.errors.set(result.ok ? {} : result.errors);
     if (this.form.invalid || !result.ok) return;
-    if (await this.store.create(result.data)) this.saved.emit();
+    const radio = this.radio();
+    const saved = radio
+      ? await this.store.update(radio.id, result.data)
+      : await this.store.create(result.data);
+    if (saved) this.saved.emit();
   }
 }
