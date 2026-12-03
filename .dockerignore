@@ -13,3 +13,5 @@ data
 server/node_modules
 .git
 .claude
+broadcaster/node_modules
+libs/*/node_modules

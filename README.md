@@ -96,7 +96,80 @@ see [the pairing API contract](docs/device-pairing.md). The iOS project remains
 independent. Audio relayed through `/api/stream` consumes hosting bandwidth;
 direct HTTPS station streams do not pass through this server.
 
-Railway configuration reference: https://docs.railway.com/config-as-code/reference
+Railway configuration reference: https://docs.railway.com/config-as-code/reference.
+Railway now marks config-as-code files as deprecated. Its reference says existing
+files keep working for legacy services until 2027-01-01. Before then, move these
+settings into the service settings or Railway's Infrastructure as Code.
+
+## Live broadcasting from Studio
+
+An owner opens **ეთერში გასვლა** on a radio card (`/radios/:id/live` in Studio)
+and broadcasts their microphone. Listeners on radialla.ge hear it with an
+"On air now" badge on the station. This first version is meant for testing: no
+recording, no schedule and no music mixing.
+
+The audio goes through a separate service, `broadcaster/`. It does not share a
+database with the API.
+
+1. Studio asks the API for a ticket with `POST /api/studio/radios/:id/live-ticket`.
+   Only the owner gets one. The API returns a ticket signed with HMAC-SHA256 and
+   valid for 60 seconds, plus the broadcaster's `wss://…/ingest` address.
+2. Studio opens that WebSocket and sends the ticket as the first message, never
+   in the URL. It then sends 250 ms `MediaRecorder` chunks: Opus in WebM or Ogg,
+   or AAC in MP4 on Safari.
+3. The broadcaster pipes the chunks through ffmpeg into mono 64 kbps MP3. Every
+   listener of `GET /live/radialla-<id>` gets the same stream.
+4. The broadcaster sends a signed list of live radios to the API's
+   `POST /api/live/status` on every change and every 20 seconds. The API adds
+   `liveUrl` and `status: "broadcasting"` to the public profile and sends the
+   usual catalog event. If no report arrives for 60 seconds, the API treats the
+   radio as off air. Old and forged reports are ignored.
+5. The listener plays `liveUrl` directly, ahead of any saved `streamUrl`.
+   Listeners already playing switch over when a broadcast starts or ends.
+   Now-playing returns no song while a radio is live.
+
+`libs/live-protocol` signs tickets and status reports with the shared secret.
+It is server-only: the architecture check fails if browser code imports it.
+
+Limits: 3 broadcasts at once, one per radio, 50 listeners per broadcast, and 4
+hours per broadcast. A broadcast also ends after 15 seconds without audio or
+when the Studio tab closes. Listeners that fall too far behind are dropped.
+Listeners hear the audio a few seconds late. Run one broadcaster instance only.
+
+| Service     | Variable          | Value                                                                                      |
+| ----------- | ----------------- | ------------------------------------------------------------------------------------------ |
+| API         | `LIVE_SECRET`     | Random text, 32 characters or more. The same value on both services.                       |
+| API         | `BROADCASTER_URL` | The broadcaster's public HTTPS origin, for example `https://<broadcaster>.up.railway.app`. |
+| Broadcaster | `LIVE_SECRET`     | The same value as on the API.                                                              |
+| Broadcaster | `STUDIO_ORIGINS`  | Optional. Comma-separated Studio origins; default `https://studio.radialla.ge`.            |
+| Broadcaster | `API_URL`         | Optional. Default `https://radialla-web-production.up.railway.app`.                        |
+| Broadcaster | `FFMPEG_PATH`     | Optional. The Docker image already installs ffmpeg.                                        |
+
+Without `LIVE_SECRET` and `BROADCASTER_URL`, the API logs a warning. Going live then
+answers `503 liveUnavailable`, and everything else works as before. In local
+development both services default to a shared development secret, so
+`npm run dev:all` (API :3000, broadcaster :3100) works without settings. Local
+broadcasting needs `ffmpeg` on the `PATH`.
+
+To deploy the broadcaster on Railway:
+
+1. In the existing project, choose **Create → GitHub Repo** and pick this
+   repository again. This adds a second service. Leave its Root Directory empty,
+   because the image needs the root lock file.
+2. In the new service's settings, set the Railway config file to
+   `/broadcaster/railway.json`. Without this, the service reads the root
+   `railway.json` and builds the API instead. If that setting is not available,
+   add the variable `RAILWAY_DOCKERFILE_PATH=/broadcaster/Dockerfile`, set the
+   health check path to `/health`, and set the watch paths to `/broadcaster/**`,
+   `/libs/live-protocol/**` and `/package-lock.json`.
+3. Add the broadcaster variables, then generate a public domain under
+   **Networking**. It needs no volume.
+4. On the API service, set `LIVE_SECRET` and `BROADCASTER_URL`, then redeploy it.
+5. Check that `https://<broadcaster>/health` returns `{"status":"ok","live":0}`.
+   Then go live from Studio and open the radio on radialla.ge.
+
+The broadcaster uses almost no CPU while nobody is live. Each listener receives
+64 kbps, about 29 MB per hour of listening.
 
 ## Device pairing
 

@@ -87,6 +87,11 @@ export function createStudioRoutes(
       }
       if (req.method === 'POST' && path === '/api/studio/radios')
         return send({ radio: service.create(token, body) }, 201);
+      if (
+        req.method === 'POST' &&
+        /^\/api\/studio\/radios\/radialla-[a-f0-9-]{36}\/live-ticket$/.test(path)
+      )
+        return send(service.liveTicket(token, path.split('/').at(-2)));
       if (req.method === 'PUT' && /^\/api\/studio\/radios\/radialla-[a-f0-9-]{36}$/.test(path))
         return send({ radio: service.update(token, path.split('/').at(-1), body) });
       if (req.method === 'DELETE' && /^\/api\/studio\/radios\/radialla-[a-f0-9-]{36}$/.test(path)) {

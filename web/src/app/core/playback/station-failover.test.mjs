@@ -148,4 +148,8 @@ test('eligibility excludes unsafe URLs and unsupported HTTP relays', () => {
   // Studio radios relay their owner's HTTP stream by their prefixed ID.
   assert.equal(canPlayStation({ ...http, id: 'radialla-' + http.id }, true), true);
   assert.equal(canPlayStation({ ...http, id: 'radialla-test' }, true), false);
+  // A live Studio broadcast plays directly, even without the relay or a connected stream.
+  const live = { id: 'radialla-test', streamUrl: null, liveUrl: 'http://127.0.0.1:3100/live/x' };
+  assert.equal(canPlayStation(live, false), true);
+  assert.equal(canPlayStation({ ...live, liveUrl: 'https://u:p@live.example/x' }, true), false);
 });

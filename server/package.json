@@ -9,7 +9,8 @@
   "dependencies": {
     "ipaddr.js": "2.2.0",
     "ws": "8.22.1",
-    "@radialla/contracts": "*"
+    "@radialla/contracts": "*",
+    "@radialla/live-protocol": "*"
   },
   "nx": {
     "name": "server",

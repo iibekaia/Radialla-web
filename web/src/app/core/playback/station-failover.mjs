@@ -2,11 +2,13 @@ import { isStreamStationId } from '@radialla/contracts';
 
 export function canPlayStation(station, relayAvailable) {
   try {
-    const url = new URL(station.streamUrl);
+    // A live Studio broadcast plays straight from the broadcaster, never through the relay.
+    const url = new URL(station.liveUrl || station.streamUrl);
     if (url.username || url.password) return false;
     return (
       url.protocol === 'https:' ||
-      (url.protocol === 'http:' && relayAvailable && isStreamStationId(station.id))
+      (url.protocol === 'http:' &&
+        (Boolean(station.liveUrl) || (relayAvailable && isStreamStationId(station.id))))
     );
   } catch {
     return false;

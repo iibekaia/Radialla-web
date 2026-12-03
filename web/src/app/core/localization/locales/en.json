@@ -167,5 +167,6 @@
   "badgeEarned": "New badge unlocked!",
   "badgeEarnedMessage": "First radio listen from %@ — a new country in your radio passport.",
   "notBroadcasting": "Not broadcasting",
+  "liveNow": "On air now",
   "creatorStudio": "Create a radio"
 }

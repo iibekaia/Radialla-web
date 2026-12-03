@@ -4,7 +4,9 @@ COPY package*.json ./
 COPY web/package.json web/package.json
 COPY server/package.json server/package.json
 COPY studio/package.json studio/package.json
+COPY broadcaster/package.json broadcaster/package.json
 COPY libs/contracts/package.json libs/contracts/package.json
+COPY libs/live-protocol/package.json libs/live-protocol/package.json
 COPY libs/notifications/package.json libs/notifications/package.json
 RUN npm ci
 COPY web web
@@ -21,7 +23,9 @@ COPY package*.json ./
 COPY web/package.json web/package.json
 COPY server/package.json server/package.json
 COPY studio/package.json studio/package.json
+COPY broadcaster/package.json broadcaster/package.json
 COPY libs/contracts/package.json libs/contracts/package.json
+COPY libs/live-protocol/package.json libs/live-protocol/package.json
 COPY libs/notifications/package.json libs/notifications/package.json
 RUN npm ci --omit=dev --workspace server && npm cache clean --force
 COPY server server

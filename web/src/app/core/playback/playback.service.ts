@@ -131,17 +131,19 @@ export class PlaybackService implements OnDestroy {
 
   async play(station: Station) {
     this.select(station);
-    if (!station.streamUrl) {
+    const source = station.liveUrl || station.streamUrl;
+    if (!source) {
       this.message.set(station.status === 'not-broadcasting' ? 'notBroadcasting' : 'missingStream');
       return;
     }
     try {
-      const url = new URL(station.streamUrl);
+      const url = new URL(source);
       if (url.username || url.password || !['http:', 'https:'].includes(url.protocol)) {
         this.message.set('ამ სადგურის ბმული არასწორია');
         return;
       }
-      if (url.protocol === 'http:') {
+      // A live Studio broadcast comes straight from the broadcaster service.
+      if (url.protocol === 'http:' && !station.liveUrl) {
         const base = this.catalog.config().apiBaseUrl;
         if (!base || !isStreamStationId(station.id)) {
           this.message.set('serverRequired');

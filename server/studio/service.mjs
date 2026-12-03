@@ -41,7 +41,8 @@ function validRadio(data) {
   return result.data;
 }
 
-export function createStudioService(repository) {
+/** liveTicket: issues a broadcaster ticket for a radio, or is absent when live is not set up. */
+export function createStudioService(repository, { liveTicket } = {}) {
   const events = new EventEmitter();
   events.setMaxListeners(150);
   let hashing = 0;
@@ -137,7 +138,15 @@ export function createStudioService(repository) {
         throw new StudioError(404, 'radioNotFound');
       events.emit('change');
     },
-    publicStations: () => repository.radios().map(toPublicStation),
+    liveTicket(token, id) {
+      const user = requireUser(token);
+      if (!repository.owned(user.id).some((radio) => radio.id === id))
+        throw new StudioError(404, 'radioNotFound');
+      if (!liveTicket) throw new StudioError(503, 'liveUnavailable');
+      return liveTicket(id);
+    },
+    publicStations: (liveUrl = () => null) =>
+      repository.radios().map((radio) => toPublicStation(radio, liveUrl(radio.id))),
     /** The owner-set stream of a public Studio radio, for the relay and now-playing. */
     streamUrl: (id) => repository.radio(id)?.streamUrl || null,
     subscribe(listener) {

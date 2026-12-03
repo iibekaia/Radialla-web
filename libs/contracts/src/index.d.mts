@@ -16,12 +16,12 @@ export interface Radio extends RadioDraft {
 export interface User { id: string; email: string; }
 export interface PublicStation {
   id: string; name: string; country: string; countryCode: string; genre: string;
-  frequency: string; imageUrl: string | null; streamUrl: string | null;
+  frequency: string; imageUrl: string | null; streamUrl: string | null; liveUrl: string | null;
   latitude: number; longitude: number; status: RadioStatus; description: string; city: string;
 }
-export function radioStatus(radio: { streamUrl?: string | null }): RadioStatus;
+export function radioStatus(radio: { streamUrl?: string | null; liveUrl?: string | null }): RadioStatus;
 export function isStreamStationId(id: unknown): id is string;
 export function streamUrlError(value: string): StreamUrlError | null;
 export function validEmail(value: unknown): boolean;
 export function validateRadio(value: unknown): { ok: true; data: RadioDraft } | { ok: false; errors: Record<string, string> };
-export function toPublicStation(radio: Radio): PublicStation;
+export function toPublicStation(radio: Radio, liveUrl?: string | null): PublicStation;

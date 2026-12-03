@@ -26,3 +26,14 @@ test('a changed stream restarts running audio and a disconnected one stops it', 
   assert.equal(followCommunityStation(active, moved, false).action, 'none');
   assert.equal(followCommunityStation(active, silent, false).station.streamUrl, null);
 });
+
+test('going live or off air switches running playback between sources', () => {
+  const live = { ...active, liveUrl: 'https://live.example/live/radialla-a' };
+  assert.equal(followCommunityStation(active, live, true).action, 'restart');
+  assert.equal(followCommunityStation(live, { ...live, liveUrl: null }, true).action, 'restart');
+  const onlyLive = { ...live, streamUrl: null };
+  assert.equal(
+    followCommunityStation(onlyLive, { ...onlyLive, liveUrl: null }, true).action,
+    'stop',
+  );
+});

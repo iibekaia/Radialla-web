@@ -110,6 +110,20 @@
   .card-action {
     @apply grid size-10 place-items-center rounded-lg transition-colors disabled:opacity-40;
   }
+  .live-button {
+    @apply grid size-36 place-items-center rounded-full bg-orange-600 text-white shadow-[0_12px_32px_-12px_#e85220] transition-[background-color,transform] hover:bg-orange-700 active:scale-95 disabled:opacity-60;
+  }
+  .live-button.on-air {
+    @apply bg-red-600 shadow-[0_0_0_10px_#fee2e2] hover:bg-red-700;
+  }
+  .live-button svg {
+    @apply size-14 fill-none stroke-current stroke-[1.6];
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .live-dot {
+    @apply size-2.5 rounded-full bg-red-600 motion-safe:animate-pulse;
+  }
   .card-action svg {
     @apply size-5 fill-none stroke-current stroke-[1.7];
     stroke-linecap: round;

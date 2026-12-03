@@ -20,27 +20,33 @@ function render(imageUrl: string) {
 }
 
 describe('radio card', () => {
-  it('offers view, edit and delete as named icon actions', () => {
+  it('offers going live, view, edit and delete as named icon actions', () => {
     const fixture = render('');
     const actions = [...fixture.nativeElement.querySelectorAll('.card-action')] as HTMLElement[];
     expect(actions.map((action) => action.getAttribute('aria-label'))).toEqual([
+      'Anime FM — ეთერში გასვლა',
       'Anime FM — ნახვა Radialla-ზე',
       'Anime FM — რედაქტირება',
       'Anime FM — წაშლა',
     ]);
     expect(actions.map((action) => action.title)).toEqual([
+      'ეთერში გასვლა',
       'ნახვა Radialla-ზე',
       'რედაქტირება',
       'წაშლა',
     ]);
     expect(actions.every((action) => action.textContent?.trim() === '')).toBe(true);
-    expect((actions[0] as HTMLAnchorElement).href).toContain('station=radialla-one');
+    expect((actions[1] as HTMLAnchorElement).href).toContain('station=radialla-one');
+    const goLive = vi.fn();
     const edit = vi.fn();
     const remove = vi.fn();
+    fixture.componentInstance.goLive.subscribe(goLive);
     fixture.componentInstance.edit.subscribe(edit);
     fixture.componentInstance.remove.subscribe(remove);
-    actions[1].click();
+    actions[0].click();
     actions[2].click();
+    actions[3].click();
+    expect(goLive).toHaveBeenCalledWith(expect.objectContaining({ id: 'radialla-one' }));
     expect(edit).toHaveBeenCalledWith(expect.objectContaining({ id: 'radialla-one' }));
     expect(remove).toHaveBeenCalledWith(expect.objectContaining({ id: 'radialla-one' }));
   });

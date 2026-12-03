@@ -20,3 +20,12 @@ test('a Studio radio without a usable stream stays listed but not broadcasting',
     assert.equal(result.name, 'My Radio');
   }
 });
+
+test('a Studio radio broadcasting live from Studio carries its live stream', () => {
+  const liveUrl = 'https://live.radialla.test/live/radialla-test';
+  const result = communityStation({ ...station, liveUrl });
+  assert.equal(result.liveUrl, liveUrl);
+  assert.equal(result.status, 'broadcasting');
+  assert.equal(communityStation({ ...station, liveUrl: 'javascript:x' }).liveUrl, null);
+  assert.equal(communityStation(station).liveUrl, null);
+});
