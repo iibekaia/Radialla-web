@@ -7,28 +7,39 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { StudioStore } from '../../core/studio-store.service';
 import { LiveBroadcast } from '../../core/live/live-broadcast.service';
 import { Microphone } from '../../core/live/microphone';
+import { LeaveWarning } from '../../core/routing/leave.guard';
+
+const LEAVE_WARNING = 'ეთერი მიმდინარეობს და გვერდის დატოვება მას დაასრულებს. დავტოვო გვერდი?';
 
 @Component({
   selector: 'studio-live-page',
+  imports: [RouterLink],
   templateUrl: './live-page.component.html',
   providers: [LiveBroadcast, Microphone],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:beforeunload)': 'confirmLeave($event)' },
 })
-export class LivePageComponent {
+export class LivePageComponent implements LeaveWarning {
   /** Bound from /radios/:id/live. */
   readonly id = input.required<string>();
   readonly store = inject(StudioStore);
   readonly live = inject(LiveBroadcast);
-  private readonly router = inject(Router);
   private readonly now = signal(Date.now());
   readonly radio = computed(() => this.store.radios().find((r) => r.id === this.id()) ?? null);
+  /** A logo that fails to load falls back to the name's first letter. */
+  readonly failedLogo = signal('');
+  readonly logo = computed(() => {
+    const url = this.radio()?.imageUrl;
+    return url && url !== this.failedLogo() ? url : '';
+  });
   readonly onAir = computed(() => this.live.state() === 'live');
   readonly busy = computed(() => this.live.state() === 'starting');
+  /** The level meter's bars, lit from the left as the voice gets louder. */
+  readonly segments = [...Array(12).keys()];
   readonly elapsed = computed(() => {
     const started = this.live.startedAt();
     const seconds = started ? Math.max(0, Math.floor((this.now() - started) / 1000)) : 0;
@@ -51,11 +62,12 @@ export class LivePageComponent {
     else void this.live.start(this.id());
   }
 
-  back() {
-    void this.router.navigateByUrl('/radios');
+  /** Leaving ends the broadcast; signing out leaves without asking, as nothing is left to keep. */
+  leaveWarning() {
+    return this.onAir() && this.store.user() ? LEAVE_WARNING : null;
   }
 
-  /** Leaving the page ends the broadcast, so the browser asks first while on air. */
+  /** Closing the tab ends the broadcast too, so the browser asks first while on air. */
   confirmLeave(event: BeforeUnloadEvent) {
     if (this.onAir()) event.preventDefault();
   }

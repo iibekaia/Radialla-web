@@ -110,19 +110,130 @@
   .card-action {
     @apply grid size-10 place-items-center rounded-lg transition-colors disabled:opacity-40;
   }
-  .live-button {
-    @apply grid size-36 place-items-center rounded-full bg-orange-600 text-white shadow-[0_12px_32px_-12px_#e85220] transition-[background-color,transform] hover:bg-orange-700 active:scale-95 disabled:opacity-60;
-  }
-  .live-button.on-air {
-    @apply bg-red-600 shadow-[0_0_0_10px_#fee2e2] hover:bg-red-700;
-  }
-  .live-button svg {
-    @apply size-14 fill-none stroke-current stroke-[1.6];
+  .stroke-icon {
+    @apply fill-none stroke-current stroke-[1.8];
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .live-dot {
-    @apply size-2.5 rounded-full bg-red-600 motion-safe:animate-pulse;
+  .back-link {
+    @apply inline-flex min-h-10 items-center gap-2 rounded-full border border-stone-200 bg-white py-2 pr-4 pl-3 text-sm font-medium text-stone-600 shadow-[0_1px_2px_#1717170a] transition-colors hover:border-stone-300 hover:text-stone-950 disabled:hover:border-stone-200 disabled:hover:text-stone-600;
+  }
+  .back-link svg {
+    @apply size-4 transition-transform;
+  }
+  .back-link:not(:disabled):hover svg {
+    @apply -translate-x-0.5;
+  }
+  .nav-item svg {
+    @apply size-5 shrink-0;
+  }
+  .radio-logo {
+    @apply grid shrink-0 place-items-center overflow-hidden rounded-2xl border border-stone-200/80 bg-white font-bold text-orange-600 shadow-sm;
+  }
+
+  /* Live studio: a dark console whose glow and halo follow the broadcast and the voice. */
+  .live-stage {
+    @apply relative isolate flex flex-col items-center overflow-hidden rounded-3xl bg-[#15110f] px-4 pt-4 pb-5 text-center text-white shadow-[0_24px_48px_-24px_#1c0f0a99] sm:px-8 sm:pt-5 sm:pb-8;
+  }
+  .live-stage::before {
+    @apply absolute inset-x-[5%] -top-1/4 bottom-1/3 -z-10 transition-[background] duration-700;
+    content: '';
+    background: radial-gradient(closest-side, #e8522038, transparent);
+  }
+  .live-stage.on-air::before {
+    background: radial-gradient(closest-side, #ef44444d, transparent);
+  }
+  .live-stage::after {
+    @apply absolute inset-0 -z-10;
+    content: '';
+    background-image: radial-gradient(#ffffff17 1px, transparent 1px);
+    background-size: 20px 20px;
+    mask-image: radial-gradient(ellipse 60% 55% at 50% 40%, #000, transparent);
+  }
+  .on-air-sign {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 text-xs font-semibold tracking-wider text-white/35 transition-all duration-500;
+  }
+  .on-air-sign::before {
+    @apply size-2 rounded-full bg-white/25;
+    content: '';
+  }
+  .live-stage.on-air .on-air-sign {
+    @apply border-red-400/50 bg-red-600 text-white shadow-[0_0_28px_-4px_#ef4444];
+  }
+  .live-stage.on-air .on-air-sign::before {
+    @apply bg-white motion-safe:animate-pulse;
+  }
+  .stage-link {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/20;
+  }
+  .live-orb {
+    --level: 0;
+    @apply mt-2 grid size-64 place-items-center sm:size-72;
+  }
+  .live-orb > * {
+    grid-area: 1 / 1;
+  }
+  .live-halo {
+    @apply size-full rounded-full;
+    background: radial-gradient(closest-side, #e8522066, #e8522000);
+    transform: scale(calc(0.6 + var(--level) * 0.5));
+    transition:
+      transform 90ms linear,
+      background 0.5s;
+  }
+  .live-stage.on-air .live-halo {
+    background: radial-gradient(closest-side, #ef444473, #ef444400);
+  }
+  .live-ring {
+    @apply size-48 rounded-full border border-white/10;
+  }
+  .live-ring.delayed {
+    @apply size-60 border-white/5;
+  }
+  .live-spinner {
+    @apply size-40 rounded-full border-2 border-transparent border-t-orange-300 motion-safe:animate-spin;
+  }
+  .live-button {
+    @apply relative grid size-36 place-items-center rounded-full bg-linear-to-b from-[#f36d3b] to-[#d6421a] text-white shadow-[inset_0_1px_0_#ffffff4d,0_18px_40px_-12px_#e85220cc] transition-transform duration-200 hover:scale-[1.03] active:scale-95 disabled:opacity-70 disabled:hover:scale-100;
+  }
+  .live-button.on-air {
+    @apply from-[#f04a4a] to-[#c51f1f] shadow-[inset_0_1px_0_#ffffff4d,0_18px_40px_-12px_#ef4444cc];
+  }
+  .live-stats {
+    @apply mt-6 grid w-full max-w-xl grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-sm;
+  }
+  .live-stats > div {
+    @apply min-w-0 px-2 py-3.5 sm:px-5;
+  }
+  .live-stats dt {
+    @apply truncate text-xs text-white/45;
+  }
+  .live-stats dd {
+    @apply mt-1.5 flex h-7 items-center justify-center text-lg font-semibold tabular-nums;
+  }
+  .live-meter {
+    @apply gap-[3px];
+  }
+  .live-meter i {
+    @apply h-4 w-1 rounded-full bg-white/15 transition-colors duration-75 sm:w-1.5;
+  }
+  .live-meter i.lit {
+    @apply bg-emerald-400;
+  }
+  .live-meter i:nth-child(n + 9).lit {
+    @apply bg-amber-300;
+  }
+  .live-meter i:nth-child(n + 11).lit {
+    @apply bg-red-400;
+  }
+  .live-tip {
+    @apply flex items-center gap-3 text-sm leading-6 text-stone-600;
+  }
+  .live-tip-icon {
+    @apply grid size-9 shrink-0 place-items-center rounded-xl bg-orange-50 text-orange-600;
+  }
+  .live-tip-icon svg {
+    @apply size-[18px];
   }
   .card-action svg {
     @apply size-5 fill-none stroke-current stroke-[1.7];
@@ -155,6 +266,28 @@
 .delete-dialog {
   width: calc(100% - 32px);
   margin: auto;
+}
+/* While off air, the rings ripple out from the button as an invitation to press it. */
+@keyframes live-ripple {
+  from {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-stage:not(.on-air) .live-ring {
+    animation: live-ripple 3.6s ease-out infinite;
+  }
+  .live-stage:not(.on-air) .live-ring.delayed {
+    animation-delay: 1.8s;
+  }
 }
 .delete-dialog::backdrop {
   background: #10121780;

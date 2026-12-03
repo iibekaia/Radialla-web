@@ -1,4 +1,5 @@
 import { Routes, UrlMatcher } from '@angular/router';
+import { confirmLeaveGuard } from './core/routing/leave.guard';
 import { signedInGuard, signedOutGuard } from './core/routing/session.guards';
 import { AuthPageComponent } from './features/auth/auth-page.component';
 import { LivePageComponent } from './features/live/live-page.component';
@@ -30,7 +31,12 @@ export const routes: Routes = [
         component: RadioEditorPageComponent,
         title: 'რადიოს რედაქტირება · Radialla Studio',
       },
-      { path: ':id/live', component: LivePageComponent, title: 'ეთერში გასვლა · Radialla Studio' },
+      {
+        path: ':id/live',
+        component: LivePageComponent,
+        canDeactivate: [confirmLeaveGuard],
+        title: 'ეთერში გასვლა · Radialla Studio',
+      },
     ],
   },
   { path: '**', redirectTo: 'radios' },

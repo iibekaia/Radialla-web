@@ -1,10 +1,12 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { User } from '@radialla/contracts';
 import { StudioStore } from '../../core/studio-store.service';
 import { LiveBroadcast, LiveState } from '../../core/live/live-broadcast.service';
 import { LivePageComponent } from './live-page.component';
 
-const radio = { id: 'radialla-one', name: 'Voice FM' };
+const radio = { id: 'radialla-one', name: 'Voice FM', imageUrl: '' };
 
 function setup(id = radio.id) {
   const live = {
@@ -16,11 +18,17 @@ function setup(id = radio.id) {
     start: vi.fn(),
     stop: vi.fn(),
   };
+  const user = signal<User | null>({ id: 'u1', email: 'voice@example.com' });
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       {
         provide: StudioStore,
-        useValue: { radios: signal([radio]), listenerBaseUrl: signal('https://radialla.test/') },
+        useValue: {
+          user,
+          radios: signal([radio]),
+          listenerBaseUrl: signal('https://radialla.test/'),
+        },
       },
     ],
   });
@@ -30,39 +38,49 @@ function setup(id = radio.id) {
   const fixture = TestBed.createComponent(LivePageComponent);
   fixture.componentRef.setInput('id', id);
   fixture.detectChanges();
-  const text = () => fixture.nativeElement.textContent as string;
-  return { fixture, live, text };
+  const element = fixture.nativeElement as HTMLElement;
+  const text = () => element.textContent as string;
+  return { fixture, element, live, user, text };
 }
 
 describe('live page', () => {
   it('starts and ends the broadcast from one microphone button', () => {
-    const { fixture, live, text } = setup();
+    const { fixture, element, live, text } = setup();
     expect(text()).toContain('Voice FM');
     expect(text()).toContain('მზად ხარ ეთერისთვის?');
-    const button = fixture.nativeElement.querySelector('.live-button') as HTMLButtonElement;
+    const button = element.querySelector('.live-button') as HTMLButtonElement;
     button.click();
     expect(live.start).toHaveBeenCalledWith('radialla-one');
     live.state.set('live');
     live.startedAt.set(Date.now());
     live.listeners.set(2);
+    live.level.set(0.5);
     fixture.detectChanges();
-    expect(text()).toContain('ეთერში · 00:00');
-    expect(text()).toContain('მსმენელი: 2');
+    expect(text()).toContain('ეთერში ხარ');
+    expect(element.querySelector('.live-stats')?.textContent).toMatch(/00:00.*2/s);
+    expect(element.querySelector('.live-stage')?.classList).toContain('on-air');
+    expect(element.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('50');
+    expect(element.querySelectorAll('.live-meter i.lit')).toHaveLength(6);
     expect(button.getAttribute('aria-pressed')).toBe('true');
-    const link = fixture.nativeElement.querySelector('a[target="_blank"]') as HTMLAnchorElement;
+    const link = element.querySelector('a[target="_blank"]') as HTMLAnchorElement;
     expect(link.href).toBe('https://radialla.test/?station=radialla-one');
     button.click();
     expect(live.stop).toHaveBeenCalled();
   });
 
+  it('leads back to my radios', () => {
+    const { element } = setup();
+    const back = element.querySelector('a.back-link') as HTMLAnchorElement;
+    expect(back.textContent).toContain('ჩემი რადიოები');
+    expect(back.getAttribute('href')).toBe('/radios');
+  });
+
   it('shows why the broadcast stopped', () => {
-    const { fixture, live } = setup();
+    const { fixture, live, element } = setup();
     live.state.set('error');
     live.error.set('ეთერი დასრულდა.');
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(
-      'ეთერი დასრულდა.',
-    );
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain('ეთერი დასრულდა.');
   });
 
   it('asks before the tab closes only while on air', () => {
@@ -78,8 +96,19 @@ describe('live page', () => {
     expect(leave()).toBe(true);
   });
 
-  it('explains a radio that is missing or someone else’s', () => {
-    const { text } = setup('radialla-other');
+  it('warns before leaving for another Studio page only while on air and signed in', () => {
+    const { fixture, live, user } = setup();
+    const page = fixture.componentInstance;
+    expect(page.leaveWarning()).toBeNull();
+    live.state.set('live');
+    expect(page.leaveWarning()).toContain('ეთერი მიმდინარეობს');
+    user.set(null);
+    expect(page.leaveWarning()).toBeNull();
+  });
+
+  it('explains a radio that is missing or someone else’s, with the way back', () => {
+    const { element, text } = setup('radialla-other');
     expect(text()).toContain('რადიო ვერ მოიძებნა');
+    expect(element.querySelector('a.back-link')?.getAttribute('href')).toBe('/radios');
   });
 });

@@ -6,12 +6,10 @@
   </section>
 } @else {
   <div class="mb-8">
-    <button
-      type="button"
-      class="mb-5 text-sm text-stone-500 hover:text-stone-950"
-      [disabled]="store.busy()"
-      (click)="back()"
-    >
+    <button type="button" class="back-link mb-6" [disabled]="store.busy()" (click)="back()">
+      <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
+        <path d="M19 12H5M11 18l-6-6 6-6" />
+      </svg>
       ჩემი რადიოები
     </button>
     <h1 class="text-3xl font-semibold tracking-tight">
