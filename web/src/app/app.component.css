@@ -9,6 +9,7 @@
   white-space: nowrap;
 }
 .explorer {
+  --explorer-header-top: 24px;
   position: relative;
   display: block;
   height: 100dvh;
@@ -27,7 +28,7 @@
 }
 .explorer > .explorer-header {
   position: absolute;
-  top: 24px;
+  top: var(--explorer-header-top);
   left: 24px;
   /* Keep header menus above the station panel and player stacking contexts. */
   z-index: 20;
@@ -73,8 +74,10 @@
   transform: rotate(180deg);
 }
 @media (max-width: 700px) {
+  .explorer {
+    --explorer-header-top: 16px;
+  }
   .explorer > .explorer-header {
-    top: 16px;
     left: 16px;
     width: min(340px, calc(100% - 32px));
     padding: 12px;
@@ -101,8 +104,10 @@
   }
 }
 @media (max-height: 550px) {
+  .explorer {
+    --explorer-header-top: 12px;
+  }
   .explorer > .explorer-header {
-    top: 12px;
     min-height: 64px;
   }
 }

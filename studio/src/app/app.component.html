@@ -1,45 +1,66 @@
-<div class="min-h-screen lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
-  <aside
-    class="flex flex-col border-b border-stone-200/80 bg-white px-5 py-5 lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-b-0 lg:px-6 lg:py-8"
-  >
-    <a href="/studio/" class="flex items-center gap-3 text-stone-950"
-      ><span class="brand-mark" aria-hidden="true"
-        ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-          <path d="M4 8h16v12H4zM4 8l14-5M7 12h5M7 16h2" />
-          <circle cx="17" cy="15" r="2" /></svg></span
-      ><span class="text-xl font-bold tracking-tight"
-        >Radialla<span
-          class="ml-2 rounded-md bg-stone-100 px-2 py-1 text-xs font-medium text-stone-600"
-          >STUDIO</span
-        ></span
-      ></a
+<div
+  [class]="
+    store.user() ? 'min-h-screen lg:grid lg:grid-cols-[240px_minmax(0,1fr)]' : 'min-h-screen'
+  "
+>
+  @if (store.user()) {
+    <aside
+      class="flex flex-col border-b border-stone-200/80 bg-white px-5 py-5 lg:sticky lg:top-0 lg:h-screen lg:border-r lg:border-b-0 lg:px-6 lg:py-8"
     >
-    <nav class="mt-7 flex gap-2 lg:mt-12 lg:flex-col" aria-label="მთავარი მენიუ">
-      <button type="button" class="nav-item active" (click)="creating.set(false)">
-        <span aria-hidden="true">◫</span> ჩემი რადიოები
-      </button>
-      <a href="/" class="nav-item"><span aria-hidden="true">◎</span> რადიოების მოსმენა</a>
-    </nav>
-    <div class="mt-auto hidden pt-10 lg:block">
-      <div class="rounded-2xl bg-stone-50 p-4">
-        <span class="eyebrow">შენი ხმა მნიშვნელოვანია</span>
-        <p class="mt-3 text-sm leading-7 text-stone-500">
-          შექმენი ადგილი შენი მუსიკისა და იდეებისთვის.
-        </p>
+      <a href="/studio/" class="flex items-center gap-3 text-stone-950"
+        ><span class="brand-mark" aria-hidden="true"
+          ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M4 8h16v12H4zM4 8l14-5M7 12h5M7 16h2" />
+            <circle cx="17" cy="15" r="2" /></svg></span
+        ><span class="text-xl font-bold tracking-tight"
+          >Radialla<span
+            class="ml-2 rounded-md bg-stone-100 px-2 py-1 text-xs font-medium text-stone-600"
+            >STUDIO</span
+          ></span
+        ></a
+      >
+      <nav class="mt-7 flex gap-2 lg:mt-12 lg:flex-col" aria-label="მთავარი მენიუ">
+        <button type="button" class="nav-item active" (click)="creating.set(false)">
+          <span aria-hidden="true">◫</span> ჩემი რადიოები
+        </button>
+        <a href="/" class="nav-item"><span aria-hidden="true">◎</span> რადიოების მოსმენა</a>
+      </nav>
+      <div class="mt-auto hidden pt-10 lg:block">
+        <div class="rounded-2xl bg-stone-50 p-4">
+          <span class="eyebrow">შენი ხმა მნიშვნელოვანია</span>
+          <p class="mt-3 text-sm leading-7 text-stone-500">
+            შექმენი ადგილი შენი მუსიკისა და იდეებისთვის.
+          </p>
+        </div>
+        <p class="mt-5 text-xs text-stone-400">© Radialla Studio</p>
       </div>
-      <p class="mt-5 text-xs text-stone-400">© Radialla Studio</p>
-    </div>
-  </aside>
+    </aside>
+  }
   <div class="min-w-0">
     <header
       class="flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-stone-200/80 bg-white/75 px-5 py-4 sm:px-9 lg:px-12"
     >
-      <span class="text-sm text-stone-500"
-        >შენი შემოქმედებითი სივრცე
-        <span class="ml-2 rounded-full border border-stone-200 px-2 py-0.5 text-xs"
-          >BETA</span
-        ></span
-      >
+      @if (store.user()) {
+        <span class="text-sm text-stone-500"
+          >შენი შემოქმედებითი სივრცე
+          <span class="ml-2 rounded-full border border-stone-200 px-2 py-0.5 text-xs"
+            >BETA</span
+          ></span
+        >
+      } @else {
+        <a href="/studio/" class="flex items-center gap-3 text-stone-950">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M4 8h16v12H4zM4 8l14-5M7 12h5M7 16h2" />
+              <circle cx="17" cy="15" r="2" />
+            </svg>
+          </span>
+          <span class="text-xl font-bold tracking-tight"
+            >Radialla <span class="ml-2 text-xs font-medium text-stone-500">STUDIO</span></span
+          >
+        </a>
+        <a href="/" class="text-sm text-stone-500 hover:text-stone-950">რადიოების მოსმენა</a>
+      }
       @if (store.user(); as user) {
         <div class="flex items-center gap-3">
           <span
@@ -78,17 +99,17 @@
       } @else if (!store.user()) {
         <div class="grid gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
           <section
-            class="intro-card relative overflow-hidden rounded-3xl bg-stone-950 p-7 text-white sm:p-10"
+            class="intro-card relative overflow-hidden rounded-3xl p-7 text-stone-900 sm:p-10"
           >
-            <span class="text-xs font-semibold tracking-[0.2em] text-orange-300"
+            <span class="text-xs font-semibold tracking-[0.2em] text-stone-500"
               >RAD I ALL A · CREATOR SPACE</span
             >
             <h1
               class="mt-9 max-w-lg text-4xl leading-tight font-semibold tracking-tight sm:text-5xl"
             >
-              შენი ხმა.<br /><span class="text-orange-400">შენი რადიო.</span>
+              შენი ხმა.<br /><span class="text-stone-600">შენი რადიო.</span>
             </h1>
-            <p class="mt-6 max-w-md text-base leading-8 text-stone-300">
+            <p class="mt-6 max-w-md text-base leading-8 text-stone-600">
               ყველა რადიო იდეით იწყება. შექმენი შენი პროფილი და დაიკავე ადგილი Radialla-ს რუკაზე.
             </p>
             <div class="waveform my-12" aria-hidden="true">
@@ -102,18 +123,18 @@
                 <i [style.height.%]="height"></i>
               }
             </div>
-            <div class="grid gap-5 border-t border-white/15 pt-7 sm:grid-cols-3">
+            <div class="grid gap-5 border-t border-stone-200 pt-7 sm:grid-cols-3">
               <div>
                 <strong class="text-sm">შექმენი პროფილი</strong>
-                <p class="mt-2 text-sm leading-6 text-stone-400">სახელი, ხასიათი და ამბავი.</p>
+                <p class="mt-2 text-sm leading-6 text-stone-500">სახელი, ხასიათი და ამბავი.</p>
               </div>
               <div>
                 <strong class="text-sm">გამოჩნდი რუკაზე</strong>
-                <p class="mt-2 text-sm leading-6 text-stone-400">შენი ადგილი რადიოებს შორის.</p>
+                <p class="mt-2 text-sm leading-6 text-stone-500">შენი ადგილი რადიოებს შორის.</p>
               </div>
               <div>
                 <strong class="text-sm">მოემზადე ეთერისთვის</strong>
-                <p class="mt-2 text-sm leading-6 text-stone-400">მაუწყებლობა შემდეგ ეტაპზე.</p>
+                <p class="mt-2 text-sm leading-6 text-stone-500">მაუწყებლობა შემდეგ ეტაპზე.</p>
               </div>
             </div>
           </section>

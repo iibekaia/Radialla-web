@@ -4,7 +4,7 @@
 .station-list {
   position: absolute;
   z-index: 10;
-  top: 110px;
+  top: calc(var(--explorer-header-top, 24px) + var(--explorer-header-height, 76px) + 16px);
   left: 24px;
   width: 400px;
   bottom: 126px;
@@ -129,7 +129,6 @@
 }
 @media (max-width: 700px) {
   .station-list {
-    top: 94px;
     left: 16px;
     width: min(340px, calc(100% - 88px));
     bottom: auto;
@@ -167,9 +166,6 @@
   .station-scroll {
     height: auto !important;
   }
-  .station-list {
-    top: 86px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   * {
@@ -179,7 +175,6 @@
 
 @media (max-width: 700px) {
   .station-list {
-    top: 154px;
     height: min(390px, calc(100dvh - 280px));
   }
 }

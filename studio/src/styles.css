@@ -12,6 +12,10 @@
     background: #f8f9fb;
     color: #202125;
     font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    font-style: normal;
+    font-variation-settings: 'wdth' 100;
+    font-synthesis: none;
   }
   button,
   input,
@@ -92,7 +96,8 @@
 }
 
 .intro-card {
-  background-image: radial-gradient(ellipse at 90% 0%, #b34a243d, transparent 65%);
+  background-color: #fff;
+  border: 1px solid #e7e5e4;
 }
 .waveform {
   height: 110px;
@@ -106,17 +111,10 @@
   flex: 1;
   max-width: 9px;
   border-radius: 9px;
-  background: linear-gradient(#ffb27d, #ed592b);
-  opacity: 0.85;
+  background: #d9b5a5;
 }
 .radio-art {
-  background-color: #fff1e7;
-  background-image: repeating-radial-gradient(
-    ellipse at 95% 30%,
-    transparent 0 17px,
-    #e8522010 18px 19px,
-    transparent 20px 36px
-  );
+  background-color: #f4f3f2;
 }
 .delete-dialog {
   width: calc(100% - 32px);

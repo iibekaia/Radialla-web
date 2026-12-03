@@ -1,6 +1,14 @@
 import { BadgeNotificationComponent } from './features/passport/badge-notification.component';
 import { IdlePromptComponent } from './features/player/idle-prompt.component';
-import { Component, inject } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ExplorerService } from './features/explorer/explorer.service';
 import { StationMapComponent } from './features/map/station-map.component';
 import { StationPanelComponent } from './features/stations/station-panel.component';
@@ -27,7 +35,21 @@ import { AnalyticsSettingsButtonComponent } from './features/privacy/analytics-s
   styleUrl: './app.component.css',
 })
 export class AppComponent {
+  readonly headerHeight = signal<number | null>(null);
+  private readonly header = viewChild.required<ElementRef<HTMLElement>>('header');
   readonly vm = inject(ExplorerService);
   /** Started here so Clarity loads as soon as stored consent allows it. */
   readonly analytics = inject(AnalyticsConsentService);
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const element = this.header().nativeElement;
+      const measure = () =>
+        this.headerHeight.set(Math.ceil(element.getBoundingClientRect().height));
+      measure();
+      const observer = new ResizeObserver(measure);
+      observer.observe(element);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
 }
