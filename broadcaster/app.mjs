@@ -12,7 +12,10 @@ export function createBroadcaster({ sessions, secret, origins, ingest = {} }) {
     };
     if (req.method !== 'GET') return json(405, { error: 'Method not allowed' });
     const path = new URL(req.url, 'http://localhost').pathname;
-    if (path === '/health') return json(200, { status: 'ok', live: sessions.live().length });
+    // Also answer the API's health path: Railway may apply the repository's root
+    // railway.json health check (/api/health) to every service built from it.
+    if (path === '/health' || path === '/api/health')
+      return json(200, { status: 'ok', live: sessions.live().length });
     const station = /^\/live\/(radialla-[0-9a-f-]{36})$/i.exec(path)?.[1];
     if (!station) return json(404, { error: 'Not found' });
     const result = sessions.listen(station, res);

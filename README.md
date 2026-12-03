@@ -71,7 +71,8 @@ Run `npm run hooks:install` once per clone. It points git at the versioned `.git
 ## Railway deployment
 
 The root `railway.json` uses the existing multi-stage Dockerfile and checks
-`/api/health` before routing traffic to a deployment. The server already listens
+`/api/health` before routing traffic to a deployment. Without a
+`RADIALLA_SERVICE` variable, the Dockerfile builds the API image. The server already listens
 on `0.0.0.0` and Railway's injected `PORT`. Deploy from the repository root,
 not the `server` or `web` workspace directory.
 
@@ -157,14 +158,17 @@ To deploy the broadcaster on Railway:
 1. In the existing project, choose **Create → GitHub Repo** and pick this
    repository again. This adds a second service. Leave its Root Directory empty,
    because the image needs the root lock file.
-2. New services cannot use a config file, so configure this one in its
-   settings. Add the variables `RAILWAY_DOCKERFILE_PATH=/broadcaster/Dockerfile`
-   and `PORT=3100`, plus the broadcaster variables above. Without the Dockerfile
-   path, Railway builds the root `Dockerfile`, which is the API. Set the health
-   check path to `/health`. Optionally set the watch paths to `/broadcaster/**`,
-   `/libs/live-protocol/**` and `/package-lock.json`.
+2. Add the variables `RADIALLA_SERVICE=broadcaster` and `PORT=3100`, plus the
+   broadcaster variables above. Both services build the root `Dockerfile`.
+   `RADIALLA_SERVICE` picks its final stage: `api` (the default) or
+   `broadcaster`, which installs ffmpeg and skips the Angular build. Railway
+   ignored `RAILWAY_DOCKERFILE_PATH` for this repository and kept building the
+   root `Dockerfile`, so do not use it. The broadcaster answers both `/health`
+   and `/api/health`, so the root `railway.json` health check passes if Railway
+   applies it to this service too.
 3. Deploy, then generate a public domain for port 3100 under **Networking**. It
-   needs no volume.
+   needs no volume. The build log should show `apt-get install` for ffmpeg and
+   no `npm run build`.
 4. On the API service, set `LIVE_SECRET` and `BROADCASTER_URL`, then redeploy it.
 5. Check that `https://<broadcaster>/health` returns `{"status":"ok","live":0}`.
    Then go live from Studio and open the radio on radialla.ge.
