@@ -19,6 +19,16 @@
       @for (country of vm.countries(); track country.code) {
         <ng-option [value]="country.code">{{ country.label }}</ng-option>
       }
+      <!-- The list shows each country's station count; search and the chosen value use the name. -->
+      <ng-template ng-option-tmp let-code="item">
+        @let country = options().get(code);
+        <span class="country-option"
+          >{{ country?.label ?? vm.i18n.t('allCountries') }}
+          @if (country?.count; as count) {
+            <span class="country-option-count">{{ vm.i18n.number(count) }}</span>
+          }
+        </span>
+      </ng-template>
     </ng-select>
   </div>
   <app-station-actions />

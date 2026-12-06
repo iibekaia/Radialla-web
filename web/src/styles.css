@@ -523,6 +523,17 @@ app-settings-controls.map-settings .language-select.ng-select .ng-select-contain
   padding: 10px 12px;
   font-size: 12px;
 }
+.country-select .country-option {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.country-select .country-option-count {
+  font-size: 10px;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
 .country-select .ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-marked,
 .country-select .ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-selected,
 .country-select

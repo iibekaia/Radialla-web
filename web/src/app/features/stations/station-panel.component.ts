@@ -2,7 +2,11 @@ import { LoadingSpinnerComponent } from '../../shared/ui/loading-spinner.compone
 import { StationActionsComponent } from './station-actions.component';
 import { CountryBrowserComponent } from './country-browser.component';
 import { FormsModule } from '@angular/forms';
-import { NgSelectComponent, NgOptionComponent } from '@ng-select/ng-select';
+import {
+  NgSelectComponent,
+  NgOptionComponent,
+  NgOptionTemplateDirective,
+} from '@ng-select/ng-select';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { COUNTRIES } from '../../shared/data/countries';
 import { ExplorerService } from '../explorer/explorer.service';
@@ -22,6 +26,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
     FormsModule,
     NgSelectComponent,
     NgOptionComponent,
+    NgOptionTemplateDirective,
   ],
   templateUrl: './station-panel.component.html',
   styleUrl: './station-panel.component.css',
@@ -30,6 +35,15 @@ export class StationPanelComponent {
   readonly vm = inject(ExplorerService);
   readonly route = inject(PageRouteService);
   readonly displayLimit = signal(100);
+  /** Each country's name and station count (0 until Radio Browser's counts arrive) for the menu. */
+  readonly options = computed(() => {
+    const counts = new Map(this.vm.catalog.index().countries.map((c) => [c.code, c.count]));
+    return new Map(
+      this.vm
+        .countries()
+        .map((c) => [c.code, { label: c.label, count: Math.max(counts.get(c.code) ?? 0, 0) }]),
+    );
+  });
   /** With a country chosen, the list's heading names it; on a country page it is the H1. */
   readonly countryHeading = computed(() => {
     const country = COUNTRIES.find((c) => c.code === this.vm.selectedCountry());
