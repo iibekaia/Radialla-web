@@ -5,7 +5,7 @@
  * such an address names and keeps a language page's address in step with the chosen country.
  * The root page has no country pages.
  */
-import { languageFromPath, languagePath } from '../localization/localization.mjs';
+import { LANGUAGES, languageFromPath, languagePath } from '../localization/localization.mjs';
 
 export const COUNTRY_SEGMENT = 'radio';
 
@@ -58,4 +58,33 @@ export function countryAddress(pathname, basePath, country) {
   const language = languageFromPath(pathname, basePath);
   if (!language) return null;
   return countryPagePath(basePath, language, country) || languagePath(basePath, language);
+}
+
+/**
+ * The canonical address and language versions of a language or country page, as the build
+ * writes them (web/scripts/seo-pages.mjs), for an address the app moved to: each language's
+ * version, with the root (for language pages) or English (for country pages) as x-default.
+ * Null for any other address (the root, station pages), whose built tags stay.
+ */
+export function pageLinks(site, pathname, basePath, countries) {
+  const language = languageFromPath(pathname, basePath);
+  if (!language) return null;
+  const version = (path, hreflang) => ({ hreflang, href: site + path });
+  if (pathname === languagePath(basePath, language))
+    return {
+      canonical: site + pathname,
+      alternates: [
+        version(languagePath(basePath, null), 'x-default'),
+        ...LANGUAGES.map(({ id }) => version(languagePath(basePath, id), id)),
+      ],
+    };
+  const country = countries.find((c) => c.code === countryFromPath(pathname, basePath, countries));
+  if (!country || pathname !== countryPagePath(basePath, language, country)) return null;
+  return {
+    canonical: site + pathname,
+    alternates: [
+      version(countryPagePath(basePath, 'en', country), 'x-default'),
+      ...LANGUAGES.map(({ id }) => version(countryPagePath(basePath, id, country), id)),
+    ],
+  };
 }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { LANGUAGES } from '../src/app/core/localization/localization.mjs';
+import { pageLinks } from '../src/app/core/routing/country-page.mjs';
 import { readCountryNames } from './country-names.mjs';
 import {
   PREVIEW_IMAGE,
@@ -700,4 +701,17 @@ test('the 404 page is not indexed, links every language and country, and keeps t
       .map((p) => p.path)
       .sort(),
   );
+});
+
+test('the app moves to the same canonical address and versions the build wrote', () => {
+  for (const page of withCountries.filter((p) => p.path)) {
+    assert.deepEqual(
+      pageLinks(site, `/${page.path}`, '/', allCountries),
+      {
+        canonical: page.url,
+        alternates: page.alternates.map((p) => ({ hreflang: p.hreflang, href: p.url })),
+      },
+      page.path,
+    );
+  }
 });

@@ -15,6 +15,7 @@ import { StationPanelComponent } from './features/stations/station-panel.compone
 import { MiniPlayerComponent } from './features/player/mini-player.component';
 import { IconComponent } from './shared/ui/icon.component';
 import { AnalyticsConsentService } from './core/privacy/analytics-consent.service';
+import { PageRouteService } from './core/routing/page-route.service';
 import { PrivacyBannerComponent } from './features/privacy/privacy-banner.component';
 import { AnalyticsSettingsButtonComponent } from './features/privacy/analytics-settings-button.component';
 
@@ -38,6 +39,7 @@ export class AppComponent {
   readonly headerHeight = signal<number | null>(null);
   private readonly header = viewChild.required<ElementRef<HTMLElement>>('header');
   readonly vm = inject(ExplorerService);
+  readonly route = inject(PageRouteService);
   /** Started here so Clarity loads as soon as stored consent allows it. */
   readonly analytics = inject(AnalyticsConsentService);
   constructor() {

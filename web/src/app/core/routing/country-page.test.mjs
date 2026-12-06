@@ -7,6 +7,7 @@ import {
   countryFromPath,
   countryPagePath,
   countrySlug,
+  pageLinks,
   stationPagePath,
 } from './country-page.mjs';
 
@@ -82,4 +83,30 @@ test('a chosen country moves a language page to its country page and back', () =
   assert.equal(countryAddress('/en/radio/georgia/', '/', null), '/en/');
   // The root page keeps its address: it has no country pages.
   assert.equal(countryAddress('/', '/', georgia), null);
+});
+
+test('language and country pages list the same versions the build writes', () => {
+  const site = 'https://radialla.ge';
+  const country = pageLinks(site, '/ka/radio/georgia/', '/', countries);
+  assert.equal(country.canonical, 'https://radialla.ge/ka/radio/georgia/');
+  assert.deepEqual(country.alternates.slice(0, 3), [
+    { hreflang: 'x-default', href: 'https://radialla.ge/en/radio/georgia/' },
+    { hreflang: 'en', href: 'https://radialla.ge/en/radio/georgia/' },
+    { hreflang: 'ka', href: 'https://radialla.ge/ka/radio/georgia/' },
+  ]);
+  assert.equal(country.alternates.length, LANGUAGES.length + 1);
+  assert.ok(
+    country.alternates.some((a) => a.href === 'https://radialla.ge/zh-hans/radio/georgia/'),
+  );
+  const home = pageLinks(site, '/ru/', '/', countries);
+  assert.equal(home.canonical, 'https://radialla.ge/ru/');
+  assert.deepEqual(home.alternates[0], { hreflang: 'x-default', href: 'https://radialla.ge/' });
+  assert.deepEqual(home.alternates[5], {
+    hreflang: 'zh-Hans',
+    href: 'https://radialla.ge/zh-hans/',
+  });
+  // Below a base path, and nothing for addresses that are not language or country pages.
+  assert.equal(pageLinks(site, '/app/en/', '/app/', countries).alternates[0].href, `${site}/app/`);
+  for (const path of ['/', '/en/radio/georgia/hereti-fm-9616a5b2/', '/en/radio/narnia/', '/de/'])
+    assert.equal(pageLinks(site, path, '/', countries), null, path);
 });

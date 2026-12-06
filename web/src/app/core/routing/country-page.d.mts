@@ -21,3 +21,13 @@ export function countryAddress(
   basePath: string,
   country: { name: string } | null | undefined,
 ): string | null;
+export interface PageLinks {
+  canonical: string;
+  alternates: { hreflang: string; href: string }[];
+}
+export function pageLinks(
+  site: string,
+  pathname: string,
+  basePath: string,
+  countries: ReadonlyArray<{ code: string; name: string }>,
+): PageLinks | null;

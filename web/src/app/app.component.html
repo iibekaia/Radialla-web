@@ -3,7 +3,12 @@
     <div class="brand">
       <img src="radio-logo-128.png" alt="" width="40" height="40" />
       <div>
-        <h1>Radialla</h1>
+        <!-- On a country or station page, the list or the player names the page's topic instead. -->
+        @if (route.topic() === 'site') {
+          <h1 class="brand-name">Radialla</h1>
+        } @else {
+          <p class="brand-name">Radialla</p>
+        }
         <p class="brand-caption">{{ vm.i18n.t('tagline') }}</p>
       </div>
     </div>

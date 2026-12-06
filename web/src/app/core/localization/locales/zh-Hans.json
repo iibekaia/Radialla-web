@@ -177,5 +177,6 @@
   "seoStationsIn": "热门电台：%@",
   "seoStationWebsite": "电台官网",
   "seoNotFoundTitle": "找不到页面",
-  "seoNotFoundDescription": "此地址没有页面，或页面已移动。请选择语言或国家，收听在线直播电台。"
+  "seoNotFoundDescription": "此地址没有页面，或页面已移动。请选择语言或国家，收听在线直播电台。",
+  "stationsInCountry": "%@的电台"
 }

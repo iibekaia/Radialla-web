@@ -85,7 +85,7 @@ p {
 .brand img {
   border-radius: 12px;
 }
-.brand h1 {
+.brand-name {
   font-size: 23px;
   font-weight: 700;
   letter-spacing: -0.5px;
@@ -113,7 +113,7 @@ p {
   justify-content: space-between;
   gap: 12px;
 }
-.list-heading h2 {
+.list-heading :is(h1, h2) {
   font-size: 17px;
   font-weight: 650;
 }
@@ -162,7 +162,7 @@ p {
   gap: 5px;
   min-width: 0;
 }
-.station-info strong {
+.station-info :is(strong, h1) {
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
@@ -313,10 +313,10 @@ p {
   .station-detail {
     font-size: 11px;
   }
-  .station-info strong {
+  .station-info :is(strong, h1) {
     font-size: 13px;
   }
-  .list-heading h2 {
+  .list-heading :is(h1, h2) {
     font-size: 15px;
   }
 }

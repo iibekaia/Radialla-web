@@ -1,0 +1,15 @@
+@if (countries().length) {
+  <details class="country-browser">
+    <summary>{{ vm.i18n.t('seoCountries') }}</summary>
+    <ul>
+      @for (country of countries(); track country.code) {
+        <li>
+          <a [attr.href]="country.href" (click)="choose($event, country.code)"
+            >{{ country.label }}
+            <span class="country-count">{{ vm.i18n.number(country.count) }}</span></a
+          >
+        </li>
+      }
+    </ul>
+  </details>
+}

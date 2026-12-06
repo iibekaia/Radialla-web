@@ -23,7 +23,15 @@
   </div>
   <app-station-actions />
   <div class="list-heading">
-    <h2>{{ vm.i18n.t('სადგურები ამ არეში') }}</h2>
+    @if (countryHeading(); as heading) {
+      @if (route.topic() === 'country') {
+        <h1>{{ heading }}</h1>
+      } @else {
+        <h2>{{ heading }}</h2>
+      }
+    } @else {
+      <h2>{{ vm.i18n.t('სადგურები ამ არეში') }}</h2>
+    }
     <span class="count">{{ vm.i18n.t('%@ სადგური', vm.visible().length) }}</span>
   </div>
   <p class="catalog-status" role="status">
@@ -76,6 +84,7 @@
         {{ vm.i18n.t('more') }}
       </button>
     }
+    <app-country-browser />
   </div>
   @if (vm.favorites.notice()) {
     <p role="status" class="catalog-status">{{ vm.i18n.t(vm.favorites.notice()) }}</p>

@@ -156,7 +156,7 @@
   height: 48px;
   border-radius: 12px;
 }
-.mini-player .station-info strong {
+.mini-player .station-info :is(strong, h1) {
   font-size: 14px;
 }
 .mini-player .playback-status {
@@ -203,7 +203,7 @@
     width: 40px;
     height: 40px;
   }
-  .mini-player .station-info strong {
+  .mini-player .station-info :is(strong, h1) {
     font-size: 12px;
   }
   .mini-player .playback-status {
@@ -223,7 +223,7 @@
     width: 30px;
     padding: 7px;
   }
-  .mini-player .station-info strong {
+  .mini-player .station-info :is(strong, h1) {
     font-size: 11px;
   }
   .mini-player .playback-status {
@@ -401,7 +401,7 @@
   justify-content: center;
   gap: 8px;
 }
-.mini-player.is-floating .station-info strong {
+.mini-player.is-floating .station-info :is(strong, h1) {
   font-size: 15px;
 }
 .mini-player.is-floating .track-text {

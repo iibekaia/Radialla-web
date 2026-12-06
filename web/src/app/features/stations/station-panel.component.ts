@@ -1,9 +1,12 @@
 import { LoadingSpinnerComponent } from '../../shared/ui/loading-spinner.component';
 import { StationActionsComponent } from './station-actions.component';
+import { CountryBrowserComponent } from './country-browser.component';
 import { FormsModule } from '@angular/forms';
 import { NgSelectComponent, NgOptionComponent } from '@ng-select/ng-select';
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { COUNTRIES } from '../../shared/data/countries';
 import { ExplorerService } from '../explorer/explorer.service';
+import { PageRouteService } from '../../core/routing/page-route.service';
 import { StationImageComponent } from '../../shared/ui/station-image.component';
 import { IconComponent } from '../../shared/ui/icon.component';
 
@@ -13,6 +16,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
   imports: [
     LoadingSpinnerComponent,
     StationActionsComponent,
+    CountryBrowserComponent,
     StationImageComponent,
     IconComponent,
     FormsModule,
@@ -24,7 +28,15 @@ import { IconComponent } from '../../shared/ui/icon.component';
 })
 export class StationPanelComponent {
   readonly vm = inject(ExplorerService);
+  readonly route = inject(PageRouteService);
   readonly displayLimit = signal(100);
+  /** With a country chosen, the list's heading names it; on a country page it is the H1. */
+  readonly countryHeading = computed(() => {
+    const country = COUNTRIES.find((c) => c.code === this.vm.selectedCountry());
+    return country
+      ? this.vm.i18n.t('stationsInCountry', this.vm.i18n.country(country.name, country.code))
+      : '';
+  });
   constructor() {
     effect(() => {
       this.vm.area();

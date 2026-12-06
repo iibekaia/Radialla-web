@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ExplorerService } from '../explorer/explorer.service';
+import { PageRouteService } from '../../core/routing/page-route.service';
 import { StationImageComponent } from '../../shared/ui/station-image.component';
 import { IconComponent } from '../../shared/ui/icon.component';
 import { PictureInPictureController } from './picture-in-picture-controller';
@@ -36,6 +37,12 @@ const SHARE_STATUS_MS = 3000;
 })
 export class MiniPlayerComponent implements AfterViewInit, OnDestroy {
   readonly vm = inject(ExplorerService);
+  private readonly route = inject(PageRouteService);
+  /** On a station page, the playing station's name is the page's main heading. */
+  readonly stationHeading = computed(() => {
+    const station = this.vm.selected();
+    return !!station && station.id === this.route.pageStation();
+  });
   private readonly media: MediaSessionController;
   private readonly mediaState = computed(() => {
     const station = this.vm.selected() ?? null;

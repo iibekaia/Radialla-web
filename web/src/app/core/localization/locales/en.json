@@ -177,5 +177,6 @@
   "seoStationsIn": "Popular stations: %@",
   "seoStationWebsite": "Station website",
   "seoNotFoundTitle": "Page not found",
-  "seoNotFoundDescription": "There is no page at this address, or it has moved. Choose a language or a country to listen to live radio."
+  "seoNotFoundDescription": "There is no page at this address, or it has moved. Choose a language or a country to listen to live radio.",
+  "stationsInCountry": "%@ radio stations"
 }

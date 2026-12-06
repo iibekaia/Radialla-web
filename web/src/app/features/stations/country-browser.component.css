@@ -1,0 +1,42 @@
+.country-browser {
+  margin: 6px 0 2px;
+  font-size: 12px;
+}
+.country-browser summary {
+  cursor: pointer;
+  padding: 10px 6px;
+  border-radius: 12px;
+  color: var(--secondary);
+  font-weight: 600;
+}
+.country-browser summary:hover,
+.country-browser summary:focus-visible {
+  color: var(--text);
+}
+.country-browser ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 6px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.country-browser a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--text);
+  text-decoration: none;
+}
+.country-browser a:hover,
+.country-browser a:focus-visible {
+  background: #f15a221a;
+  color: var(--accent);
+}
+.country-count {
+  font-size: 10px;
+  color: var(--secondary);
+}
