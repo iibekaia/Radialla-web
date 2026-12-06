@@ -145,18 +145,18 @@ export function seoPages(
 }
 
 /**
- * Station pages by country and station, in page order (most-listened first), each with its
- * language versions. Built once per page list.
+ * Station pages by country and station, each with its language versions, and the sorted link
+ * lists made from them. Built once per page list.
  */
 const stationIndexes = new WeakMap();
 function stationIndex(pages) {
   let index = stationIndexes.get(pages);
   if (index) return index;
-  index = new Map();
+  index = { countries: new Map(), lists: new Map() };
   for (const page of pages) {
     if (page.kind !== 'station') continue;
-    const byStation = index.get(page.country.code) || new Map();
-    index.set(page.country.code, byStation);
+    const byStation = index.countries.get(page.country.code) || new Map();
+    index.countries.set(page.country.code, byStation);
     const versions = byStation.get(page.station.id) || {};
     versions[page.language] = page;
     byStation.set(page.station.id, versions);
@@ -165,15 +165,35 @@ function stationIndex(pages) {
   return index;
 }
 
-/** A country's station pages in a language, or in English where a station has none. */
-function countryStations(pages, code, language, { except, limit = Infinity } = {}) {
-  const links = [];
-  for (const [id, versions] of stationIndex(pages).get(code) || []) {
-    if (id === except) continue;
-    links.push(versions[language] || versions.en || Object.values(versions)[0]);
-    if (links.length >= limit) break;
+/**
+ * A country's station pages in a language, or in English where a station has none, by name:
+ * links that follow popularity would change the pages, and their lastmod, at every build.
+ */
+function countryStations(pages, code, language) {
+  const { countries, lists } = stationIndex(pages);
+  const key = `${code}/${language}`;
+  if (!lists.has(key)) {
+    const collator = new Intl.Collator(language);
+    const links = [...(countries.get(code)?.values() || [])].map(
+      (versions) => versions[language] || versions.en || Object.values(versions)[0],
+    );
+    links.sort(
+      (a, b) =>
+        collator.compare(a.station.name, b.station.name) || (a.station.id < b.station.id ? -1 : 1),
+    );
+    lists.set(key, links);
   }
-  return links;
+  return lists.get(key);
+}
+
+/**
+ * The stations a station page links: the ones after it by name, wrapping round, so every
+ * station page is linked from as many others however popular it is.
+ */
+function neighbourStations(links, id, count) {
+  const at = links.findIndex((p) => p.station.id === id);
+  const chosen = new Set([...links.slice(at + 1), ...links.slice(0, at)].slice(0, count));
+  return links.filter((p) => chosen.has(p));
 }
 
 /**
@@ -450,13 +470,12 @@ function countryLinks(page, pages, dictionaries) {
 /** How many of its country's other stations a station page links. */
 const RELATED_STATIONS = 20;
 
-/** A country page links all its station pages; a station page links its country's others. */
+/** A country page links all its station pages; a station page links some of the others. */
 function stationLinks(page, pages, dictionaries) {
   if (page.kind !== 'country' && page.kind !== 'station') return '';
-  const links = countryStations(pages, page.country.code, page.language, {
-    except: page.station?.id,
-    limit: page.kind === 'station' ? RELATED_STATIONS : Infinity,
-  });
+  const all = countryStations(pages, page.country.code, page.language);
+  const links =
+    page.kind === 'station' ? neighbourStations(all, page.station.id, RELATED_STATIONS) : all;
   if (!links.length) return '';
   const label = escapeHtml(text(dictionaries, page.language, 'seoStationsIn', page.country.name));
   const items = links
@@ -524,22 +543,4 @@ export function applySeo(html, { language, head, shell }) {
   if (!/<app-root\b[^>]*>[\s\S]*?<\/app-root>/.test(output))
     throw Error('index.html has no <app-root> element');
   return output.replace(/<app-root\b[^>]*>[\s\S]*?<\/app-root>/, `<app-root>${shell}</app-root>`);
-}
-
-export function sitemapXml(pages, lastmod) {
-  const alternates = (page) =>
-    (page.alternates || pages)
-      .map((p) => `    <xhtml:link rel="alternate" hreflang="${p.hreflang}" href="${p.url}"/>`)
-      .join('\n');
-  const urls = pages
-    .map(
-      (p) =>
-        `  <url>\n    <loc>${p.url}</loc>\n    <lastmod>${lastmod}</lastmod>\n${alternates(p)}\n  </url>`,
-    )
-    .join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${urls}
-</urlset>
-`;
 }

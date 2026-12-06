@@ -1,5 +1,5 @@
-// Runs after `ng build`: writes per-language, per-country and per-station index pages and
-// sitemap.xml into the build output.
+// Runs after `ng build`: writes per-language, per-country and per-station index pages, the
+// sitemaps and the record of when each page last changed into the build output.
 //
 // Country counts and station lists come from Radio Browser. In CI a failed request fails the
 // build, so a deployment never drops pages search engines already know; elsewhere the build
@@ -13,9 +13,19 @@ import {
   seoHead,
   seoPages,
   seoShell,
-  sitemapXml,
   SITE_URL,
 } from './seo-pages.mjs';
+import {
+  STATE_FILE,
+  changeCounts,
+  latest,
+  pageChanges,
+  pageFingerprint,
+  readState,
+  sitemapFiles,
+  sitemapIndexXml,
+  sitemapXml,
+} from './seo-sitemap.mjs';
 import { fetchPageStations } from './seo-stations.mjs';
 
 const dist = new URL('../dist/web/browser/', import.meta.url);
@@ -45,6 +55,23 @@ async function catalog(what, request, fallback) {
   }
 }
 
+/**
+ * The deployed site's record of when each page last changed. Without one (the first deployment,
+ * or the site does not answer) every page counts as changed.
+ */
+async function previousState() {
+  if (offline) return null;
+  try {
+    const response = await fetch(`${site}/${STATE_FILE}`, { signal: AbortSignal.timeout(30000) });
+    if (response.status === 404) return null;
+    if (!response.ok) throw Error(`HTTP ${response.status}`);
+    return readState(await response.json());
+  } catch (error) {
+    console.warn(`SEO: no previous ${STATE_FILE} (${error.message}); every page counts as changed`);
+    return null;
+  }
+}
+
 /** Country pages are only worth indexing where Radio Browser lists stations. */
 const counts = await catalog('country counts', () => fetchCountryCounts(), null);
 const countries = pagesWithStations(allCountries, counts);
@@ -57,20 +84,35 @@ const stations = await catalog(
 
 const template = await readFile(new URL('index.html', dist), 'utf8');
 const pages = seoPages(LANGUAGES, site, countries, countryNames, stations);
+const fingerprints = new Map();
 for (const page of pages) {
-  const html = applySeo(template, {
-    language: page.language,
-    head: seoHead(page, pages, dictionaries, site),
-    shell: seoShell(page, LANGUAGES, dictionaries, pages),
-  });
+  const head = seoHead(page, pages, dictionaries, site);
+  const shell = seoShell(page, LANGUAGES, dictionaries, pages);
+  fingerprints.set(page.url, pageFingerprint(head, shell));
+  const html = applySeo(template, { language: page.language, head, shell });
   const directory = new URL(page.path, dist);
   await mkdir(directory, { recursive: true });
   await writeFile(new URL('index.html', directory), html);
 }
-const lastmod = new Date().toISOString().slice(0, 10);
-await writeFile(new URL('sitemap.xml', dist), sitemapXml(pages, lastmod));
+
+const previous = await previousState();
+const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+const state = pageChanges(fingerprints, previous, now);
+const lastmodOf = (page) => state.pages[page.url][1];
+const files = sitemapFiles(pages).map((file) => ({
+  ...file,
+  lastmod: latest(file.pages, lastmodOf),
+}));
+for (const file of files)
+  await writeFile(new URL(file.name, dist), sitemapXml(file.pages, lastmodOf));
+await writeFile(new URL('sitemap.xml', dist), sitemapIndexXml(files, site));
+await writeFile(new URL(STATE_FILE, dist), JSON.stringify(state));
+
 const kinds = Object.groupBy(pages, (page) => page.kind);
+const { added, changed, removed } = changeCounts(state, previous);
 console.log(
   `SEO: wrote ${pages.length} pages (${kinds.country?.length ?? 0} country, ` +
-    `${kinds.station?.length ?? 0} station for ${stations.length} stations) and sitemap.xml for ${site}`,
+    `${kinds.station?.length ?? 0} station for ${stations.length} stations) and ` +
+    `${files.length} sitemaps for ${site}; since the last deployment ${added} new, ` +
+    `${changed} changed, ${removed} removed`,
 );

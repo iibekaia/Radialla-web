@@ -12,7 +12,6 @@ import {
   seoHead,
   seoPages,
   seoShell,
-  sitemapXml,
 } from './seo-pages.mjs';
 
 const dictionaries = Object.fromEntries(
@@ -426,25 +425,6 @@ test('without JavaScript a home page lists its language’s country pages by nam
   }
 });
 
-test('the sitemap gives each country page its own language alternates', () => {
-  const xml = sitemapXml(withCountries, '2026-12-06');
-  assert.equal(xml.match(/<url>/g).length, withCountries.length);
-  const entry = xml
-    .split('<url>')
-    .find((part) => part.includes('<loc>https://radialla.ge/hy/radio/turkiye/</loc>'));
-  assert.equal(entry.match(/<xhtml:link /g).length, LANGUAGES.length + 1);
-  assert.ok(entry.includes('hreflang="x-default" href="https://radialla.ge/en/radio/turkiye/"'));
-});
-
-test('the sitemap lists every page with all hreflang alternates', () => {
-  const xml = sitemapXml(pages, '2026-12-02');
-  assert.equal(xml.match(/<url>/g).length, pages.length);
-  assert.equal(xml.match(/<xhtml:link /g).length, pages.length * pages.length);
-  assert.ok(xml.includes('<loc>https://radialla.ge/zh-hans/</loc>'));
-  assert.ok(xml.includes('<lastmod>2026-12-02</lastmod>'));
-  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
-});
-
 const station = (id, name, slug, countryCode, extra = {}) => ({
   id: `${id}-0000-4000-8000-000000000000`,
   name,
@@ -634,9 +614,10 @@ test('a country page links its station pages, in its language or else in English
         'nav[aria-labelledby="seo-stations"] a',
       ),
     ].map((a) => [a.getAttribute('href'), a.getAttribute('hreflang')]);
+  // By name in the page's language: Georgian sorts its own letters first.
   assert.deepEqual(links('GE', 'ka'), [
-    ['ka/radio/georgia/hereti-fm-9616a5b2/', null],
     ['ka/radio/georgia/რადიო-აჭარა-44444444/', null],
+    ['ka/radio/georgia/hereti-fm-9616a5b2/', null],
   ]);
   assert.deepEqual(links('GE', 'ru'), [
     ['en/radio/georgia/hereti-fm-9616a5b2/', 'en'],
@@ -650,11 +631,32 @@ test('a country page links its station pages, in its language or else in English
   );
 });
 
-test('the sitemap lists station pages with percent-encoded addresses and their alternates', () => {
-  const xml = sitemapXml(withStations, '2026-12-06');
-  const encoded = `https://radialla.ge/ka/radio/georgia/${encodeURIComponent('რადიო-აჭარა-44444444')}/`;
-  const entry = xml.split('<url>').find((part) => part.includes(`<loc>${encoded}</loc>`));
-  assert.ok(entry);
-  assert.equal(entry.match(/<xhtml:link /g).length, 3);
-  assert.ok(!xml.includes('რადიო'));
+test('station links go by name, so a change in popularity does not change the pages', () => {
+  const many = Array.from({ length: 25 }, (_, i) => {
+    const n = String(i + 1).padStart(2, '0');
+    return station(`000000${n}`, `Station ${n}`, `station-${n}-000000${n}`, 'GE');
+  });
+  const shell = (stations, slug) => {
+    const all = seoPages(LANGUAGES, site, someCountries, countryNames, stations);
+    const page = all.find((p) =>
+      slug
+        ? p.station?.slug === slug && p.language === 'en'
+        : p.kind === 'country' && p.country.code === 'GE' && p.language === 'en',
+    );
+    return seoShell(page, LANGUAGES, dictionaries, all);
+  };
+  const names = (html) =>
+    [...noscriptOf(html).querySelectorAll('nav[aria-labelledby="seo-stations"] a')].map((a) =>
+      Number(a.textContent.slice(-2)),
+    );
+  const reversed = [...many].reverse();
+  const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  // A country page lists all its stations by name, whatever order Radio Browser gave them in.
+  assert.deepEqual(names(shell(reversed)), range(1, 25));
+  assert.equal(shell(reversed), shell(many));
+  // A station page links the 20 after it by name, wrapping round, never itself.
+  const tenth = shell(reversed, 'station-10-00000010');
+  assert.deepEqual(names(tenth), [...range(1, 5), ...range(11, 25)]);
+  assert.equal(tenth, shell(many, 'station-10-00000010'));
+  assert.deepEqual(names(shell(many, 'station-25-00000025')), range(1, 20));
 });

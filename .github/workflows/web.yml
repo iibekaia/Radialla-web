@@ -77,8 +77,9 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
-      # Bing, Yandex, Naver, Seznam and other IndexNow engines learn about updated pages
-      # immediately. The key is public by design and served at /<key>.txt.
+      # Bing, Yandex, Naver, Seznam and other IndexNow engines learn about new, changed and
+      # removed pages immediately (web/scripts/seo-sitemap.mjs records which ones changed).
+      # The key is public by design and served at /<key>.txt.
       - name: Notify search engines (IndexNow)
         continue-on-error: true
         env:
@@ -86,8 +87,14 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
-          const sitemap = readFileSync('site/sitemap.xml', 'utf8');
-          const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+          const state = JSON.parse(readFileSync('site/sitemap-state.json', 'utf8'));
+          const urls = [
+            ...Object.entries(state.pages)
+              .filter(([, [, lastmod]]) => lastmod === state.generated)
+              .map(([url]) => url),
+            ...state.removed,
+          ];
+          console.log(`${urls.length} pages changed in this deployment`);
           const key = process.env.INDEXNOW_KEY;
           // IndexNow accepts at most 10,000 URLs per request.
           let failed = false;
