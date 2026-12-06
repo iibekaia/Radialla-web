@@ -5,6 +5,12 @@ export function countryPagePath(
   language: string | null,
   country: { name: string } | null | undefined,
 ): string | null;
+export function stationPagePath(
+  basePath: string,
+  language: string | null,
+  country: { name: string } | null | undefined,
+  stationSlug: string,
+): string | null;
 export function countryFromPath(
   pathname: string,
   basePath: string,

@@ -86,6 +86,26 @@ export async function fetchRadioPage(offset, limit = 500, country, fetcher = fet
   return { stations: rows.map(normalizeStation).filter(Boolean), count: rows.length };
 }
 
+/**
+ * A country's most-listened working stations as Radio Browser rows (with homepage, state,
+ * tags and languages), for build-time station pages. Rows of other countries are dropped.
+ */
+export async function fetchPopularStationRows(country, limit, fetcher = fetch, signal) {
+  const rows = await radioJson(
+    'stations/search',
+    {
+      countrycode: country,
+      hidebroken: 'true',
+      order: 'clickcount',
+      reverse: 'true',
+      limit: String(limit),
+    },
+    fetcher,
+    signal,
+  );
+  return rows.filter((row) => row && typeof row === 'object' && row.countrycode === country);
+}
+
 export async function fetchCountryCounts(fetcher = fetch, signal) {
   return radioJson('countrycodes', { hidebroken: 'true', limit: '1000' }, fetcher, signal, (rows) =>
     rows.map((row) => {

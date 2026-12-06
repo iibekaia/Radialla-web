@@ -171,5 +171,9 @@
   "creatorStudio": "Radyo oluştur",
   "seoCountryTitle": "%@ radyoları — canlı online radyo dinle",
   "seoCountryDescription": "%@ radyo istasyonlarını ücretsiz ve canlı dinleyin. Haritada bulun, favorilerinizi kaydedin. Üyelik gerekmez.",
-  "seoCountries": "Ülkelere göre radyo"
+  "seoCountries": "Ülkelere göre radyo",
+  "seoStationTitle": "%@ canlı dinle — online radyo (%@)",
+  "seoStationDescription": "%@ (%@) ücretsiz ve canlı dinleyin; uygulama veya üyelik gerekmez. Haritada yakındaki diğer istasyonları da keşfedin.",
+  "seoStationsIn": "Popüler radyo istasyonları: %@",
+  "seoStationWebsite": "İstasyonun web sitesi"
 }

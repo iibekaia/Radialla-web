@@ -1,8 +1,9 @@
 /**
- * Country pages: <base><language>/radio/<country slug>/, for example /ka/radio/georgia/.
- * The build writes an indexable copy of index.html for each language and country with stations
- * (web/scripts/seo-pages.mjs). The app opens the country such an address names and keeps a
- * language page's address in step with the chosen country. The root page has no country pages.
+ * Country pages: <base><language>/radio/<country slug>/, for example /ka/radio/georgia/, and
+ * the station pages below them: /ka/radio/georgia/hereti-fm-9616a5b2/. The build writes an
+ * indexable copy of index.html for each (web/scripts/seo-pages.mjs). The app opens the country
+ * such an address names and keeps a language page's address in step with the chosen country.
+ * The root page has no country pages.
  */
 import { languageFromPath, languagePath } from '../localization/localization.mjs';
 
@@ -28,11 +29,20 @@ export function countryPagePath(basePath, language, country) {
   return `${page}${COUNTRY_SEGMENT}/${slug}/`;
 }
 
-/** The code of the country a country page address names, or null for any other address. */
+/** A station's page below its country's page, or null where the country has no page. */
+export function stationPagePath(basePath, language, country, stationSlug) {
+  const page = countryPagePath(basePath, language, country);
+  return page && stationSlug ? `${page}${stationSlug}/` : null;
+}
+
+/**
+ * The code of the country a country or station page address names, or null for any other
+ * address.
+ */
 export function countryFromPath(pathname, basePath, countries) {
   const language = languageFromPath(pathname, basePath);
   if (!language) return null;
-  const [segment, slug, ...rest] = pathname
+  const [segment, slug, , ...rest] = pathname
     .slice(languagePath(basePath, language).length)
     .split('/');
   if (segment !== COUNTRY_SEGMENT || !slug || rest.some(Boolean)) return null;

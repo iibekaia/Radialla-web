@@ -8,6 +8,7 @@ import {
   applySeo,
   escapeHtml,
   pagesWithStations,
+  stationLanguages,
   seoHead,
   seoPages,
   seoShell,
@@ -442,4 +443,218 @@ test('the sitemap lists every page with all hreflang alternates', () => {
   assert.ok(xml.includes('<loc>https://radialla.ge/zh-hans/</loc>'));
   assert.ok(xml.includes('<lastmod>2026-12-02</lastmod>'));
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+});
+
+const station = (id, name, slug, countryCode, extra = {}) => ({
+  id: `${id}-0000-4000-8000-000000000000`,
+  name,
+  slug,
+  countryCode,
+  state: '',
+  tags: [],
+  languageCodes: [],
+  frequency: '',
+  homepage: null,
+  logo: null,
+  ...extra,
+});
+const hereti = station('9616a5b2', 'Hereti FM', 'hereti-fm-9616a5b2', 'GE', {
+  state: 'Kakheti',
+  tags: ['pop', 'news'],
+  languageCodes: ['ka'],
+  frequency: '101.3',
+  homepage: 'https://hereti.ge/?a=1&b=2',
+  logo: 'https://hereti.ge/logo.png',
+});
+const adjara = station('44444444', 'რადიო აჭარა', 'რადიო-აჭარა-44444444', 'GE');
+const lav = station('55555555', 'Lav Radio', 'lav-radio-55555555', 'AM');
+const nowhere = station('66666666', 'Radio Nowhere', 'radio-nowhere-66666666', 'ZZ');
+const withStations = seoPages(LANGUAGES, site, someCountries, countryNames, [
+  hereti,
+  adjara,
+  lav,
+  nowhere,
+]);
+const stationPage = (s, language) =>
+  withStations.find((p) => p.kind === 'station' && p.station === s && p.language === language);
+function renderWithStations(page) {
+  return applySeo(template, {
+    language: page.language,
+    head: seoHead(page, withStations, dictionaries, site),
+    shell: seoShell(page, LANGUAGES, dictionaries, withStations),
+  });
+}
+const noscriptOf = (html) => new JSDOM(html).window.document.querySelector('noscript');
+
+test('a station gets pages in English and its country’s app language', () => {
+  assert.deepEqual(stationLanguages(LANGUAGES, 'GE'), ['en', 'ka']);
+  assert.deepEqual(stationLanguages(LANGUAGES, 'AM'), ['en', 'hy']);
+  assert.deepEqual(stationLanguages(LANGUAGES, 'TR'), ['en', 'tr']);
+  assert.deepEqual(stationLanguages(LANGUAGES, 'US'), ['en']);
+});
+
+test('station pages follow the country pages, below their country, only where it has pages', () => {
+  const stations = withStations.filter((p) => p.kind === 'station');
+  assert.equal(withStations.length, withCountries.length + stations.length);
+  assert.deepEqual(
+    stations.map((p) => p.path),
+    [
+      'en/radio/georgia/hereti-fm-9616a5b2/',
+      'ka/radio/georgia/hereti-fm-9616a5b2/',
+      'en/radio/georgia/რადიო-აჭარა-44444444/',
+      'ka/radio/georgia/რადიო-აჭარა-44444444/',
+      'en/radio/armenia/lav-radio-55555555/',
+      'hy/radio/armenia/lav-radio-55555555/',
+    ],
+  );
+  // Addresses are percent-encoded; relative links keep the readable path.
+  assert.equal(
+    stationPage(adjara, 'ka').url,
+    `https://radialla.ge/ka/radio/georgia/${encodeURIComponent('რადიო-აჭარა-44444444')}/`,
+  );
+  assert.deepEqual(
+    stationPage(hereti, 'ka').alternates.map((p) => [p.hreflang, p.url]),
+    [
+      ['x-default', 'https://radialla.ge/en/radio/georgia/hereti-fm-9616a5b2/'],
+      ['en', 'https://radialla.ge/en/radio/georgia/hereti-fm-9616a5b2/'],
+      ['ka', 'https://radialla.ge/ka/radio/georgia/hereti-fm-9616a5b2/'],
+    ],
+  );
+});
+
+test('every language has station page strings with name and country placeholders', () => {
+  for (const { id } of LANGUAGES)
+    for (const [key, count] of [
+      ['seoStationTitle', 2],
+      ['seoStationDescription', 2],
+      ['seoStationsIn', 1],
+      ['seoStationWebsite', 0],
+    ]) {
+      assert.ok(dictionaries[id][key]?.trim(), `${id} ${key}`);
+      assert.equal((dictionaries[id][key].match(/%@/g) || []).length, count, `${id} ${key}`);
+    }
+});
+
+test('a station page names the station, tells the app its ID and is a radio station preview', () => {
+  const page = stationPage(hereti, 'ka');
+  const html = renderWithStations(page);
+  const title = dictionaries.ka.seoStationTitle
+    .replace('%@', 'Hereti FM')
+    .replace('%@', countryNames.ka.GE);
+  assert.match(html, /<html lang="ka"/);
+  assert.ok(html.includes(`<title>${escapeHtml(title)} · Radialla</title>`));
+  assert.ok(html.includes(`<meta name="radialla-station" content="${hereti.id}">`));
+  assert.ok(html.includes('<meta property="og:type" content="music.radio_station">'));
+  assert.ok(
+    html.includes(
+      '<link rel="canonical" href="https://radialla.ge/ka/radio/georgia/hereti-fm-9616a5b2/">',
+    ),
+  );
+  assert.equal(html.match(/<link rel="alternate"/g).length, 3);
+  // Applying the tags again replaces the station ID rather than adding a second one.
+  const options = {
+    language: page.language,
+    head: seoHead(page, withStations, dictionaries, site),
+    shell: seoShell(page, LANGUAGES, dictionaries, withStations),
+  };
+  assert.equal(applySeo(html, options), html);
+  assert.ok(!renderWithStations(countryPage('GE', 'ka')).includes('radialla-station'));
+});
+
+test('a station page describes the station as a broadcast service inside a breadcrumb', () => {
+  const page = stationPage(hereti, 'en');
+  const json = renderWithStations(page).match(
+    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+  )[1];
+  const data = JSON.parse(json);
+  assert.deepEqual(
+    data['@graph'].map((node) => node['@type']),
+    ['WebSite', 'Organization', 'ItemPage', 'RadioBroadcastService', 'BreadcrumbList'],
+  );
+  const [, , item, service, trail] = data['@graph'];
+  assert.deepEqual(item.about, { '@id': `${page.url}#station` });
+  assert.deepEqual(service, {
+    '@type': 'RadioBroadcastService',
+    '@id': `${page.url}#station`,
+    name: 'Hereti FM',
+    broadcastDisplayName: 'Hereti FM',
+    url: page.url,
+    areaServed: { '@type': 'Country', name: countryNames.en.GE },
+    broadcastFrequency: '101.3 FM',
+    inLanguage: ['ka'],
+    category: ['pop', 'news'],
+    logo: 'https://hereti.ge/logo.png',
+    sameAs: 'https://hereti.ge/?a=1&b=2',
+  });
+  assert.deepEqual(
+    trail.itemListElement.map((entry) => [entry.position, entry.name, entry.item]),
+    [
+      [1, 'Radialla', 'https://radialla.ge/en/'],
+      [2, countryNames.en.GE, 'https://radialla.ge/en/radio/georgia/'],
+      [3, 'Hereti FM', page.url],
+    ],
+  );
+  // A station without optional facts claims none of them.
+  const plain = JSON.parse(
+    renderWithStations(stationPage(lav, 'hy')).match(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+    )[1],
+  )['@graph'][3];
+  for (const key of ['broadcastFrequency', 'inLanguage', 'category', 'logo', 'sameAs'])
+    assert.equal(plain[key], undefined, key);
+});
+
+test('without JavaScript a station page shows its facts and links its country’s stations', () => {
+  const content = noscriptOf(renderWithStations(stationPage(hereti, 'ka')));
+  assert.equal(content.querySelector('h1').textContent, 'Hereti FM');
+  const facts = content.querySelectorAll('p')[2];
+  assert.equal(facts.textContent, `Kakheti, ${countryNames.ka.GE} · 101.3 FM · pop, news`);
+  assert.equal(facts.querySelector('a').getAttribute('href'), 'ka/radio/georgia/');
+  const website = content.querySelector('a[rel="nofollow noopener"]');
+  assert.equal(website.getAttribute('href'), 'https://hereti.ge/?a=1&b=2');
+  assert.equal(website.textContent, dictionaries.ka.seoStationWebsite);
+  assert.deepEqual(
+    [...content.querySelectorAll('nav[aria-label] a')].map((a) => a.getAttribute('href')),
+    ['en/radio/georgia/hereti-fm-9616a5b2/', 'ka/radio/georgia/hereti-fm-9616a5b2/'],
+  );
+  // Its country's other stations, never itself.
+  assert.deepEqual(
+    [...content.querySelectorAll('nav[aria-labelledby="seo-stations"] a')].map((a) => [
+      a.textContent,
+      a.getAttribute('href'),
+    ]),
+    [['რადიო აჭარა', 'ka/radio/georgia/რადიო-აჭარა-44444444/']],
+  );
+});
+
+test('a country page links its station pages, in its language or else in English', () => {
+  const links = (code, language) =>
+    [
+      ...noscriptOf(renderWithStations(countryPage(code, language))).querySelectorAll(
+        'nav[aria-labelledby="seo-stations"] a',
+      ),
+    ].map((a) => [a.getAttribute('href'), a.getAttribute('hreflang')]);
+  assert.deepEqual(links('GE', 'ka'), [
+    ['ka/radio/georgia/hereti-fm-9616a5b2/', null],
+    ['ka/radio/georgia/რადიო-აჭარა-44444444/', null],
+  ]);
+  assert.deepEqual(links('GE', 'ru'), [
+    ['en/radio/georgia/hereti-fm-9616a5b2/', 'en'],
+    ['en/radio/georgia/რადიო-აჭარა-44444444/', 'en'],
+  ]);
+  assert.deepEqual(links('TR', 'tr'), []);
+  assert.equal(
+    noscriptOf(renderWithStations(countryPage('GE', 'en'))).querySelector('#seo-stations')
+      .textContent,
+    dictionaries.en.seoStationsIn.replace('%@', countryNames.en.GE),
+  );
+});
+
+test('the sitemap lists station pages with percent-encoded addresses and their alternates', () => {
+  const xml = sitemapXml(withStations, '2026-12-06');
+  const encoded = `https://radialla.ge/ka/radio/georgia/${encodeURIComponent('რადიო-აჭარა-44444444')}/`;
+  const entry = xml.split('<url>').find((part) => part.includes(`<loc>${encoded}</loc>`));
+  assert.ok(entry);
+  assert.equal(entry.match(/<xhtml:link /g).length, 3);
+  assert.ok(!xml.includes('რადიო'));
 });

@@ -171,5 +171,9 @@
   "creatorStudio": "Create a radio",
   "seoCountryTitle": "%@ radio — listen to live radio stations online",
   "seoCountryDescription": "Listen to live radio from %@ for free: find stations on the map, browse the list and save your favorites. No sign-up needed.",
-  "seoCountries": "Radio by country"
+  "seoCountries": "Radio by country",
+  "seoStationTitle": "%@ — listen live online (%@)",
+  "seoStationDescription": "Listen to %@ (%@) live for free — no app or sign-up needed. Discover more stations nearby on the map.",
+  "seoStationsIn": "Popular stations: %@",
+  "seoStationWebsite": "Station website"
 }

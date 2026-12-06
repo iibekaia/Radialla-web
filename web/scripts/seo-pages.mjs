@@ -1,16 +1,17 @@
 /**
  * Build-time SEO pages. The Angular app has a single page, so the build writes one
  * indexable copy of index.html per interface language (/en/, /ka/, ...) plus the
- * language-neutral root, and one per language and country (/ka/radio/georgia/), each with
- * its own title, description, canonical URL, hreflang alternates, structured data and a
- * no-JavaScript text fallback. Angular replaces the initial loading screen when it starts.
+ * language-neutral root, one per language and country (/ka/radio/georgia/) and one per
+ * popular station (/ka/radio/georgia/hereti-fm-9616a5b2/), each with its own title,
+ * description, canonical URL, hreflang alternates, structured data and a no-JavaScript text
+ * fallback. Angular replaces the initial loading screen when it starts.
  */
 import {
   DISPLAYED_LANGUAGE_KEY,
   LANGUAGE_KEY,
 } from '../src/app/core/localization/language-storage.mjs';
-import { translateCountry } from '../src/app/core/localization/localization.mjs';
-import { countryPagePath } from '../src/app/core/routing/country-page.mjs';
+import { resolveLanguage, translateCountry } from '../src/app/core/localization/localization.mjs';
+import { countryPagePath, stationPagePath } from '../src/app/core/routing/country-page.mjs';
 
 export const SITE_URL = 'https://radialla.ge';
 export const DEFAULT_CONTENT_LANGUAGE = 'ka';
@@ -52,12 +53,37 @@ function alternate({ hreflang, url, path, language }) {
   return { hreflang, url, path, language };
 }
 
+/** A group of language versions of one page lists them all, with English as x-default. */
+function linkVersions(group) {
+  const fallback = group.find((p) => p.language === 'en') || group[0];
+  const alternates = [{ ...alternate(fallback), hreflang: 'x-default' }, ...group.map(alternate)];
+  for (const page of group) page.alternates = alternates;
+  return group;
+}
+
+/**
+ * The languages a station gets a page in: English, plus its country's language where the app
+ * has one (Georgian for Georgia, Armenian for Armenia, ...). Pages in every language for every
+ * station would not fit the static host.
+ */
+export function stationLanguages(languages, countryCode) {
+  const local = resolveLanguage('auto', countryCode);
+  return languages.filter(({ id }) => id === 'en' || id === local).map(({ id }) => id);
+}
+
 /**
  * Root (x-default, Georgian content) first, then one page per language, then one page per
- * language for every given country. Each page lists the versions of itself in other languages;
- * a country's English page is its x-default.
+ * language for every given country, then the given stations' pages (see stationLanguages) for
+ * stations whose country has pages. Each page lists the versions of itself in other languages;
+ * a country's or station's English page is its x-default.
  */
-export function seoPages(languages, site = SITE_URL, countries = [], countryNames = {}) {
+export function seoPages(
+  languages,
+  site = SITE_URL,
+  countries = [],
+  countryNames = {},
+  stations = [],
+) {
   const homes = [
     {
       kind: 'home',
@@ -76,27 +102,78 @@ export function seoPages(languages, site = SITE_URL, countries = [], countryName
   ];
   const homeAlternates = homes.map(alternate);
   for (const page of homes) page.alternates = homeAlternates;
-  const countryPages = countries.flatMap((country) => {
-    const group = languages.map(({ id }) => {
-      const path = countryPagePath('/', id, country).slice(1);
-      return {
-        kind: 'country',
-        path,
-        url: `${site}/${path}`,
-        language: id,
-        hreflang: id,
-        country: {
-          code: country.code,
-          name: translateCountry(countryNames, id, country.code, country.name),
-        },
-      };
-    });
-    const fallback = group.find((p) => p.language === 'en') || group[0];
-    const alternates = [{ ...alternate(fallback), hreflang: 'x-default' }, ...group.map(alternate)];
-    for (const page of group) page.alternates = alternates;
-    return group;
+  const countryIn = (country, id) => ({
+    code: country.code,
+    name: translateCountry(countryNames, id, country.code, country.name),
+    path: countryPagePath('/', id, country).slice(1),
   });
-  return [...homes, ...countryPages];
+  const countryPages = countries.flatMap((country) =>
+    linkVersions(
+      languages.map(({ id }) => {
+        const path = countryPagePath('/', id, country).slice(1);
+        return {
+          kind: 'country',
+          path,
+          url: `${site}/${path}`,
+          language: id,
+          hreflang: id,
+          country: countryIn(country, id),
+        };
+      }),
+    ),
+  );
+  const byCode = new Map(countries.map((country) => [country.code, country]));
+  const stationPages = stations.flatMap((station) => {
+    const country = byCode.get(station.countryCode);
+    if (!country) return [];
+    return linkVersions(
+      stationLanguages(languages, station.countryCode).map((id) => {
+        const path = stationPagePath('/', id, country, station.slug).slice(1);
+        return {
+          kind: 'station',
+          path,
+          url: `${site}/${encodeURI(path)}`,
+          language: id,
+          hreflang: id,
+          country: countryIn(country, id),
+          station,
+        };
+      }),
+    );
+  });
+  return [...homes, ...countryPages, ...stationPages];
+}
+
+/**
+ * Station pages by country and station, in page order (most-listened first), each with its
+ * language versions. Built once per page list.
+ */
+const stationIndexes = new WeakMap();
+function stationIndex(pages) {
+  let index = stationIndexes.get(pages);
+  if (index) return index;
+  index = new Map();
+  for (const page of pages) {
+    if (page.kind !== 'station') continue;
+    const byStation = index.get(page.country.code) || new Map();
+    index.set(page.country.code, byStation);
+    const versions = byStation.get(page.station.id) || {};
+    versions[page.language] = page;
+    byStation.set(page.station.id, versions);
+  }
+  stationIndexes.set(pages, index);
+  return index;
+}
+
+/** A country's station pages in a language, or in English where a station has none. */
+function countryStations(pages, code, language, { except, limit = Infinity } = {}) {
+  const links = [];
+  for (const [id, versions] of stationIndex(pages).get(code) || []) {
+    if (id === except) continue;
+    links.push(versions[language] || versions.en || Object.values(versions)[0]);
+    if (links.length >= limit) break;
+  }
+  return links;
 }
 
 /**
@@ -111,6 +188,20 @@ export function pagesWithStations(countries, counts) {
 
 /** The page's title and description in its language. */
 export function pageText(page, dictionaries) {
+  if (page.kind === 'station') {
+    const { name } = page.station;
+    return {
+      title: `${text(dictionaries, page.language, 'seoStationTitle', name, page.country.name)} · Radialla`,
+      heading: name,
+      description: text(
+        dictionaries,
+        page.language,
+        'seoStationDescription',
+        name,
+        page.country.name,
+      ),
+    };
+  }
   if (page.kind === 'country')
     return {
       title: `${text(dictionaries, page.language, 'seoCountryTitle', page.country.name)} · Radialla`,
@@ -132,6 +223,46 @@ function languageHome(pages, language, site) {
   );
 }
 
+/** The site's languages: those of its language pages. Built once per page list. */
+const siteLanguageLists = new WeakMap();
+function siteLanguages(pages) {
+  if (!siteLanguageLists.has(pages))
+    siteLanguageLists.set(
+      pages,
+      pages.filter((p) => p.kind === 'home' && p.hreflang !== 'x-default').map((p) => p.language),
+    );
+  return siteLanguageLists.get(pages);
+}
+
+function breadcrumb(page, pages, site, trail) {
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': `${page.url}#breadcrumb`,
+    itemListElement: [
+      { name: 'Radialla', item: languageHome(pages, page.language, site) },
+      ...trail,
+    ].map((item, index) => ({ '@type': 'ListItem', position: index + 1, ...item })),
+  };
+}
+
+/** The station as a radio broadcast service, with only the facts the catalog gives. */
+function stationData(page) {
+  const { station } = page;
+  return {
+    '@type': 'RadioBroadcastService',
+    '@id': `${page.url}#station`,
+    name: station.name,
+    broadcastDisplayName: station.name,
+    url: page.url,
+    areaServed: { '@type': 'Country', name: page.country.name },
+    ...(station.frequency ? { broadcastFrequency: `${station.frequency} FM` } : {}),
+    ...(station.languageCodes?.length ? { inLanguage: station.languageCodes } : {}),
+    ...(station.tags?.length ? { category: station.tags } : {}),
+    ...(station.logo ? { logo: station.logo } : {}),
+    ...(station.homepage ? { sameAs: station.homepage } : {}),
+  };
+}
+
 function structuredData(page, pages, dictionaries, site) {
   const { title, description } = pageText(page, dictionaries);
   const shared = [
@@ -140,9 +271,7 @@ function structuredData(page, pages, dictionaries, site) {
       '@id': `${site}/#website`,
       url: `${site}/`,
       name: 'Radialla',
-      inLanguage: pages
-        .filter((p) => p.kind === 'home' && p.hreflang !== 'x-default')
-        .map((p) => p.language),
+      inLanguage: siteLanguages(pages),
       publisher: { '@id': `${site}/#organization` },
     },
     {
@@ -153,6 +282,29 @@ function structuredData(page, pages, dictionaries, site) {
       logo: `${site}${LOGO}`,
     },
   ];
+  if (page.kind === 'station')
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        ...shared,
+        {
+          '@type': 'ItemPage',
+          '@id': `${page.url}#page`,
+          url: page.url,
+          name: title,
+          description,
+          inLanguage: page.language,
+          about: { '@id': `${page.url}#station` },
+          isPartOf: { '@id': `${site}/#website` },
+          breadcrumb: { '@id': `${page.url}#breadcrumb` },
+        },
+        stationData(page),
+        breadcrumb(page, pages, site, [
+          { name: page.country.name, item: `${site}/${page.country.path}` },
+          { name: page.station.name, item: page.url },
+        ]),
+      ],
+    };
   if (page.kind === 'country')
     return {
       '@context': 'https://schema.org',
@@ -169,19 +321,7 @@ function structuredData(page, pages, dictionaries, site) {
           isPartOf: { '@id': `${site}/#website` },
           breadcrumb: { '@id': `${page.url}#breadcrumb` },
         },
-        {
-          '@type': 'BreadcrumbList',
-          '@id': `${page.url}#breadcrumb`,
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: 'Radialla',
-              item: languageHome(pages, page.language, site),
-            },
-            { '@type': 'ListItem', position: 2, name: page.country.name, item: page.url },
-          ],
-        },
+        breadcrumb(page, pages, site, [{ name: page.country.name, item: page.url }]),
       ],
     };
   return {
@@ -217,12 +357,17 @@ export function seoHead(page, pages, dictionaries, site = SITE_URL) {
     .filter((value) => value !== locale)
     .map((value) => `<meta property="og:locale:alternate" content="${value}">`)
     .join('\n    ');
+  // A station page tells the app which station it is about; its address shows only part of the ID.
+  const station =
+    page.kind === 'station'
+      ? `\n    <meta name="radialla-station" content="${escapeHtml(page.station.id)}">`
+      : '';
   return `<title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}">
-    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="robots" content="index, follow, max-image-preview:large">${station}
     <link rel="canonical" href="${page.url}">
     ${alternates}
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="${page.kind === 'station' ? 'music.radio_station' : 'website'}">
     <meta property="og:site_name" content="Radialla">
     <meta property="og:title" content="${escapeHtml(title)}">
     <meta property="og:description" content="${escapeHtml(description)}">
@@ -275,12 +420,12 @@ function loadingLanguageScript(languages, dictionaries) {
   return `<script>(function(d){try{var m=d[0],s=localStorage,l=s.getItem(d[1]);if(typeof m[l]!=="string")l=s.getItem(d[2]);var e=typeof m[l]==="string"&&document.querySelector(".app-loading p");if(e){e.textContent=m[l];e.lang=l}}catch(_){}})(${data})</script>`;
 }
 
-/** Links to the same page in every language (a country's pages, or the language pages). */
+/** Links to the same page in every language it has (or every language page from a home page). */
 function languageLinks(page, languages) {
   const paths = Object.fromEntries((page.alternates || []).map((p) => [p.hreflang, p.path]));
   return languages
     .map(({ id, name }) => {
-      const path = page.kind === 'country' ? paths[id] : `${languageSegment(id)}/`;
+      const path = page.kind === 'home' ? `${languageSegment(id)}/` : paths[id];
       return path === undefined
         ? ''
         : `<li><a href="${path}" hreflang="${id}" lang="${id}">${escapeHtml(name)}</a></li>`;
@@ -302,6 +447,45 @@ function countryLinks(page, pages, dictionaries) {
   return `<nav aria-labelledby="seo-countries"><h2 id="seo-countries">${label}</h2><ul>${items}</ul></nav>`;
 }
 
+/** How many of its country's other stations a station page links. */
+const RELATED_STATIONS = 20;
+
+/** A country page links all its station pages; a station page links its country's others. */
+function stationLinks(page, pages, dictionaries) {
+  if (page.kind !== 'country' && page.kind !== 'station') return '';
+  const links = countryStations(pages, page.country.code, page.language, {
+    except: page.station?.id,
+    limit: page.kind === 'station' ? RELATED_STATIONS : Infinity,
+  });
+  if (!links.length) return '';
+  const label = escapeHtml(text(dictionaries, page.language, 'seoStationsIn', page.country.name));
+  const items = links
+    .map((p) => {
+      const language = p.language === page.language ? '' : ` hreflang="${p.language}"`;
+      return `<li><a href="${escapeHtml(p.path)}"${language}>${escapeHtml(p.station.name)}</a></li>`;
+    })
+    .join('');
+  return `<nav aria-labelledby="seo-stations"><h2 id="seo-stations">${label}</h2><ul>${items}</ul></nav>`;
+}
+
+/** Where a station is, its frequency and genres, and its own website. */
+function stationFacts(page, dictionaries) {
+  if (page.kind !== 'station') return '';
+  const { station } = page;
+  const country = `<a href="${escapeHtml(page.country.path)}">${escapeHtml(page.country.name)}</a>`;
+  const facts = [
+    [station.state && escapeHtml(station.state), country].filter(Boolean).join(', '),
+    station.frequency && `${escapeHtml(station.frequency)} FM`,
+    station.tags?.length && escapeHtml(station.tags.join(', ')),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const website = station.homepage
+    ? `<p><a href="${escapeHtml(station.homepage)}" rel="nofollow noopener">${escapeHtml(text(dictionaries, page.language, 'seoStationWebsite'))}</a></p>`
+    : '';
+  return `<p>${facts}</p>${website}`;
+}
+
 /** A loading screen for script-enabled browsers and real content when scripts are disabled. */
 export function seoShell(page, languages, dictionaries, pages = []) {
   const { heading, description } = pageText(page, dictionaries);
@@ -310,15 +494,15 @@ export function seoShell(page, languages, dictionaries, pages = []) {
     page.hreflang === 'x-default' ? loadingLanguageScript(languages, dictionaries) : '';
   const tagline = escapeHtml(text(dictionaries, page.language, 'tagline'));
   const intro =
-    page.kind === 'country'
-      ? `<p><a href="${languageSegment(page.language)}/">Radialla</a> · ${tagline}</p>`
-      : `<p><strong>${tagline}</strong></p>`;
-  return `<main class="app-loading" role="status"><img src="radio-logo-128.png" alt="" width="56" height="56"><strong>Radialla</strong><span class="app-loading-spinner" aria-hidden="true"></span><p>${loading}</p></main>${script}<noscript><style>.app-loading{display:none}</style><main class="seo-shell"><img src="radio-logo-128.png" alt="" width="56" height="56"><h1>${escapeHtml(heading)}</h1>${intro}<p>${escapeHtml(description)}</p><nav aria-label="${escapeHtml(text(dictionaries, page.language, 'chooseLanguage'))}"><ul>${languageLinks(page, languages)}</ul></nav>${countryLinks(page, pages, dictionaries)}</main></noscript>`;
+    page.kind === 'home'
+      ? `<p><strong>${tagline}</strong></p>`
+      : `<p><a href="${languageSegment(page.language)}/">Radialla</a> · ${tagline}</p>`;
+  return `<main class="app-loading" role="status"><img src="radio-logo-128.png" alt="" width="56" height="56"><strong>Radialla</strong><span class="app-loading-spinner" aria-hidden="true"></span><p>${loading}</p></main>${script}<noscript><style>.app-loading{display:none}</style><main class="seo-shell"><img src="radio-logo-128.png" alt="" width="56" height="56"><h1>${escapeHtml(heading)}</h1>${intro}<p>${escapeHtml(description)}</p>${stationFacts(page, dictionaries)}<nav aria-label="${escapeHtml(text(dictionaries, page.language, 'chooseLanguage'))}"><ul>${languageLinks(page, languages)}</ul></nav>${countryLinks(page, pages, dictionaries)}${stationLinks(page, pages, dictionaries)}</main></noscript>`;
 }
 
 const SEO_TAGS = [
   /[ \t]*<title>[\s\S]*?<\/title>\s*/g,
-  /[ \t]*<meta\s+name="(?:description|robots|twitter:[^"]+)"[^>]*>\s*/g,
+  /[ \t]*<meta\s+name="(?:description|robots|radialla-station|twitter:[^"]+)"[^>]*>\s*/g,
   /[ \t]*<meta\s+property="og:[^"]+"[^>]*>\s*/g,
   /[ \t]*<link\s+rel="(?:canonical|alternate)"[^>]*>\s*/g,
   /[ \t]*<script\s+type="application\/ld\+json">[\s\S]*?<\/script>\s*/g,

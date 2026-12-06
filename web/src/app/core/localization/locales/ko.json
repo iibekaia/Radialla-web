@@ -171,5 +171,9 @@
   "creatorStudio": "라디오 만들기",
   "seoCountryTitle": "%@ 온라인 라디오 — 라디오 방송국 실시간 듣기",
   "seoCountryDescription": "%@의 라디오 방송을 무료로 실시간 청취하세요. 지도에서 방송국을 찾고 즐겨찾기에 저장하세요. 가입이 필요 없습니다.",
-  "seoCountries": "국가별 라디오"
+  "seoCountries": "국가별 라디오",
+  "seoStationTitle": "%@ — 온라인 실시간 듣기 (%@)",
+  "seoStationDescription": "%@ (%@) 방송을 무료로 실시간 청취하세요. 앱 설치나 가입이 필요 없습니다. 지도에서 주변 방송국도 찾아보세요.",
+  "seoStationsIn": "인기 라디오 방송국: %@",
+  "seoStationWebsite": "방송국 웹사이트"
 }

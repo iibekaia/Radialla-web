@@ -10,6 +10,12 @@ export function fetchCountryCounts(
   signal?: AbortSignal,
 ): Promise<{ code: string; count: number }[]>;
 export function normalizeStation(raw: unknown): Station | null;
+export function fetchPopularStationRows(
+  country: string,
+  limit: number,
+  fetcher?: typeof fetch,
+  signal?: AbortSignal,
+): Promise<Record<string, unknown>[]>;
 export function fetchRadioPage(
   offset: number,
   limit?: number,

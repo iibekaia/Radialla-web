@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeStation, fetchRadioPage } from './radio-browser.mjs';
+import { normalizeStation, fetchPopularStationRows, fetchRadioPage } from './radio-browser.mjs';
 const raw = {
   stationuuid: 'real-uuid',
   name: 'Radio 104.3 FM',
@@ -105,4 +105,26 @@ test('cancelled country navigation does not fail over to a second API mirror', a
     /Aborted/,
   );
   assert.equal(calls, 1);
+});
+test('popular station rows are ordered by listens and keep only the asked country', async () => {
+  const requests = [];
+  const rows = await fetchPopularStationRows('GE', 120, async (url) => {
+    requests.push(new URL(url));
+    if (requests.length === 1) throw Error('offline');
+    return {
+      ok: true,
+      json: async () => [{ ...raw, countrycode: 'GE' }, { ...raw, countrycode: 'AM' }, null],
+    };
+  });
+  const query = requests[1].searchParams;
+  assert.equal(requests[1].hostname, 'nl1.api.radio-browser.info');
+  assert.equal(requests[1].pathname, '/json/stations/search');
+  assert.deepEqual(
+    ['countrycode', 'hidebroken', 'order', 'reverse', 'limit'].map((key) => query.get(key)),
+    ['GE', 'true', 'clickcount', 'true', '120'],
+  );
+  assert.deepEqual(
+    rows.map((row) => row.countrycode),
+    ['GE'],
+  );
 });

@@ -171,5 +171,9 @@
   "creatorStudio": "创建电台",
   "seoCountryTitle": "%@在线广播 — 电台直播在线收听",
   "seoCountryDescription": "免费在线收听%@的电台直播。在地图上发现电台，并收藏你喜欢的电台。无需注册。",
-  "seoCountries": "按国家收听广播"
+  "seoCountries": "按国家收听广播",
+  "seoStationTitle": "%@ — 在线收听直播（%@）",
+  "seoStationDescription": "免费在线收听%@（%@）直播，无需下载应用或注册。还可以在地图上发现附近的其他电台。",
+  "seoStationsIn": "热门电台：%@",
+  "seoStationWebsite": "电台官网"
 }

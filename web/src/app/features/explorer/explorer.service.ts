@@ -111,8 +111,11 @@ export class ExplorerService {
   );
   readonly overviewPoints = computed(() => (this.overview() ? this.catalog.mapPoints() : null));
   private manualPlayback = false;
-  private readonly sharedStationId = signal(stationIdFromLink(window.location.href));
-  /** The station still named in the address bar; cleared once another station replaces it. */
+  /** A shared link (?station=) or a station page opens on its station. */
+  private readonly sharedStationId = signal(
+    stationIdFromLink(window.location.href) || this.route.initialStation,
+  );
+  /** The station still named by the address; cleared once another station replaces it. */
   private linkedStationId = this.sharedStationId();
   private readonly activeStationId = computed(() => this.player.active()?.id ?? null);
   readonly sharedStationNotice = signal('');
@@ -239,9 +242,10 @@ export class ExplorerService {
       const linked = this.linkedStationId;
       if (!linked || this.sharedStationId() || active === linked) return;
       this.linkedStationId = null;
-      untracked(() =>
-        history.replaceState(history.state, '', linkWithoutStation(window.location.href)),
-      );
+      untracked(() => {
+        history.replaceState(history.state, '', linkWithoutStation(window.location.href));
+        this.route.leaveStation();
+      });
     });
     effect(() => {
       if (

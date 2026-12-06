@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { LANGUAGES } from '../localization/localization.mjs';
-import { countryAddress, countryFromPath, countryPagePath, countrySlug } from './country-page.mjs';
+import {
+  countryAddress,
+  countryFromPath,
+  countryPagePath,
+  countrySlug,
+  stationPagePath,
+} from './country-page.mjs';
 
 const countries = JSON.parse(
   await readFile(new URL('../../shared/data/countries.json', import.meta.url), 'utf8'),
@@ -55,14 +61,24 @@ test('other addresses name no country', () => {
     '/en/radio/',
     '/en/radio/atlantis/',
     '/en/station/georgia/',
-    '/en/radio/georgia/tbilisi/',
+    '/en/radio/georgia/hereti-fm-9616a5b2/extra/',
   ])
     assert.equal(countryFromPath(path, '/', countries), null, path);
+});
+
+test('station pages live below their country page and name that country', () => {
+  const path = stationPagePath('/', 'ka', georgia, 'რადიო-აჭარა-9616a5b2');
+  assert.equal(path, '/ka/radio/georgia/რადიო-აჭარა-9616a5b2/');
+  assert.equal(countryFromPath(path, '/', countries), 'GE');
+  assert.equal(countryFromPath(encodeURI(path), '/', countries), 'GE');
+  assert.equal(stationPagePath('/', null, georgia, 'hereti-fm-9616a5b2'), null);
+  assert.equal(stationPagePath('/', 'en', georgia, ''), null);
 });
 
 test('a chosen country moves a language page to its country page and back', () => {
   assert.equal(countryAddress('/en/', '/', georgia), '/en/radio/georgia/');
   assert.equal(countryAddress('/en/radio/armenia/', '/', georgia), '/en/radio/georgia/');
+  assert.equal(countryAddress('/en/radio/armenia/lav-radio-1a2b3c4d/', '/', null), '/en/');
   assert.equal(countryAddress('/en/radio/georgia/', '/', null), '/en/');
   // The root page keeps its address: it has no country pages.
   assert.equal(countryAddress('/', '/', georgia), null);
