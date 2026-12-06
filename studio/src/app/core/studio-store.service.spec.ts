@@ -31,12 +31,8 @@ describe('StudioStore notifications', () => {
     await store.initialize();
     expect(await store.update(radio.id, {} as never)).toBe(true);
     expect(store.radios()[0].name).toBe('Anime FM 2');
-    expect(shown()).toEqual([
-      {
-        kind: 'success',
-        message: 'რადიოს მონაცემები განახლდა. ცვლილებები საჯარო სიასა და რუკაზეც აისახება.',
-      },
-    ]);
+    // A hidden radio's changes do not reach the public map, so the message does not promise it.
+    expect(shown()).toEqual([{ kind: 'success', message: 'რადიოს მონაცემები განახლდა.' }]);
   });
 
   it('reports a failed action as an error notification in Georgian', async () => {
