@@ -82,12 +82,24 @@ describe('PageRouteService', () => {
     expect(document.title).toBe(`Radialla · ${en.seoTitle}`);
   });
 
-  it('keeps the root address but follows the country in the title', () => {
+  it('adds the saved language at root and then follows country selection', () => {
+    localStorage.setItem('radialla.language', 'ka');
     const { route } = open('/');
+    expect(location.pathname).toBe('/ka/');
     route.showCountry('GE');
     TestBed.tick();
-    expect(location.pathname).toBe('/');
+    expect(location.pathname).toBe('/ka/radio/georgia/');
     expect(document.title).toContain('Radialla');
+  });
+
+  it('updates the automatic root language after country detection, keeping query and hash', () => {
+    const { i18n } = open('/?station=x#map');
+    expect(location.pathname).toBe('/en/');
+    const locationService = TestBed.inject(CountryLocationService);
+    (locationService.country as ReturnType<typeof signal<string | null>>).set('GE');
+    TestBed.tick();
+    expect(i18n.language()).toBe('ka');
+    expect(location.pathname + location.search + location.hash).toBe('/ka/?station=x#map');
   });
 
   it('keeps a station page and its built title until its station is replaced', () => {

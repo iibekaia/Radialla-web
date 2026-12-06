@@ -16,6 +16,7 @@ import {
   languageFromPath,
   localizedHref,
   localizedPathname,
+  languagePath,
   resolveLanguage,
   translate,
   translateCountry,
@@ -28,6 +29,7 @@ export class LocalizationService {
   readonly languages = LANGUAGES;
   private readonly location = inject(CountryLocationService);
   private readonly basePath = new URL(document.baseURI).pathname;
+  private readonly startedAtHome = window.location.pathname === this.basePath;
   /** A language page URL (/ru/, /en/, ...) wins over saved and automatic choices. */
   private readonly pathLanguage = signal(languageFromPath(window.location.pathname, this.basePath));
   readonly language = computed(
@@ -55,6 +57,17 @@ export class LocalizationService {
     Object.fromEntries(Object.entries(this.loaded()).map(([id, data]) => [id, data.countries])),
   );
   constructor() {
+    // Keep automatic detection reactive: writing the URL must not turn its initial
+    // fallback language into an explicit language preference.
+    effect(() => {
+      const language = this.language();
+      if (!this.startedAtHome || this.pathLanguage()) return;
+      const { pathname, search, hash } = window.location;
+      const path = languageFromPath(pathname, this.basePath)
+        ? localizedPathname(pathname, this.basePath, language)
+        : languagePath(this.basePath, language);
+      if (path !== pathname) history.replaceState(history.state, '', path + search + hash);
+    });
     const storage = (e: StorageEvent) => {
       if (e.key === LANGUAGE_KEY || e.key === null) this.preference.refresh();
     };
