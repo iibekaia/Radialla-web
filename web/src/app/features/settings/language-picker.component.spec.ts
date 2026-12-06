@@ -45,13 +45,18 @@ describe('LanguagePickerComponent', () => {
     expect(options).toHaveLength(8);
   });
 
-  it('changes and persists the language through LocalizationService', () => {
+  it('changes and persists the language through LocalizationService', async () => {
     const { fixture, i18n } = setup();
     const before = i18n.t('chooseLanguage');
     i18n.choose('ru');
     fixture.detectChanges();
     expect(i18n.language()).toBe('ru');
     expect(localStorage.getItem(STORAGE_KEY)).toBe('ru');
+    // Until Russian text arrives the text stays in the language before, never a mix.
+    expect(i18n.t('chooseLanguage')).toBe(before);
+    await i18n.ready();
+    fixture.detectChanges();
+    expect(i18n.textLanguage()).toBe('ru');
     expect(i18n.t('chooseLanguage')).not.toBe(before);
     const picker = (fixture.nativeElement as HTMLElement).querySelector('.language-picker');
     expect(picker?.getAttribute('title')).toBe(i18n.t('chooseLanguage'));

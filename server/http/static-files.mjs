@@ -47,7 +47,19 @@ export function createStaticFiles(staticRoot) {
         res.end();
         return true;
       }
-      return false;
+      return notFound(res);
     }
   };
+
+  /** Like GitHub Pages, a site with a 404.html answers unknown addresses with it. */
+  async function notFound(res) {
+    try {
+      const body = await readFile(resolve(root, '404.html'));
+      res.writeHead(404, { 'Content-Type': CONTENT_TYPES['.html'] });
+      res.end(body);
+      return true;
+    } catch {
+      return false;
+    }
+  }
 }

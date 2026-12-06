@@ -1,5 +1,5 @@
 // Runs after `ng build`: writes per-language, per-country and per-station index pages, the
-// sitemaps and the record of when each page last changed into the build output.
+// 404 page, the sitemaps and the record of when each page last changed into the build output.
 //
 // Country counts and station lists come from Radio Browser. In CI a failed request fails the
 // build, so a deployment never drops pages search engines already know; elsewhere the build
@@ -9,6 +9,7 @@ import { LANGUAGES } from '../src/app/core/localization/localization.mjs';
 import { fetchCountryCounts } from '../src/app/core/catalog/radio-browser.mjs';
 import {
   applySeo,
+  notFoundPage,
   pagesWithStations,
   seoHead,
   seoPages,
@@ -27,6 +28,7 @@ import {
   sitemapXml,
 } from './seo-sitemap.mjs';
 import { fetchPageStations } from './seo-stations.mjs';
+import { readCountryNames } from './country-names.mjs';
 
 const dist = new URL('../dist/web/browser/', import.meta.url);
 const site = (process.env.SITE_URL || SITE_URL).replace(/\/$/, '');
@@ -41,7 +43,7 @@ const dictionaries = Object.fromEntries(
     ]),
   ),
 );
-const countryNames = await json('../src/app/core/localization/country-names.json');
+const countryNames = await readCountryNames();
 const allCountries = await json('../src/app/shared/data/countries.json');
 
 async function catalog(what, request, fallback) {
@@ -94,6 +96,15 @@ for (const page of pages) {
   await mkdir(directory, { recursive: true });
   await writeFile(new URL('index.html', directory), html);
 }
+const notFound = notFoundPage();
+await writeFile(
+  new URL(notFound.path, dist),
+  applySeo(template, {
+    language: notFound.language,
+    head: seoHead(notFound, pages, dictionaries, site),
+    shell: seoShell(notFound, LANGUAGES, dictionaries, pages),
+  }),
+);
 
 const previous = await previousState();
 const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');

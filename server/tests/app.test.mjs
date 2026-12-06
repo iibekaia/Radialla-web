@@ -77,6 +77,15 @@ test('static hosting serves language pages, SEO files and directory redirects', 
     const sitemap = await fetch(base + '/sitemap.xml');
     assert.equal(sitemap.headers.get('content-type'), 'application/xml; charset=utf-8');
     assert.equal((await fetch(base + '/de/')).status, 404);
+    // A site with a 404 page answers unknown addresses with it; API routes keep their own.
+    await writeFile(join(root, '404.html'), '<html lang="en">not found</html>');
+    const missing = await fetch(base + '/en/radio/georgia/gone-12345678/');
+    assert.equal(missing.status, 404);
+    assert.equal(missing.headers.get('content-type'), 'text/html; charset=utf-8');
+    assert.equal(await missing.text(), '<html lang="en">not found</html>');
+    const api = await fetch(base + '/api/missing');
+    assert.equal(api.status, 404);
+    assert.notEqual(await api.text(), '<html lang="en">not found</html>');
     // An encoded slash must never become a protocol-relative (off-site) redirect.
     const encoded = await fetch(base + '/%2Fru', { redirect: 'manual' });
     assert.ok(!encoded.headers.get('location')?.startsWith('//'));

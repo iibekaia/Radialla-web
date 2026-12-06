@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { LANGUAGES } from '../src/app/core/localization/localization.mjs';
+import { readCountryNames } from './country-names.mjs';
 import {
   PREVIEW_IMAGE,
   applySeo,
   escapeHtml,
+  notFoundPage,
   pagesWithStations,
   stationLanguages,
   seoHead,
@@ -253,12 +255,7 @@ test('HTML escaping covers attribute and text contexts', () => {
   );
 });
 
-const countryNames = JSON.parse(
-  await readFile(
-    new URL('../src/app/core/localization/country-names.json', import.meta.url),
-    'utf8',
-  ),
-);
+const countryNames = await readCountryNames();
 const allCountries = JSON.parse(
   await readFile(new URL('../src/app/shared/data/countries.json', import.meta.url), 'utf8'),
 );
@@ -659,4 +656,48 @@ test('station links go by name, so a change in popularity does not change the pa
   assert.deepEqual(names(tenth), [...range(1, 5), ...range(11, 25)]);
   assert.equal(tenth, shell(many, 'station-10-00000010'));
   assert.deepEqual(names(shell(many, 'station-25-00000025')), range(1, 20));
+});
+
+test('the 404 page is not indexed, links every language and country, and keeps the app', () => {
+  const html = renderWithCountries(notFoundPage());
+  const dom = new JSDOM(html, {
+    url: 'https://radialla.ge/en/radio/georgia/gone-12345678/',
+    runScripts: 'dangerously',
+    beforeParse(window) {
+      window.localStorage.setItem('radialla.language', 'ka');
+    },
+  });
+  const { document } = dom.window;
+  try {
+    assert.equal(document.title, `${dictionaries.en.seoNotFoundTitle} · Radialla`);
+    assert.equal(document.documentElement.lang, 'en');
+    assert.equal(document.querySelector('meta[name="robots"]').content, 'noindex, follow');
+    for (const selector of [
+      'link[rel="canonical"]',
+      'link[rel="alternate"]',
+      'meta[property="og:url"]',
+      'script[type="application/ld+json"]',
+    ])
+      assert.equal(document.querySelector(selector), null, selector);
+    // A returning visitor's loading screen is in their language, and the app still starts.
+    assert.equal(document.querySelector('.app-loading p').getAttribute('lang'), 'ka');
+    assert.ok(document.querySelector('app-root > .app-loading'));
+  } finally {
+    dom.window.close();
+  }
+  const content = noscriptOf(html);
+  assert.equal(content.querySelector('h1').textContent, dictionaries.en.seoNotFoundTitle);
+  assert.deepEqual(
+    [...content.querySelectorAll('nav[aria-label] a')].map((a) => a.getAttribute('href')),
+    LANGUAGES.map(({ id }) => `${id.toLowerCase()}/`),
+  );
+  assert.deepEqual(
+    [...content.querySelectorAll('nav[aria-labelledby="seo-countries"] a')]
+      .map((a) => a.getAttribute('href'))
+      .sort(),
+    withCountries
+      .filter((p) => p.kind === 'country' && p.language === 'en')
+      .map((p) => p.path)
+      .sort(),
+  );
 });

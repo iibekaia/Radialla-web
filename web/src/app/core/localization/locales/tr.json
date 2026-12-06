@@ -175,5 +175,7 @@
   "seoStationTitle": "%@ canlı dinle — online radyo (%@)",
   "seoStationDescription": "%@ (%@) ücretsiz ve canlı dinleyin; uygulama veya üyelik gerekmez. Haritada yakındaki diğer istasyonları da keşfedin.",
   "seoStationsIn": "Popüler radyo istasyonları: %@",
-  "seoStationWebsite": "İstasyonun web sitesi"
+  "seoStationWebsite": "İstasyonun web sitesi",
+  "seoNotFoundTitle": "Sayfa bulunamadı",
+  "seoNotFoundDescription": "Bu adreste bir sayfa yok ya da sayfa taşındı. Canlı radyo dinlemek için bir dil veya ülke seçin."
 }

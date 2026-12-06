@@ -206,8 +206,30 @@ export function pagesWithStations(countries, counts) {
   return countries.filter((c) => listed.has(c.code));
 }
 
+/**
+ * The page GitHub Pages and the Node server answer unknown addresses with (HTTP 404). It is in
+ * English and not indexed; it links every language and country page, and its app opens the
+ * country an old station address names and moves the address to a page that exists.
+ */
+export function notFoundPage() {
+  return {
+    kind: 'notfound',
+    path: '404.html',
+    url: null,
+    language: 'en',
+    hreflang: null,
+    alternates: [],
+  };
+}
+
 /** The page's title and description in its language. */
 export function pageText(page, dictionaries) {
+  if (page.kind === 'notfound')
+    return {
+      title: `${text(dictionaries, page.language, 'seoNotFoundTitle')} · Radialla`,
+      heading: text(dictionaries, page.language, 'seoNotFoundTitle'),
+      description: text(dictionaries, page.language, 'seoNotFoundDescription'),
+    };
   if (page.kind === 'station') {
     const { name } = page.station;
     return {
@@ -366,13 +388,17 @@ function structuredData(page, pages, dictionaries, site) {
 export function seoHead(page, pages, dictionaries, site = SITE_URL) {
   const { title, description } = pageText(page, dictionaries);
   const locale = OG_LOCALES[page.language] || 'en_US';
-  const json = JSON.stringify(structuredData(page, pages, dictionaries, site)).replace(
-    /</g,
-    '\\u003c',
-  );
+  // The 404 page has no address of its own: no canonical URL, alternates or structured data.
+  const indexable = page.kind !== 'notfound';
+  const json =
+    indexable &&
+    JSON.stringify(structuredData(page, pages, dictionaries, site)).replace(/</g, '\\u003c');
   const alternates = (page.alternates || pages)
     .map((p) => `<link rel="alternate" hreflang="${p.hreflang}" href="${p.url}">`)
     .join('\n    ');
+  const address = indexable
+    ? `\n    <link rel="canonical" href="${page.url}">\n    ${alternates}`
+    : '';
   const localeAlternates = Object.values(OG_LOCALES)
     .filter((value) => value !== locale)
     .map((value) => `<meta property="og:locale:alternate" content="${value}">`)
@@ -382,16 +408,14 @@ export function seoHead(page, pages, dictionaries, site = SITE_URL) {
     page.kind === 'station'
       ? `\n    <meta name="radialla-station" content="${escapeHtml(page.station.id)}">`
       : '';
+  const robots = indexable ? 'index, follow, max-image-preview:large' : 'noindex, follow';
   return `<title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}">
-    <meta name="robots" content="index, follow, max-image-preview:large">${station}
-    <link rel="canonical" href="${page.url}">
-    ${alternates}
+    <meta name="robots" content="${robots}">${station}${address}
     <meta property="og:type" content="${page.kind === 'station' ? 'music.radio_station' : 'website'}">
     <meta property="og:site_name" content="Radialla">
     <meta property="og:title" content="${escapeHtml(title)}">
-    <meta property="og:description" content="${escapeHtml(description)}">
-    <meta property="og:url" content="${page.url}">
+    <meta property="og:description" content="${escapeHtml(description)}">${indexable ? `\n    <meta property="og:url" content="${page.url}">` : ''}
     <meta property="og:image" content="${site}${PREVIEW_IMAGE.path}">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="${PREVIEW_IMAGE.width}">
@@ -403,8 +427,7 @@ export function seoHead(page, pages, dictionaries, site = SITE_URL) {
     <meta name="twitter:title" content="${escapeHtml(title)}">
     <meta name="twitter:description" content="${escapeHtml(description)}">
     <meta name="twitter:image" content="${site}${PREVIEW_IMAGE.path}">
-    <meta name="twitter:image:alt" content="Radialla">
-    <script type="application/ld+json">${json}</script>
+    <meta name="twitter:image:alt" content="Radialla">${json ? `\n    <script type="application/ld+json">${json}</script>` : ''}
     <style id="seo-shell-style">
       .app-loading{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#f4f4f4;color:#171719;font:16px/1.55 system-ui,sans-serif}
       .app-loading img,.seo-shell img{object-fit:contain}
@@ -440,12 +463,13 @@ function loadingLanguageScript(languages, dictionaries) {
   return `<script>(function(d){try{var m=d[0],s=localStorage,l=s.getItem(d[1]);if(typeof m[l]!=="string")l=s.getItem(d[2]);var e=typeof m[l]==="string"&&document.querySelector(".app-loading p");if(e){e.textContent=m[l];e.lang=l}}catch(_){}})(${data})</script>`;
 }
 
-/** Links to the same page in every language it has (or every language page from a home page). */
+/** Links to the same page in every language it has (or every language page from a home or 404 page). */
 function languageLinks(page, languages) {
   const paths = Object.fromEntries((page.alternates || []).map((p) => [p.hreflang, p.path]));
+  const homes = page.kind === 'home' || page.kind === 'notfound';
   return languages
     .map(({ id, name }) => {
-      const path = page.kind === 'home' ? `${languageSegment(id)}/` : paths[id];
+      const path = homes ? `${languageSegment(id)}/` : paths[id];
       return path === undefined
         ? ''
         : `<li><a href="${path}" hreflang="${id}" lang="${id}">${escapeHtml(name)}</a></li>`;
@@ -453,9 +477,12 @@ function languageLinks(page, languages) {
     .join('');
 }
 
-/** A home page links every country page in its language, so crawlers without scripts find them. */
+/**
+ * A home page (and the 404 page) links every country page in its language, so crawlers without
+ * scripts find them.
+ */
 function countryLinks(page, pages, dictionaries) {
-  if (page.kind !== 'home') return '';
+  if (page.kind !== 'home' && page.kind !== 'notfound') return '';
   const countries = pages
     .filter((p) => p.kind === 'country' && p.language === page.language)
     .sort((a, b) => a.country.name.localeCompare(b.country.name, page.language));
@@ -510,7 +537,9 @@ export function seoShell(page, languages, dictionaries, pages = []) {
   const { heading, description } = pageText(page, dictionaries);
   const loading = escapeHtml(text(dictionaries, page.language, LOADING_KEY));
   const script =
-    page.hreflang === 'x-default' ? loadingLanguageScript(languages, dictionaries) : '';
+    page.hreflang === 'x-default' || page.kind === 'notfound'
+      ? loadingLanguageScript(languages, dictionaries)
+      : '';
   const tagline = escapeHtml(text(dictionaries, page.language, 'tagline'));
   const intro =
     page.kind === 'home'

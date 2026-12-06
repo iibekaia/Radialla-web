@@ -175,5 +175,7 @@
   "seoStationTitle": "%@ — 在线收听直播（%@）",
   "seoStationDescription": "免费在线收听%@（%@）直播，无需下载应用或注册。还可以在地图上发现附近的其他电台。",
   "seoStationsIn": "热门电台：%@",
-  "seoStationWebsite": "电台官网"
+  "seoStationWebsite": "电台官网",
+  "seoNotFoundTitle": "找不到页面",
+  "seoNotFoundDescription": "此地址没有页面，或页面已移动。请选择语言或国家，收听在线直播电台。"
 }

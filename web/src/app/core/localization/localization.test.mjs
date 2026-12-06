@@ -64,8 +64,13 @@ test('translation uses app placeholders, English fallback and preserves literal 
   assert.equal(translate(dictionaries, 'en', '%@ — ლოგო', ['Artist %@']), 'Artist %@ — logo');
 });
 
-const countryNames = JSON.parse(
-  await readFile(new URL('./country-names.json', import.meta.url), 'utf8'),
+const countryNames = Object.fromEntries(
+  await Promise.all(
+    LANGUAGES.map(async ({ id }) => [
+      id,
+      JSON.parse(await readFile(new URL(`./country-names/${id}.json`, import.meta.url), 'utf8')),
+    ]),
+  ),
 );
 const countries = JSON.parse(
   await readFile(new URL('../../shared/data/countries.json', import.meta.url), 'utf8'),

@@ -90,11 +90,13 @@ describe('PageRouteService', () => {
     expect(document.title).toBe(`${en.seoCountryTitle.replace('%@', 'Georgia')} · Radialla`);
   });
 
-  it('leaves a station page for its country page when the language changes', () => {
+  it('leaves a station page for its country page when the language changes', async () => {
     const { i18n } = open('/en/radio/georgia/hereti-fm-9616a5b2/', true);
     i18n.choose('ru');
     TestBed.tick();
     expect(location.pathname).toBe('/ru/radio/georgia/');
+    await i18n.ready();
+    TestBed.tick();
     expect(document.title).toBe(`${ru.seoCountryTitle.replace('%@', 'Грузия')} · Radialla`);
   });
 });

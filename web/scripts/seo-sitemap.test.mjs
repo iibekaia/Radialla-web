@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { LANGUAGES } from '../src/app/core/localization/localization.mjs';
+import { readCountryNames } from './country-names.mjs';
 import { seoPages } from './seo-pages.mjs';
 import {
   changeCounts,
@@ -15,7 +16,7 @@ import {
 } from './seo-sitemap.mjs';
 
 const json = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
-const countryNames = await json('../src/app/core/localization/country-names.json');
+const countryNames = await readCountryNames();
 const countries = (await json('../src/app/shared/data/countries.json')).filter((c) =>
   ['GE', 'AM', 'TR'].includes(c.code),
 );

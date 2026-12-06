@@ -175,5 +175,7 @@
   "seoStationTitle": "%@ — listen live online (%@)",
   "seoStationDescription": "Listen to %@ (%@) live for free — no app or sign-up needed. Discover more stations nearby on the map.",
   "seoStationsIn": "Popular stations: %@",
-  "seoStationWebsite": "Station website"
+  "seoStationWebsite": "Station website",
+  "seoNotFoundTitle": "Page not found",
+  "seoNotFoundDescription": "There is no page at this address, or it has moved. Choose a language or a country to listen to live radio."
 }
