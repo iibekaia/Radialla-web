@@ -113,11 +113,40 @@ test('countries are fetched a few at a time and returned in the given order', as
   assert.equal(most, 2);
 });
 
-test('a country that fails on every mirror fails the whole selection', async () => {
+test('a stalled country is asked again after a pause', async () => {
+  const waits = [];
+  let calls = 0;
+  const stations = await fetchPageStations(
+    ['GE'],
+    async () => {
+      // Both Radio Browser addresses stall once.
+      if (++calls <= 2) throw Error('timeout');
+      return { ok: true, json: async () => [row('Hereti FM', ID)] };
+    },
+    6,
+    { wait: async (ms) => waits.push(ms), onRetry: () => {} },
+  );
+  assert.deepEqual(
+    stations.map((s) => s.name),
+    ['Hereti FM'],
+  );
+  assert.deepEqual(waits, [5000]);
+});
+
+test('a country that still fails after every retry fails the whole selection', async () => {
+  let calls = 0;
   await assert.rejects(
-    fetchPageStations(['GE'], async () => {
-      throw Error('offline');
-    }),
+    fetchPageStations(
+      ['GE'],
+      async () => {
+        calls++;
+        throw Error('offline');
+      },
+      6,
+      { wait: async () => {}, onRetry: () => {} },
+    ),
     /offline/,
   );
+  // Three attempts, each on both addresses.
+  assert.equal(calls, 6);
 });

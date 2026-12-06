@@ -1,4 +1,5 @@
-const MIRRORS = ['de1.api.radio-browser.info', 'nl1.api.radio-browser.info'];
+/** Radio Browser's one server, then all.api, which resolves to whichever servers it runs. */
+const MIRRORS = ['de1.api.radio-browser.info', 'all.api.radio-browser.info'];
 
 /** One Radio Browser station by UUID, trying the next mirror on failure; null when none has it. */
 export async function fetchStationByUuid(id, signal, fetcher = fetch) {

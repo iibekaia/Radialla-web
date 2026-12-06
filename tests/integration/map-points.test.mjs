@@ -93,7 +93,7 @@ test('geo stations are paged with mirror failover and trimmed to map fields', as
   assert.deepEqual(requests, [
     'de1.api.radio-browser.info:0',
     'de1.api.radio-browser.info:5000',
-    'nl1.api.radio-browser.info:5000',
+    'all.api.radio-browser.info:5000',
   ]);
 });
 

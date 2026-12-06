@@ -8,6 +8,7 @@ import {
   normalizeStation,
 } from '../src/app/core/catalog/radio-browser.mjs';
 import { stationSlug } from '../src/app/core/sharing/station-link.mjs';
+import { logRetry, retrying } from './retry.mjs';
 
 export const STATIONS_PER_COUNTRY = 100;
 /** Room for duplicates and unusable rows among the most-listened ones. */
@@ -84,18 +85,20 @@ export function selectStations(rows, limit = STATIONS_PER_COUNTRY) {
 
 /**
  * Every given country's stations, in the given country order, a few requests at a time.
- * Any country that fails on both mirrors fails the whole selection.
+ * A failed country is asked again after a pause (`retry`: retrying's options); one that still
+ * fails fails the whole selection.
  */
-export async function fetchPageStations(codes, fetcher = fetch, concurrency = 6) {
+export async function fetchPageStations(codes, fetcher = fetch, concurrency = 6, retry = {}) {
   const results = new Map();
   let next = 0;
   async function worker() {
     while (next < codes.length) {
       const code = codes[next++];
-      results.set(
-        code,
-        selectStations(await fetchPopularStationRows(code, REQUEST_LIMIT, fetcher)),
-      );
+      const rows = await retrying(() => fetchPopularStationRows(code, REQUEST_LIMIT, fetcher), {
+        onRetry: logRetry(`stations of ${code}`),
+        ...retry,
+      });
+      results.set(code, selectStations(rows));
     }
   }
   await Promise.all(Array.from({ length: Math.min(concurrency, codes.length) }, worker));

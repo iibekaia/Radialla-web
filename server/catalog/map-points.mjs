@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 
-const RADIO_HOSTS = ['de1.api.radio-browser.info', 'nl1.api.radio-browser.info'];
+/** Radio Browser's one server, then all.api, which resolves to whichever servers it runs. */
+const RADIO_HOSTS = ['de1.api.radio-browser.info', 'all.api.radio-browser.info'];
 const PAGE_SIZE = 5000;
 const MAX_PAGES = 40;
 export const MAP_POINTS_TTL = 60 * 60 * 1000;

@@ -1,4 +1,8 @@
-export const RADIO_HOSTS = ['de1.api.radio-browser.info', 'nl1.api.radio-browser.info'];
+/**
+ * Radio Browser runs a single server today (de1); all.api resolves to whichever servers it runs,
+ * so the second attempt still reaches one after a stall and keeps working if de1 is renamed.
+ */
+export const RADIO_HOSTS = ['de1.api.radio-browser.info', 'all.api.radio-browser.info'];
 export function normalizeStation(raw) {
   if (
     !raw ||

@@ -28,6 +28,7 @@ import {
   sitemapXml,
 } from './seo-sitemap.mjs';
 import { fetchPageStations } from './seo-stations.mjs';
+import { logRetry, retrying } from './retry.mjs';
 import { readCountryNames } from './country-names.mjs';
 
 const dist = new URL('../dist/web/browser/', import.meta.url);
@@ -75,7 +76,11 @@ async function previousState() {
 }
 
 /** Country pages are only worth indexing where Radio Browser lists stations. */
-const counts = await catalog('country counts', () => fetchCountryCounts(), null);
+const counts = await catalog(
+  'country counts',
+  () => retrying(() => fetchCountryCounts(), { onRetry: logRetry('country counts') }),
+  null,
+);
 const countries = pagesWithStations(allCountries, counts);
 if (!counts) console.warn(`SEO: writing all ${countries.length} country pages without counts`);
 const stations = await catalog(

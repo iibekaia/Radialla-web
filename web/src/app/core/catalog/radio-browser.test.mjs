@@ -29,7 +29,7 @@ test('pagination uses raw row count and fails over between mirrors', async () =>
     return { ok: true, json: async () => [raw, { ...raw, geo_lat: null }] };
   });
   assert.equal(requests.length, 2);
-  assert.equal(requests[1].hostname, 'nl1.api.radio-browser.info');
+  assert.equal(requests[1].hostname, 'all.api.radio-browser.info');
   assert.equal(requests[1].searchParams.get('offset'), '500');
   assert.equal(requests[1].searchParams.get('countrycode'), 'GE');
   assert.equal(requests[1].searchParams.has('has_geo_info'), false);
@@ -117,7 +117,7 @@ test('popular station rows are ordered by listens and keep only the asked countr
     };
   });
   const query = requests[1].searchParams;
-  assert.equal(requests[1].hostname, 'nl1.api.radio-browser.info');
+  assert.equal(requests[1].hostname, 'all.api.radio-browser.info');
   assert.equal(requests[1].pathname, '/json/stations/search');
   assert.deepEqual(
     ['countrycode', 'hidebroken', 'order', 'reverse', 'limit'].map((key) => query.get(key)),
