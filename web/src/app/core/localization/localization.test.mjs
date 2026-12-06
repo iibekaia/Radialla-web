@@ -6,6 +6,7 @@ import {
   languageFromPath,
   languagePath,
   localizedHref,
+  localizedPathname,
   resolveLanguage,
   translate,
   translateCountry,
@@ -133,4 +134,19 @@ test('localized addresses move to the language page and keep query and hash', ()
     'https://example.com/app/tr/?station=x',
   );
   assert.equal(localizedHref('https://radialla.ge/ru/', '/', null), 'https://radialla.ge/');
+});
+
+test('another language keeps the page below the language segment', () => {
+  assert.equal(
+    localizedHref('https://radialla.ge/en/radio/georgia/?station=x', '/', 'ka'),
+    'https://radialla.ge/ka/radio/georgia/?station=x',
+  );
+  assert.equal(
+    localizedPathname('/app/zh-hans/radio/china/', '/app/', 'ko'),
+    '/app/ko/radio/china/',
+  );
+  assert.equal(localizedPathname('/en', '/', 'tr'), '/tr/');
+  // The root page has nothing below it; automatic language has no country pages.
+  assert.equal(localizedPathname('/', '/', 'ru'), '/ru/');
+  assert.equal(localizedPathname('/en/radio/georgia/', '/', null), '/');
 });

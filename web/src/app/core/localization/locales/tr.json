@@ -168,5 +168,8 @@
   "badgeEarnedMessage": "%@ ülkesinden ilk radyo dinleyişiniz. Radyo pasaportunuza yeni bir ülke eklendi.",
   "notBroadcasting": "Yayın henüz başlamadı",
   "liveNow": "Şu an yayında",
-  "creatorStudio": "Radyo oluştur"
+  "creatorStudio": "Radyo oluştur",
+  "seoCountryTitle": "%@ radyoları — canlı online radyo dinle",
+  "seoCountryDescription": "%@ radyo istasyonlarını ücretsiz ve canlı dinleyin. Haritada bulun, favorilerinizi kaydedin. Üyelik gerekmez.",
+  "seoCountries": "Ülkelere göre radyo"
 }

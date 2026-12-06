@@ -1,0 +1,51 @@
+/**
+ * Country pages: <base><language>/radio/<country slug>/, for example /ka/radio/georgia/.
+ * The build writes an indexable copy of index.html for each language and country with stations
+ * (web/scripts/seo-pages.mjs). The app opens the country such an address names and keeps a
+ * language page's address in step with the chosen country. The root page has no country pages.
+ */
+import { languageFromPath, languagePath } from '../localization/localization.mjs';
+
+export const COUNTRY_SEGMENT = 'radio';
+
+/** ASCII slug of an English country name ("São Tomé and Príncipe" → "sao-tome-and-principe"). */
+export function countrySlug(name) {
+  return String(name ?? '')
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** The country's page in a language, or null without a language or a usable name. */
+export function countryPagePath(basePath, language, country) {
+  const page = languagePath(basePath, language);
+  const slug = countrySlug(country?.name);
+  if (!slug || page === languagePath(basePath, null)) return null;
+  return `${page}${COUNTRY_SEGMENT}/${slug}/`;
+}
+
+/** The code of the country a country page address names, or null for any other address. */
+export function countryFromPath(pathname, basePath, countries) {
+  const language = languageFromPath(pathname, basePath);
+  if (!language) return null;
+  const [segment, slug, ...rest] = pathname
+    .slice(languagePath(basePath, language).length)
+    .split('/');
+  if (segment !== COUNTRY_SEGMENT || !slug || rest.some(Boolean)) return null;
+  const wanted = slug.toLowerCase();
+  return countries.find((c) => countrySlug(c.name) === wanted)?.code ?? null;
+}
+
+/**
+ * The address that shows a country choice: the country's page, or the language page when no
+ * country is chosen. Null on the root page, whose address stays as it is.
+ */
+export function countryAddress(pathname, basePath, country) {
+  const language = languageFromPath(pathname, basePath);
+  if (!language) return null;
+  return countryPagePath(basePath, language, country) || languagePath(basePath, language);
+}

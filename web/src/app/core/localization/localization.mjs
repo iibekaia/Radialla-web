@@ -39,12 +39,24 @@ export function languagePath(basePath, language) {
 }
 
 /**
+ * The same page in another language: swaps the language segment and keeps the page below it
+ * (/en/radio/georgia/ → /ka/radio/georgia/). Pages below a language exist only on language
+ * pages, so automatic language (null) leads to the base path.
+ */
+export function localizedPathname(pathname, basePath, language) {
+  const target = languagePath(basePath, language);
+  const current = languageFromPath(pathname, basePath);
+  if (!current || target === languagePath(basePath, null)) return target;
+  return target + pathname.slice(languagePath(basePath, current).length);
+}
+
+/**
  * The same address on a language page, keeping query and hash. Shared links use it so link
  * previews (built per language page) are in the sharer's interface language.
  */
 export function localizedHref(href, basePath, language) {
   const url = new URL(href);
-  url.pathname = languagePath(basePath, language);
+  url.pathname = localizedPathname(url.pathname, basePath, language);
   return url.href;
 }
 

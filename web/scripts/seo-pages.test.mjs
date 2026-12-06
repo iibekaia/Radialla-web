@@ -7,6 +7,7 @@ import {
   PREVIEW_IMAGE,
   applySeo,
   escapeHtml,
+  pagesWithStations,
   seoHead,
   seoPages,
   seoShell,
@@ -250,6 +251,188 @@ test('HTML escaping covers attribute and text contexts', () => {
     escapeHtml(`<a href="x">'&'</a>`),
     '&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;',
   );
+});
+
+const countryNames = JSON.parse(
+  await readFile(
+    new URL('../src/app/core/localization/country-names.json', import.meta.url),
+    'utf8',
+  ),
+);
+const allCountries = JSON.parse(
+  await readFile(new URL('../src/app/shared/data/countries.json', import.meta.url), 'utf8'),
+);
+const someCountries = allCountries.filter((c) => ['GE', 'AM', 'TR'].includes(c.code));
+const withCountries = seoPages(LANGUAGES, site, someCountries, countryNames);
+const countryPage = (code, language) =>
+  withCountries.find(
+    (p) => p.kind === 'country' && p.country.code === code && p.language === language,
+  );
+function renderWithCountries(page) {
+  return applySeo(template, {
+    language: page.language,
+    head: seoHead(page, withCountries, dictionaries, site),
+    shell: seoShell(page, LANGUAGES, dictionaries, withCountries),
+  });
+}
+
+test('only countries with stations get pages, unless the counts are unavailable', () => {
+  const counts = [
+    { code: 'GE', count: 40 },
+    { code: 'AM', count: 0 },
+  ];
+  assert.deepEqual(
+    pagesWithStations(someCountries, counts).map((c) => c.code),
+    ['GE'],
+  );
+  assert.equal(pagesWithStations(someCountries, null), someCountries);
+  assert.equal(pagesWithStations(someCountries, []), someCountries);
+});
+
+test('every language page is followed by one page per language and country', () => {
+  assert.equal(withCountries.length, pages.length + someCountries.length * LANGUAGES.length);
+  assert.deepEqual(
+    withCountries.slice(0, pages.length).map((p) => p.url),
+    pages.map((p) => p.url),
+  );
+  const georgia = countryPage('GE', 'ka');
+  assert.equal(georgia.path, 'ka/radio/georgia/');
+  assert.equal(georgia.url, 'https://radialla.ge/ka/radio/georgia/');
+  assert.equal(georgia.country.name, countryNames.ka.GE);
+  assert.equal(countryPage('GE', 'zh-Hans').path, 'zh-hans/radio/georgia/');
+  // A country's alternates are its own language versions, with English as x-default.
+  assert.deepEqual(
+    georgia.alternates.map((p) => [p.hreflang, p.url]),
+    [
+      ['x-default', 'https://radialla.ge/en/radio/georgia/'],
+      ...LANGUAGES.map(({ id }) => [id, `https://radialla.ge/${id.toLowerCase()}/radio/georgia/`]),
+    ],
+  );
+});
+
+test('every language has country page strings with one country placeholder', () => {
+  for (const { id } of LANGUAGES)
+    for (const key of ['seoCountryTitle', 'seoCountryDescription', 'seoCountries']) {
+      assert.ok(dictionaries[id][key]?.trim(), `${id} ${key}`);
+      const placeholders = (dictionaries[id][key].match(/%@/g) || []).length;
+      assert.equal(placeholders, key === 'seoCountries' ? 0 : 1, `${id} ${key}`);
+    }
+  for (const page of withCountries.filter((p) => p.kind === 'country')) {
+    const description = dictionaries[page.language].seoCountryDescription.replace(
+      '%@',
+      page.country.name,
+    );
+    assert.ok(description.length <= 170, `${page.url} description too long`);
+  }
+});
+
+test('a country page is self-canonical in its language with its own title', () => {
+  const page = countryPage('GE', 'ru');
+  const html = renderWithCountries(page);
+  const name = countryNames.ru.GE;
+  const heading = dictionaries.ru.seoCountryTitle.replace('%@', name);
+  assert.match(html, /<html lang="ru"/);
+  assert.ok(html.includes(`<title>${escapeHtml(heading)} · Radialla</title>`));
+  assert.ok(html.includes('<link rel="canonical" href="https://radialla.ge/ru/radio/georgia/">'));
+  assert.ok(
+    html.includes(
+      `<meta name="description" content="${escapeHtml(dictionaries.ru.seoCountryDescription.replace('%@', name))}">`,
+    ),
+  );
+  assert.ok(
+    html.includes('<meta property="og:url" content="https://radialla.ge/ru/radio/georgia/">'),
+  );
+  // Alternates name the same country in other languages, never the home pages.
+  assert.equal(html.match(/<link rel="alternate"/g).length, LANGUAGES.length + 1);
+  assert.ok(
+    html.includes(
+      '<link rel="alternate" hreflang="x-default" href="https://radialla.ge/en/radio/georgia/">',
+    ),
+  );
+  assert.ok(!html.includes('<link rel="alternate" hreflang="en" href="https://radialla.ge/en/">'));
+});
+
+test('a country page describes itself as a collection inside a breadcrumb', () => {
+  const page = countryPage('AM', 'tr');
+  const html = renderWithCountries(page);
+  const data = JSON.parse(
+    html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1],
+  );
+  const [website, , collection, breadcrumb] = data['@graph'];
+  assert.deepEqual(
+    data['@graph'].map((node) => node['@type']),
+    ['WebSite', 'Organization', 'CollectionPage', 'BreadcrumbList'],
+  );
+  // The site's languages come from the language pages only.
+  assert.deepEqual(
+    website.inLanguage,
+    LANGUAGES.map((l) => l.id),
+  );
+  assert.equal(collection.url, 'https://radialla.ge/tr/radio/armenia/');
+  assert.deepEqual(collection.about, { '@type': 'Country', name: countryNames.tr.AM });
+  assert.deepEqual(
+    breadcrumb.itemListElement.map((item) => [item.position, item.name, item.item]),
+    [
+      [1, 'Radialla', 'https://radialla.ge/tr/'],
+      [2, countryNames.tr.AM, 'https://radialla.ge/tr/radio/armenia/'],
+    ],
+  );
+});
+
+test('without JavaScript a country page links home and to its other languages', () => {
+  const dom = new JSDOM(renderWithCountries(countryPage('GE', 'en')));
+  try {
+    // Without scripting, noscript content is parsed as elements.
+    const content = dom.window.document.querySelector('noscript');
+    assert.equal(
+      content.querySelector('h1').textContent,
+      dictionaries.en.seoCountryTitle.replace('%@', countryNames.en.GE),
+    );
+    assert.equal(content.querySelector('p a').getAttribute('href'), 'en/');
+    assert.deepEqual(
+      [...content.querySelectorAll('nav a')].map((a) => a.getAttribute('href')),
+      LANGUAGES.map(({ id }) => `${id.toLowerCase()}/radio/georgia/`),
+    );
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('without JavaScript a home page lists its language’s country pages by name', () => {
+  for (const page of [withCountries[0], withCountries.find((p) => p.hreflang === 'en')]) {
+    const dom = new JSDOM(renderWithCountries(page));
+    try {
+      // Without scripting, noscript content is parsed as elements.
+      const content = dom.window.document.querySelector('noscript');
+      assert.equal(
+        content.querySelector('h2').textContent,
+        dictionaries[page.language].seoCountries,
+      );
+      const links = [...content.querySelectorAll('nav[aria-labelledby] a')];
+      const expected = someCountries
+        .map((c) => ({
+          name: countryNames[page.language][c.code],
+          path: countryPage(c.code, page.language).path,
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name, page.language));
+      assert.deepEqual(
+        links.map((a) => [a.textContent, a.getAttribute('href')]),
+        expected.map((c) => [c.name, c.path]),
+      );
+    } finally {
+      dom.window.close();
+    }
+  }
+});
+
+test('the sitemap gives each country page its own language alternates', () => {
+  const xml = sitemapXml(withCountries, '2026-12-06');
+  assert.equal(xml.match(/<url>/g).length, withCountries.length);
+  const entry = xml
+    .split('<url>')
+    .find((part) => part.includes('<loc>https://radialla.ge/hy/radio/turkiye/</loc>'));
+  assert.equal(entry.match(/<xhtml:link /g).length, LANGUAGES.length + 1);
+  assert.ok(entry.includes('hreflang="x-default" href="https://radialla.ge/en/radio/turkiye/"'));
 });
 
 test('the sitemap lists every page with all hreflang alternates', () => {

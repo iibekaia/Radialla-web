@@ -168,5 +168,8 @@
   "badgeEarnedMessage": "%@의 라디오를 처음 들었어요. 라디오 여권에 새 국가가 추가되었어요.",
   "notBroadcasting": "방송 준비 중",
   "liveNow": "지금 방송 중",
-  "creatorStudio": "라디오 만들기"
+  "creatorStudio": "라디오 만들기",
+  "seoCountryTitle": "%@ 온라인 라디오 — 라디오 방송국 실시간 듣기",
+  "seoCountryDescription": "%@의 라디오 방송을 무료로 실시간 청취하세요. 지도에서 방송국을 찾고 즐겨찾기에 저장하세요. 가입이 필요 없습니다.",
+  "seoCountries": "국가별 라디오"
 }

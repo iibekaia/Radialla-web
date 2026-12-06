@@ -155,6 +155,10 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
     this.emitArea();
     const station = this.focusedStation();
     if (station) this.focus(station, true);
+    // A country chosen before the map existed (a country page address) frames the map, and a
+    // granted location no longer moves it.
+    const country = this.countryCode();
+    if (country) this.focusCountry(country);
     const viewport = this.pairing.remoteViewport();
     if (viewport) this.setAutomaticView([viewport.latitude, viewport.longitude], viewport.zoom);
     else void this.location.restore();

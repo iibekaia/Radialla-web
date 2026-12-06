@@ -19,6 +19,7 @@ import { LocalizationService } from '../../core/localization/localization.servic
 import { COUNTRIES } from '../../shared/data/countries';
 import { overviewArea } from '../../core/catalog/viewport-catalog.mjs';
 import { linkWithoutStation, stationIdFromLink } from '../../core/sharing/station-link.mjs';
+import { PageRouteService } from '../../core/routing/page-route.service';
 import {
   areaStation,
   filterStations,
@@ -34,6 +35,7 @@ export class ExplorerService {
   readonly favorites = inject(FavoritesService);
   readonly player = inject(PlaybackService);
   private readonly pairing = inject(PairingService);
+  private readonly route = inject(PageRouteService);
   readonly discovering = signal(false);
   readonly discoveryNotice = signal('');
   readonly discoveredStationId = signal<string | null>(null);
@@ -91,7 +93,8 @@ export class ExplorerService {
     this.discovering.set(false);
   }
   readonly listCollapsed = signal(false);
-  readonly selectedCountry = signal<string | null>(null);
+  /** A country page address (/en/radio/georgia/) opens on its country. */
+  readonly selectedCountry = signal<string | null>(this.route.initialCountry);
   readonly countries = computed(() =>
     COUNTRIES.map((c) => ({ ...c, label: this.i18n.country(c.name, c.code) })).sort((a, b) =>
       a.label.localeCompare(b.label, this.i18n.language()),
@@ -204,6 +207,10 @@ export class ExplorerService {
       });
     });
     void this.catalog.load();
+    effect(() => {
+      const country = this.selectedCountry();
+      untracked(() => this.route.showCountry(country || null));
+    });
     effect(() => {
       const area = this.area();
       const country = this.selectedCountry();

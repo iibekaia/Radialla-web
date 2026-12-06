@@ -168,5 +168,8 @@
   "badgeEarnedMessage": "首次收听来自%@的电台，广播护照新增一个国家。",
   "notBroadcasting": "尚未开播",
   "liveNow": "正在直播",
-  "creatorStudio": "创建电台"
+  "creatorStudio": "创建电台",
+  "seoCountryTitle": "%@在线广播 — 电台直播在线收听",
+  "seoCountryDescription": "免费在线收听%@的电台直播。在地图上发现电台，并收藏你喜欢的电台。无需注册。",
+  "seoCountries": "按国家收听广播"
 }

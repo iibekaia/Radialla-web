@@ -5,8 +5,8 @@ import { LANGUAGE_KEY, writeDisplayedLanguage } from './language-storage.mjs';
 import {
   LANGUAGES,
   languageFromPath,
-  languagePath,
   localizedHref,
+  localizedPathname,
   resolveLanguage,
   translate,
   translateCountry,
@@ -56,10 +56,7 @@ export class LocalizationService {
       document.documentElement.lang = this.language();
       // The root page's prebuilt loading screen reads this before the app starts next time.
       if (!this.pathLanguage()) writeDisplayedLanguage(this.language());
-      document.title = `Radialla · ${this.t('seoTitle')}`;
-      document
-        .querySelector('meta[name="description"]')
-        ?.setAttribute('content', this.t('seoDescription'));
+      // The page title and description follow the page too: see PageRouteService.
     });
   }
   t(key: string, ...args: Array<string | number>) {
@@ -87,7 +84,11 @@ export class LocalizationService {
     // Keep a language page URL in step with the manual choice so reloads and shared links match.
     const next = value === 'auto' ? null : value;
     this.pathLanguage.set(next);
-    const { search, hash } = window.location;
-    history.replaceState(history.state, '', languagePath(this.basePath, next) + search + hash);
+    const { pathname, search, hash } = window.location;
+    history.replaceState(
+      history.state,
+      '',
+      localizedPathname(pathname, this.basePath, next) + search + hash,
+    );
   }
 }

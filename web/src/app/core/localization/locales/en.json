@@ -168,5 +168,8 @@
   "badgeEarnedMessage": "First radio listen from %@ — a new country in your radio passport.",
   "notBroadcasting": "Not broadcasting",
   "liveNow": "On air now",
-  "creatorStudio": "Create a radio"
+  "creatorStudio": "Create a radio",
+  "seoCountryTitle": "%@ radio — listen to live radio stations online",
+  "seoCountryDescription": "Listen to live radio from %@ for free: find stations on the map, browse the list and save your favorites. No sign-up needed.",
+  "seoCountries": "Radio by country"
 }
