@@ -6,7 +6,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 34px;
+  width: var(--language-picker-width, 34px);
   height: 38px;
 }
 .language-picker app-icon {

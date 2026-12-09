@@ -30,6 +30,7 @@ import {
 import { fetchPageStations } from './seo-stations.mjs';
 import { logRetry, retrying } from './retry.mjs';
 import { readCountryNames } from './country-names.mjs';
+import { privacyPages } from './privacy-pages.mjs';
 
 const dist = new URL('../dist/web/browser/', import.meta.url);
 const site = (process.env.SITE_URL || SITE_URL).replace(/\/$/, '');
@@ -90,7 +91,10 @@ const stations = await catalog(
 );
 
 const template = await readFile(new URL('index.html', dist), 'utf8');
-const pages = seoPages(LANGUAGES, site, countries, countryNames, stations);
+const pages = [
+  ...seoPages(LANGUAGES, site, countries, countryNames, stations),
+  ...privacyPages(LANGUAGES, site),
+];
 const fingerprints = new Map();
 for (const page of pages) {
   const head = seoHead(page, pages, dictionaries, site);

@@ -1,0 +1,40 @@
+<div class="policy-page">
+  <header class="policy-header">
+    <a class="brand" [href]="homeUrl()">
+      <img src="radio-logo-128.png" width="40" height="40" alt="" />
+      <span>Radialla</span>
+    </a>
+    <app-language-picker />
+  </header>
+  <main>
+    <h1>{{ i18n.t('privacyTitle') }}</h1>
+    <p class="updated">
+      {{ i18n.t('privacyUpdated') }}: <time datetime="2026-12-09">2026-12-09</time>
+    </p>
+    <article [attr.aria-label]="i18n.t('privacyTitle')">
+      <p>{{ i18n.t('privacyIntro') }}</p>
+      <h2>{{ i18n.t('privacyStorageTitle') }}</h2>
+      <p>{{ i18n.t('privacyStorageText') }}</p>
+      <h2>{{ i18n.t('privacyLocationTitle') }}</h2>
+      <p>{{ i18n.t('privacyLocationText') }}</p>
+      <h2>{{ i18n.t('privacyExternalTitle') }}</h2>
+      <p>{{ i18n.t('privacyExternalText') }}</p>
+      <h2>{{ i18n.t('privacyAnalyticsTitle') }}</h2>
+      <p>
+        {{ i18n.t('privacyAnalyticsText') }}
+        <a href="https://www.microsoft.com/privacy/privacystatement">{{
+          i18n.t('privacyMicrosoftLink')
+        }}</a
+        >{{ i18n.t('privacyAnalyticsAfter') }}
+      </p>
+      <h2>{{ i18n.t('privacyStudioTitle') }}</h2>
+      <p>{{ i18n.t('privacyStudioText') }}</p>
+      <p>{{ i18n.t('privacyPairingText') }}</p>
+      <h2>{{ i18n.t('privacyChoicesTitle') }}</h2>
+      <p>{{ i18n.t('privacyChoicesText') }}</p>
+    </article>
+  </main>
+  <footer>
+    <a [href]="homeUrl()">{{ i18n.t('privacyBack') }}</a>
+  </footer>
+</div>

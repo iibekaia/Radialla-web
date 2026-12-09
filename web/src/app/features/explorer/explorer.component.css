@@ -53,6 +53,16 @@
   gap: 4px;
   flex-shrink: 0;
 }
+.privacy-link {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--secondary);
+  font-size: 10px;
+  text-underline-offset: 3px;
+}
+.privacy-link:hover {
+  color: var(--text);
+}
 .header-actions .icon-button {
   width: 34px;
   height: 38px;

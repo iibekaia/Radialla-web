@@ -1,7 +1,8 @@
-import { Component, ElementRef, inject } from '@angular/core';
+import { Component, ElementRef, computed, inject } from '@angular/core';
 import { AnalyticsConsentService } from '../../core/privacy/analytics-consent.service';
 import { type AnalyticsConsent } from '../../core/privacy/analytics-consent.mjs';
 import { LocalizationService } from '../../core/localization/localization.service';
+import { privacyPolicyPath } from '../../core/privacy/privacy-policy.mjs';
 import {
   ANALYTICS_BANNER_ID,
   ANALYTICS_SETTINGS_BUTTON_ID,
@@ -20,7 +21,7 @@ export class PrivacyBannerComponent {
   readonly consent = inject(AnalyticsConsentService);
   readonly i18n = inject(LocalizationService);
   readonly bannerId = ANALYTICS_BANNER_ID;
-  readonly privacyUrl = 'https://www.microsoft.com/privacy/privacystatement';
+  readonly privacyUrl = computed(() => privacyPolicyPath(this.i18n.textLanguage()));
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   choose(value: AnalyticsConsent) {

@@ -12,7 +12,7 @@
     <div class="consent-copy">
       <p id="analytics-consent-text" class="consent-text">
         {{ i18n.t('analyticsConsentText') }}
-        <a [href]="privacyUrl" target="_blank" rel="noopener noreferrer">{{
+        <a [href]="privacyUrl()" target="_blank" rel="noopener noreferrer">{{
           i18n.t('analyticsLearnMore')
         }}</a>
       </p>

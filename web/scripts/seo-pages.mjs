@@ -224,6 +224,12 @@ export function notFoundPage() {
 
 /** The page's title and description in its language. */
 export function pageText(page, dictionaries) {
+  if (page.kind === 'privacy')
+    return {
+      title: `${text(dictionaries, page.language, 'privacyTitle')} · Radialla`,
+      heading: text(dictionaries, page.language, 'privacyTitle'),
+      description: text(dictionaries, page.language, 'privacyDescription'),
+    };
   if (page.kind === 'notfound')
     return {
       title: `${text(dictionaries, page.language, 'seoNotFoundTitle')} · Radialla`,
@@ -324,6 +330,22 @@ function structuredData(page, pages, dictionaries, site) {
       logo: `${site}${LOGO}`,
     },
   ];
+  if (page.kind === 'privacy')
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        ...shared,
+        {
+          '@type': 'WebPage',
+          '@id': `${page.url}#page`,
+          name: title,
+          url: page.url,
+          description,
+          inLanguage: page.language,
+          isPartOf: { '@id': `${site}/#website` },
+        },
+      ],
+    };
   if (page.kind === 'station')
     return {
       '@context': 'https://schema.org',
@@ -535,9 +557,11 @@ function stationFacts(page, dictionaries) {
 /** A loading screen for script-enabled browsers and real content when scripts are disabled. */
 export function seoShell(page, languages, dictionaries, pages = []) {
   const { heading, description } = pageText(page, dictionaries);
-  const loading = escapeHtml(text(dictionaries, page.language, LOADING_KEY));
+  const loading = escapeHtml(
+    text(dictionaries, page.language, page.kind === 'privacy' ? 'loading' : LOADING_KEY),
+  );
   const script =
-    page.hreflang === 'x-default' || page.kind === 'notfound'
+    page.kind !== 'privacy' && (page.hreflang === 'x-default' || page.kind === 'notfound')
       ? loadingLanguageScript(languages, dictionaries)
       : '';
   const tagline = escapeHtml(text(dictionaries, page.language, 'tagline'));
