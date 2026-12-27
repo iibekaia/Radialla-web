@@ -1,5 +1,6 @@
 // Runs after `ng build`: writes per-language, per-country and per-station index pages, the
-// 404 page, the sitemaps and the record of when each page last changed into the build output.
+// 404 page, the sitemaps, the record of when each page last changed and the site's own copy of
+// the station catalog into the build output.
 //
 // Country counts and station lists come from Radio Browser. In CI a failed request fails the
 // build, so a deployment never drops pages search engines already know; elsewhere the build
@@ -11,6 +12,7 @@ import {
   applySeo,
   notFoundPage,
   pagesWithStations,
+  seoGuide,
   seoHead,
   seoPages,
   seoShell,
@@ -28,6 +30,7 @@ import {
   sitemapXml,
 } from './seo-sitemap.mjs';
 import { fetchPageStations } from './seo-stations.mjs';
+import { staticCatalogFiles } from './static-catalog.mjs';
 import { logRetry, retrying } from './retry.mjs';
 import { readCountryNames } from './country-names.mjs';
 import { privacyPages } from './privacy-pages.mjs';
@@ -99,8 +102,9 @@ const fingerprints = new Map();
 for (const page of pages) {
   const head = seoHead(page, pages, dictionaries, site);
   const shell = seoShell(page, LANGUAGES, dictionaries, pages);
-  fingerprints.set(page.url, pageFingerprint(head, shell));
-  const html = applySeo(template, { language: page.language, head, shell });
+  const guide = seoGuide(page, LANGUAGES, dictionaries, pages);
+  fingerprints.set(page.url, pageFingerprint(head, shell, guide));
+  const html = applySeo(template, { language: page.language, head, shell, guide });
   const directory = new URL(page.path, dist);
   await mkdir(directory, { recursive: true });
   await writeFile(new URL('index.html', directory), html);
@@ -114,6 +118,12 @@ await writeFile(
     shell: seoShell(notFound, LANGUAGES, dictionaries, pages),
   }),
 );
+
+for (const [path, content] of staticCatalogFiles(counts, stations)) {
+  const file = new URL(path, dist);
+  await mkdir(new URL('./', file), { recursive: true });
+  await writeFile(file, JSON.stringify(content));
+}
 
 const previous = await previousState();
 const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');

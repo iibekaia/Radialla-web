@@ -68,10 +68,12 @@ export function changeCounts(state, previous) {
 /**
  * The sitemap files: home pages, country pages, then station pages by language, each split
  * where it would pass the protocol's limit (sitemap-stations-en.xml, sitemap-stations-en-2.xml).
+ * A page whose text has its canonical address elsewhere (the root) is not listed.
  */
 export function sitemapFiles(pages, limit = SITEMAP_LIMIT) {
   const groups = new Map();
   for (const page of pages) {
+    if (page.canonical && page.canonical !== page.url) continue;
     const name =
       page.kind === 'station'
         ? `sitemap-stations-${page.language.toLowerCase()}`

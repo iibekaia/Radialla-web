@@ -79,7 +79,7 @@ describe('PageRouteService', () => {
     route.showCountry(null);
     TestBed.tick();
     expect(location.pathname).toBe('/en/');
-    expect(document.title).toBe(`Radialla · ${en.seoTitle}`);
+    expect(document.title).toBe(`${en.seoTitle} · Radialla`);
   });
 
   it('adds the saved language at root and then follows country selection', () => {
@@ -157,8 +157,47 @@ describe('PageRouteService', () => {
     expect(canonical()).toBe('https://radialla.ge/ka/radio/armenia/');
     route.showCountry(null);
     expect(canonical()).toBe('https://radialla.ge/ka/');
-    expect(alternates()[0]).toEqual(['x-default', 'https://radialla.ge/']);
+    expect(alternates()[0]).toEqual(['x-default', 'https://radialla.ge/en/']);
     await i18n.ready();
+  });
+
+  it("keeps the root page's canonical address whichever country it is visited from", () => {
+    builtLinks('https://radialla.ge/ka/');
+    const { route } = open('/');
+    const country = TestBed.inject(CountryLocationService).country as ReturnType<
+      typeof signal<string | null>
+    >;
+    for (const [code, address] of [
+      ['US', '/en/'],
+      ['GE', '/ka/'],
+      ['TR', '/tr/'],
+    ]) {
+      country.set(code);
+      TestBed.tick();
+      expect(location.pathname).toBe(address);
+      expect(canonical()).toBe('https://radialla.ge/ka/');
+      expect(ogUrl()).toBe('https://radialla.ge/ka/');
+    }
+    // A country chosen there has a page of its own.
+    route.showCountry('AM');
+    expect(canonical()).toBe('https://radialla.ge/tr/radio/armenia/');
+    route.showCountry(null);
+    expect(canonical()).toBe('https://radialla.ge/ka/');
+  });
+
+  it('knows whether the page still shows what it was built about', () => {
+    const { route } = open('/en/radio/georgia/hereti-fm-9616a5b2/', true);
+    expect(route.showsBuiltPage()).toBe(true);
+    route.leaveStation();
+    expect(route.showsBuiltPage()).toBe(false);
+    TestBed.resetTestingModule();
+    document.querySelector('meta[name="radialla-station"]')?.remove();
+    const country = open('/en/radio/georgia/').route;
+    expect(country.showsBuiltPage()).toBe(true);
+    country.showCountry('AM');
+    expect(country.showsBuiltPage()).toBe(false);
+    country.showCountry('GE');
+    expect(country.showsBuiltPage()).toBe(true);
   });
 
   it('keeps the built links of a station page, the root and a page without a canonical address', () => {

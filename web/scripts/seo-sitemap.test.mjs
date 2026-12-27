@@ -38,7 +38,7 @@ const stations = [
   station('44444444', 'რადიო აჭარა', 'რადიო-აჭარა-44444444', 'GE'),
   station('55555555', 'Lav Radio', 'lav-radio-55555555', 'AM'),
 ];
-const homes = seoPages(LANGUAGES, site);
+const [root, ...homes] = seoPages(LANGUAGES, site);
 const pages = seoPages(LANGUAGES, site, countries, countryNames, stations);
 const urls = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 
@@ -114,7 +114,10 @@ test('the sitemaps group home, country and each language’s station pages', () 
       ['sitemap-stations-en-2.xml', 1],
     ],
   );
-  assert.equal(sitemapFiles(pages).flatMap((file) => file.pages).length, pages.length);
+  // The root's text has its canonical address on the Georgian page: only that one is listed.
+  const listed = sitemapFiles(pages).flatMap((file) => file.pages);
+  assert.equal(listed.length, pages.length - 1);
+  assert.ok(!listed.some((page) => page.url === root.url));
 });
 
 test('a sitemap lists each page with its own date and all its language versions', () => {
@@ -125,7 +128,7 @@ test('a sitemap lists each page with its own date and all its language versions'
     urls(xml),
     homes.map((page) => page.url),
   );
-  assert.equal(xml.match(/<xhtml:link /g).length, homes.length * homes.length);
+  assert.equal(xml.match(/<xhtml:link /g).length, homes.length * (homes.length + 1));
   const entry = (url) => xml.split('<url>').find((part) => part.includes(`<loc>${url}</loc>`));
   assert.ok(entry('https://radialla.ge/en/').includes('<lastmod>2026-11-20T08:00:00Z</lastmod>'));
   assert.ok(entry('https://radialla.ge/ka/').includes('<lastmod>2026-12-06T12:00:00Z</lastmod>'));

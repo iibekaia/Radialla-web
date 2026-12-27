@@ -29,7 +29,8 @@ export class LocalizationService {
   readonly languages = LANGUAGES;
   private readonly location = inject(CountryLocationService);
   private readonly basePath = new URL(document.baseURI).pathname;
-  private readonly startedAtHome = window.location.pathname === this.basePath;
+  /** The app started on the root page, whose address follows the automatic language. */
+  readonly startedAtHome = window.location.pathname === this.basePath;
   /** A language page URL (/ru/, /en/, ...) wins over saved and automatic choices. */
   private readonly pathLanguage = signal(languageFromPath(window.location.pathname, this.basePath));
   readonly language = computed(

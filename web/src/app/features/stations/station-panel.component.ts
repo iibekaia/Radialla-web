@@ -1,6 +1,7 @@
 import { LoadingSpinnerComponent } from '../../shared/ui/loading-spinner.component';
 import { StationActionsComponent } from './station-actions.component';
 import { CountryBrowserComponent } from './country-browser.component';
+import { PageGuideComponent } from './page-guide.component';
 import { FormsModule } from '@angular/forms';
 import {
   NgSelectComponent,
@@ -21,6 +22,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
     LoadingSpinnerComponent,
     StationActionsComponent,
     CountryBrowserComponent,
+    PageGuideComponent,
     StationImageComponent,
     IconComponent,
     FormsModule,

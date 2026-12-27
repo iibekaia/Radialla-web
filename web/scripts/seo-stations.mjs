@@ -1,7 +1,8 @@
 /**
  * Build-time station selection for station pages: each country's most-listened working
  * stations from Radio Browser, without repeats of the same name, with the details a station
- * page shows. The app resolves the station itself from its ID when the page opens.
+ * page shows. The app resolves the station itself from its ID when the page opens; `listing` is
+ * the station as the app lists it, for the site's own copy of the catalog (static-catalog.mjs).
  */
 import {
   fetchPopularStationRows,
@@ -64,6 +65,7 @@ export function pageStation(raw) {
     frequency: station.frequency,
     homepage: webAddress(raw.homepage, ['https:', 'http:']),
     logo: webAddress(raw.favicon, ['https:']),
+    listing: station,
   };
 }
 

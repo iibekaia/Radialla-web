@@ -14,6 +14,7 @@ import {
 } from './live-catalog.mjs';
 import { COUNTRIES } from '../../shared/data/countries';
 import { fetchRadioStation } from './radio-browser.mjs';
+import { fetchStaticCounts, fetchStaticStations } from './static-catalog.mjs';
 import { MAP_POINTS_TTL, MapPointIndex, fetchMapPoints } from './map-points.mjs';
 import countryRegions from '../../shared/data/country-regions.json';
 import {
@@ -79,7 +80,14 @@ export class CatalogService {
     favorites: false,
   };
   private readonly loader = new ViewportCatalogLoader({
-    fetch: (entry, signal) => fetchCountryStations(entry.code, fetch, signal),
+    fetch: async (entry, signal) => {
+      try {
+        return await fetchCountryStations(entry.code, fetch, signal);
+      } catch (error) {
+        if (!signal.aborted) await this.showStatic(entry.code);
+        throw error;
+      }
+    },
     isCached: (entry) => freshTimestamp(this.freshness[entry.cacheKey], CATALOG_TTL),
     received: (entry, stations) => {
       this.replaceCountry(entry, stations);
@@ -91,12 +99,9 @@ export class CatalogService {
       this.status.set({ key: 'კატალოგი ჩაიტვირთა: %@ სადგური', count: this.stations().length });
     },
     loading: (value) => this.detailsLoading.set(value),
-    failed: () =>
-      this.status.set({
-        key: this.isDemo() ? 'catalogUnavailable' : 'catalogStopped',
-        count: this.stations().length,
-      }),
+    failed: () => this.reportFailure(),
   });
+  private readonly staticStations = new Map<string, Promise<void>>();
   private indexRequest?: Promise<void>;
   private readonly refresh = () => {
     if (this.ready && document.visibilityState === 'visible') {
@@ -162,6 +167,7 @@ export class CatalogService {
       } catch {}
       void this.community.connect(this.config().apiBaseUrl);
       this.playbackReady.set(true);
+      void this.showStaticIndex();
       // Positions arrive in the background; the country overview is shown until then.
       void this.refreshMapPoints();
       // The Node API remains optional: catalog and browsing also work on static hosting.
@@ -176,10 +182,7 @@ export class CatalogService {
       await this.refreshIndex();
       await this.location.detect();
     } catch {
-      this.status.set({
-        key: this.isDemo() ? 'catalogUnavailable' : 'catalogStopped',
-        count: this.stations().length,
-      });
+      this.reportFailure();
     } finally {
       if (!this.destroyed) {
         this.ready = true;
@@ -192,6 +195,7 @@ export class CatalogService {
   }
   setViewport(area: MapArea | null, country: string | null, favorites = false) {
     this.viewport = { area, country, favorites };
+    if (country && !favorites) void this.showStatic(country);
     if (this.ready) this.scheduleViewport();
   }
   async discoveryCountry(code: string): Promise<Station[]> {
@@ -203,7 +207,8 @@ export class CatalogService {
       return this.stations().filter((s) => s.countryCode === code);
     }
   }
-  async findStation(id: string): Promise<Station | null> {
+  /** `country`: where the station is, if known, to find it while Radio Browser does not answer. */
+  async findStation(id: string, country: string | null = null): Promise<Station | null> {
     if (id.startsWith(RADIO_PREFIX)) {
       await this.community.refresh();
       return this.community.stations().find((s) => s.id === id) || null;
@@ -213,6 +218,7 @@ export class CatalogService {
     try {
       return await fetchRadioStation(id, fetch, this.controller.signal);
     } catch {
+      if (country) await this.showStatic(country);
       return this.stations().find((station) => station.id === id) || null;
     }
   }
@@ -234,7 +240,48 @@ export class CatalogService {
     else if (country) wanted = entries.filter((e) => e.code === country);
     else if (!overviewArea(area)) wanted = countriesInArea(entries, area);
     else wanted = entries.filter((e) => e.code === (this.location.country() || 'GE'));
+    // One country is shown from the site's own copy at once; several only if they fail to load.
+    if (wanted.length === 1) void this.showStatic(wanted[0].code);
     this.loader.update(wanted);
+  }
+  private reportFailure() {
+    this.status.set({
+      key: this.isDemo()
+        ? 'catalogUnavailable'
+        : this.staticStations.size
+          ? 'cached'
+          : 'catalogStopped',
+      count: this.stations().length,
+    });
+  }
+  /** Adds the site's own copy of a country's popular stations unless its live list has loaded. */
+  private showStatic(code: string): Promise<void> {
+    const listed = () => Object.keys(this.freshness).some((key) => key.startsWith(code + ':'));
+    if (this.destroyed || listed()) return Promise.resolve();
+    let request = this.staticStations.get(code);
+    if (!request) {
+      request = fetchStaticStations(code, fetch, this.controller.signal).then(
+        (stations) => {
+          if (this.destroyed || listed() || !stations.length) return;
+          this.merge(stations);
+          this.status.set({ key: 'cached' });
+        },
+        () => void this.staticStations.delete(code),
+      );
+      this.staticStations.set(code, request);
+    }
+    return request;
+  }
+  /** Shows the site's own station counts until Radio Browser's arrive; they never count as fresh. */
+  private async showStaticIndex() {
+    if (this.index().generatedAt) return;
+    try {
+      const counts = await fetchStaticCounts(fetch, this.controller.signal);
+      if (!this.destroyed && !this.index().generatedAt)
+        this.index.set(createLiveIndex(COUNTRIES, countryRegions, counts, 0));
+    } catch {
+      // The build had no Radio Browser to copy from.
+    }
   }
   private refreshIndex(): Promise<void> {
     if (this.destroyed) return Promise.resolve();

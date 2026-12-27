@@ -1,12 +1,13 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { LocalizationService } from '../localization/localization.service';
-import { languageFromPath } from '../localization/localization.mjs';
+import { languageFromPath, localizedPathname } from '../localization/localization.mjs';
 import { COUNTRIES } from '../../shared/data/countries';
 import {
   type PageLinks,
   countryAddress,
   countryFromPath,
   countryPagePath,
+  countryTitleKey,
   pageLinks,
 } from './country-page.mjs';
 
@@ -65,7 +66,8 @@ function applyLinks({ canonical, alternates }: PageLinks) {
  * keeps its address. A station page (/en/radio/georgia/hereti-fm-9616a5b2/) opens on its
  * country and station and keeps its address until another station or language replaces it.
  * The title matches the one the build wrote for that page, and the canonical address, og:url
- * and hreflang versions follow the address the way the build writes them.
+ * and hreflang versions follow the address the way the build writes them, except on the root page:
+ * its address follows the visitor's language, its canonical address does not.
  */
 @Injectable({ providedIn: 'root' })
 export class PageRouteService {
@@ -80,6 +82,13 @@ export class PageRouteService {
   readonly initialStation = this.stationPage()?.id ?? null;
   /** The station the page is about until another station or language replaces it. */
   readonly pageStation = computed(() => this.stationPage()?.id ?? null);
+  /**
+   * The app still shows the country or station the page was built about, so the text the build
+   * wrote for it applies (in the page's language: see PageGuideComponent).
+   */
+  readonly showsBuiltPage = computed(
+    () => this.country() === this.initialCountry && this.pageStation() === this.initialStation,
+  );
   /** What the page's one main heading (H1) names: the site, the chosen country or the station. */
   readonly topic = computed<'site' | 'country' | 'station'>(() =>
     this.stationPage() ? 'station' : this.country() ? 'country' : 'site',
@@ -92,8 +101,8 @@ export class PageRouteService {
       document.title = station
         ? station.title
         : name
-          ? `${this.i18n.t('seoCountryTitle', name)} · Radialla`
-          : `Radialla · ${this.i18n.t('seoTitle')}`;
+          ? `${this.i18n.t(countryTitleKey(this.i18n.textLanguage(), country?.code), name)} · Radialla`
+          : `${this.i18n.t('seoTitle')} · Radialla`;
       document
         .querySelector('meta[name="description"]')
         ?.setAttribute(
@@ -137,10 +146,19 @@ export class PageRouteService {
     if (path && path !== pathname) history.replaceState(history.state, '', path + search + hash);
     this.syncLinks();
   }
-  /** A station page keeps its built links; so do the root and pages without a canonical address. */
+  /**
+   * A station page keeps its built links; so do pages without a canonical address. The root
+   * page's address follows the visitor's language, but it is still the root page: its canonical
+   * address must not depend on the country a search engine visits from.
+   */
   private syncLinks() {
     if (!this.site || this.stationPage()) return;
-    const links = pageLinks(this.site, window.location.pathname, this.basePath, COUNTRIES);
+    // The address may not have caught up with a language change yet.
+    const path =
+      this.i18n.startedAtHome && !this.country()
+        ? this.basePath
+        : localizedPathname(window.location.pathname, this.basePath, this.i18n.language());
+    const links = pageLinks(this.site, path, this.basePath, COUNTRIES);
     if (links) applyLinks(links);
   }
 }

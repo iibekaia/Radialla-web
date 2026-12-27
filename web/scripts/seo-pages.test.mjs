@@ -12,6 +12,7 @@ import {
   notFoundPage,
   pagesWithStations,
   stationLanguages,
+  seoGuide,
   seoHead,
   seoPages,
   seoShell,
@@ -51,14 +52,15 @@ function render(page) {
     language: page.language,
     head: seoHead(page, pages, dictionaries, site),
     shell: seoShell(page, LANGUAGES, dictionaries),
+    guide: seoGuide(page, LANGUAGES, dictionaries),
   });
 }
 
-test('one x-default root plus a lowercase path per interface language', () => {
+test('one root plus a lowercase path per interface language', () => {
   assert.deepEqual(
     pages.map((p) => [p.path, p.hreflang, p.language]),
     [
-      ['', 'x-default', 'ka'],
+      ['', null, 'ka'],
       ['en/', 'en', 'en'],
       ['ka/', 'ka', 'ka'],
       ['ru/', 'ru', 'ru'],
@@ -88,28 +90,55 @@ test('a language page is self-canonical, lists every alternate and replaces old 
   assert.equal(html.match(/<meta name="description"/g).length, 1);
   assert.equal(html.match(/<meta property="og:title"/g).length, 1);
   assert.ok(!html.includes('content="old"'));
-  assert.ok(html.includes(`<title>Radialla · ${dictionaries.ru.seoTitle}</title>`));
+  // What people search for comes first, the site's name last.
+  assert.ok(html.includes(`<title>${dictionaries.ru.seoTitle} · Radialla</title>`));
   assert.ok(html.includes('<link rel="canonical" href="https://radialla.ge/ru/">'));
-  for (const p of pages)
+  for (const p of pages.filter((p) => p.hreflang))
     assert.ok(html.includes(`<link rel="alternate" hreflang="${p.hreflang}" href="${p.url}">`));
+  assert.ok(
+    html.includes('<link rel="alternate" hreflang="x-default" href="https://radialla.ge/en/">'),
+  );
   assert.ok(html.includes('<meta property="og:locale" content="ru_RU">'));
   assert.ok(html.includes('<meta name="robots" content="index, follow, max-image-preview:large">'));
 });
 
-test('the root is the canonical x-default page with Georgian content', () => {
+test('the root repeats the Georgian page, which is its canonical address', () => {
   const html = render(pages[0]);
   assert.match(html, /<html lang="ka"/);
-  assert.ok(html.includes('<link rel="canonical" href="https://radialla.ge/">'));
+  assert.ok(html.includes('<link rel="canonical" href="https://radialla.ge/ka/">'));
+  assert.ok(html.includes('<meta property="og:url" content="https://radialla.ge/ka/">'));
+  assert.ok(!html.includes('rel="alternate"'));
   assert.ok(html.includes(dictionaries.ka.seoDescription));
 });
 
-test('crawlable text and language links live inside app-root', () => {
-  const html = render(pages.find((p) => p.language === 'en'));
-  const root = html.match(/<app-root>([\s\S]*)<\/app-root>/)[1];
-  assert.ok(root.includes(`<h1>Radialla · ${dictionaries.en.seoTitle}</h1>`));
-  assert.ok(root.includes(dictionaries.en.seoDescription));
-  for (const { id } of LANGUAGES)
-    assert.ok(root.includes(`href="${id.toLowerCase()}/" hreflang="${id}"`), id);
+test('a page keeps its text and links once the app has replaced its loading screen', () => {
+  for (const { id: language } of LANGUAGES) {
+    const dom = new JSDOM(render(pages.find((p) => p.hreflang === language)), {
+      runScripts: 'dangerously',
+    });
+    try {
+      const { document } = dom.window;
+      // What Angular does when it starts: everything inside app-root goes.
+      document.querySelector('app-root').replaceChildren();
+      const guide = document.getElementById('page-guide');
+      assert.equal(guide.getAttribute('lang'), language);
+      assert.equal(guide.getAttribute('aria-label'), dictionaries[language].seoTitle);
+      assert.ok(guide.textContent.includes(dictionaries[language].seoDescription));
+      assert.ok(guide.textContent.includes(dictionaries[language].seoAbout));
+      assert.deepEqual(
+        [...guide.querySelectorAll('a[hreflang]')].map((a) => a.getAttribute('href')),
+        LANGUAGES.map(({ id }) => `${id.toLowerCase()}/`),
+      );
+      assert.equal(guide.closest('noscript'), null);
+    } finally {
+      dom.window.close();
+    }
+  }
+});
+
+test('a station name with replacement patterns is written as it is', () => {
+  const html = applySeo(template, { language: 'en', head: '', shell: "<p>Ca$h $& $' FM</p>" });
+  assert.ok(html.includes("<app-root><p>Ca$h $& $' FM</p></app-root>"));
 });
 
 test('with JavaScript enabled the initial page shows a loader without flashing the article', () => {
@@ -191,14 +220,10 @@ test('without JavaScript the description and language links remain visible inste
       dom.window.getComputedStyle(document.querySelector('.app-loading')).display,
       'none',
     );
-    assert.equal(
-      document.querySelector('noscript h1')?.textContent,
-      `Radialla · ${dictionaries.en.seoTitle}`,
-    );
-    assert.equal(document.querySelectorAll('noscript nav a').length, LANGUAGES.length);
-    assert.ok(
-      document.querySelector('.seo-shell').textContent.includes(dictionaries.en.seoDescription),
-    );
+    assert.equal(document.querySelector('noscript h1')?.textContent, dictionaries.en.seoTitle);
+    const guide = document.getElementById('page-guide');
+    assert.equal(guide.querySelectorAll('nav a').length, LANGUAGES.length);
+    assert.ok(guide.textContent.includes(dictionaries.en.seoDescription));
   } finally {
     dom.window.close();
   }
@@ -238,6 +263,7 @@ test('applying SEO twice gives the same page', () => {
     language: page.language,
     head: seoHead(page, pages, dictionaries, site),
     shell: seoShell(page, LANGUAGES, dictionaries),
+    guide: seoGuide(page, LANGUAGES, dictionaries),
   };
   const once = applySeo(template, options);
   assert.equal(applySeo(once, options), once);
@@ -271,6 +297,7 @@ function renderWithCountries(page) {
     language: page.language,
     head: seoHead(page, withCountries, dictionaries, site),
     shell: seoShell(page, LANGUAGES, dictionaries, withCountries),
+    guide: seoGuide(page, LANGUAGES, dictionaries, withCountries),
   });
 }
 
@@ -388,7 +415,9 @@ test('without JavaScript a country page links home and to its other languages', 
     );
     assert.equal(content.querySelector('p a').getAttribute('href'), 'en/');
     assert.deepEqual(
-      [...content.querySelectorAll('nav a')].map((a) => a.getAttribute('href')),
+      [...dom.window.document.querySelectorAll('#page-guide nav a')].map((a) =>
+        a.getAttribute('href'),
+      ),
       LANGUAGES.map(({ id }) => `${id.toLowerCase()}/radio/georgia/`),
     );
   } finally {
@@ -460,9 +489,11 @@ function renderWithStations(page) {
     language: page.language,
     head: seoHead(page, withStations, dictionaries, site),
     shell: seoShell(page, LANGUAGES, dictionaries, withStations),
+    guide: seoGuide(page, LANGUAGES, dictionaries, withStations),
   });
 }
 const noscriptOf = (html) => new JSDOM(html).window.document.querySelector('noscript');
+const guideOf = (html) => new JSDOM(html).window.document.getElementById('page-guide');
 
 test('a station gets pages in English and its country’s app language', () => {
   assert.deepEqual(stationLanguages(LANGUAGES, 'GE'), ['en', 'ka']);
@@ -534,6 +565,7 @@ test('a station page names the station, tells the app its ID and is a radio stat
     language: page.language,
     head: seoHead(page, withStations, dictionaries, site),
     shell: seoShell(page, LANGUAGES, dictionaries, withStations),
+    guide: seoGuide(page, LANGUAGES, dictionaries, withStations),
   };
   assert.equal(applySeo(html, options), html);
   assert.ok(!renderWithStations(countryPage('GE', 'ka')).includes('radialla-station'));
@@ -582,10 +614,11 @@ test('a station page describes the station as a broadcast service inside a bread
     assert.equal(plain[key], undefined, key);
 });
 
-test('without JavaScript a station page shows its facts and links its country’s stations', () => {
-  const content = noscriptOf(renderWithStations(stationPage(hereti, 'ka')));
-  assert.equal(content.querySelector('h1').textContent, 'Hereti FM');
-  const facts = content.querySelectorAll('p')[2];
+test('a station page shows its facts and links its country’s stations', () => {
+  const html = renderWithStations(stationPage(hereti, 'ka'));
+  assert.equal(noscriptOf(html).querySelector('h1').textContent, 'Hereti FM');
+  const content = guideOf(html);
+  const facts = content.querySelectorAll('p')[1];
   assert.equal(facts.textContent, `Kakheti, ${countryNames.ka.GE} · 101.3 FM · pop, news`);
   assert.equal(facts.querySelector('a').getAttribute('href'), 'ka/radio/georgia/');
   const website = content.querySelector('a[rel="nofollow noopener"]');
@@ -608,7 +641,7 @@ test('without JavaScript a station page shows its facts and links its country’
 test('a country page links its station pages, in its language or else in English', () => {
   const links = (code, language) =>
     [
-      ...noscriptOf(renderWithStations(countryPage(code, language))).querySelectorAll(
+      ...guideOf(renderWithStations(countryPage(code, language))).querySelectorAll(
         'nav[aria-labelledby="seo-stations"] a',
       ),
     ].map((a) => [a.getAttribute('href'), a.getAttribute('hreflang')]);
@@ -623,9 +656,38 @@ test('a country page links its station pages, in its language or else in English
   ]);
   assert.deepEqual(links('TR', 'tr'), []);
   assert.equal(
-    noscriptOf(renderWithStations(countryPage('GE', 'en'))).querySelector('#seo-stations')
-      .textContent,
+    guideOf(renderWithStations(countryPage('GE', 'en'))).querySelector('#seo-stations').textContent,
     dictionaries.en.seoStationsIn.replace('%@', countryNames.en.GE),
+  );
+});
+
+test('a home page links the country its language is from and its stations', () => {
+  const home = (language) =>
+    guideOf(renderWithStations(withStations.find((p) => p.hreflang === language)));
+  const links = [...home('ka').querySelectorAll('nav[aria-labelledby="seo-stations"] a')];
+  assert.deepEqual(
+    links.map((a) => a.getAttribute('href')),
+    [
+      'ka/radio/georgia/',
+      'ka/radio/georgia/რადიო-აჭარა-44444444/',
+      'ka/radio/georgia/hereti-fm-9616a5b2/',
+    ],
+  );
+  // English is no single country's; Turkey has no stations here.
+  assert.equal(home('en').querySelector('#seo-stations'), null);
+  assert.equal(home('tr').querySelector('#seo-stations'), null);
+});
+
+test('a language’s own country has a title in the words people there search with', () => {
+  const title = (code, language) => {
+    const html = renderWithCountries(countryPage(code, language));
+    return html.match(/<title>([^<]*)<\/title>/)[1];
+  };
+  assert.equal(title('GE', 'ka'), `${dictionaries.ka.seoLocalCountryTitle} · Radialla`);
+  assert.equal(title('AM', 'hy'), `${dictionaries.hy.seoLocalCountryTitle} · Radialla`);
+  assert.equal(
+    title('AM', 'ka'),
+    `${dictionaries.ka.seoCountryTitle.replace('%@', countryNames.ka.AM)} · Radialla`,
   );
 });
 
@@ -641,10 +703,10 @@ test('station links go by name, so a change in popularity does not change the pa
         ? p.station?.slug === slug && p.language === 'en'
         : p.kind === 'country' && p.country.code === 'GE' && p.language === 'en',
     );
-    return seoShell(page, LANGUAGES, dictionaries, all);
+    return seoGuide(page, LANGUAGES, dictionaries, all);
   };
   const names = (html) =>
-    [...noscriptOf(html).querySelectorAll('nav[aria-labelledby="seo-stations"] a')].map((a) =>
+    [...guideOf(html).querySelectorAll('nav[aria-labelledby="seo-stations"] a')].map((a) =>
       Number(a.textContent.slice(-2)),
     );
   const reversed = [...many].reverse();
@@ -686,6 +748,7 @@ test('the 404 page is not indexed, links every language and country, and keeps t
   } finally {
     dom.window.close();
   }
+  assert.equal(guideOf(html), null);
   const content = noscriptOf(html);
   assert.equal(content.querySelector('h1').textContent, dictionaries.en.seoNotFoundTitle);
   assert.deepEqual(
@@ -704,11 +767,11 @@ test('the 404 page is not indexed, links every language and country, and keeps t
 });
 
 test('the app moves to the same canonical address and versions the build wrote', () => {
-  for (const page of withCountries.filter((p) => p.path)) {
+  for (const page of withCountries) {
     assert.deepEqual(
       pageLinks(site, `/${page.path}`, '/', allCountries),
       {
-        canonical: page.url,
+        canonical: page.canonical || page.url,
         alternates: page.alternates.map((p) => ({ hreflang: p.hreflang, href: p.url })),
       },
       page.path,

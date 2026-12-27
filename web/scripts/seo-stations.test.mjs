@@ -40,7 +40,11 @@ test('a page station keeps the details a page shows and drops unsafe addresses',
       favicon: 'http://hereti.ge/logo.png',
     }),
   );
-  assert.deepEqual(station, {
+  // The station as the app lists it, for the site's own copy of the catalog.
+  const { listing, ...page } = station;
+  assert.equal(listing.id, ID);
+  assert.equal(listing.streamUrl, 'https://stream.example.ge/live');
+  assert.deepEqual(page, {
     id: ID,
     name: 'Hereti FM 101.3',
     slug: 'hereti-fm-101-3-9616a5b2',

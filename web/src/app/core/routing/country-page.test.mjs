@@ -7,6 +7,7 @@ import {
   countryFromPath,
   countryPagePath,
   countrySlug,
+  countryTitleKey,
   pageLinks,
   stationPagePath,
 } from './country-page.mjs';
@@ -85,6 +86,13 @@ test('a chosen country moves a language page to its country page and back', () =
   assert.equal(countryAddress('/', '/', georgia), null);
 });
 
+test('only a language’s own country has a title of its own', () => {
+  assert.equal(countryTitleKey('ka', 'GE'), 'seoLocalCountryTitle');
+  assert.equal(countryTitleKey('ka', 'AM'), 'seoCountryTitle');
+  assert.equal(countryTitleKey('ru', 'GE'), 'seoCountryTitle');
+  assert.equal(countryTitleKey('en', 'GB'), 'seoCountryTitle');
+});
+
 test('language and country pages list the same versions the build writes', () => {
   const site = 'https://radialla.ge';
   const country = pageLinks(site, '/ka/radio/georgia/', '/', countries);
@@ -100,13 +108,21 @@ test('language and country pages list the same versions the build writes', () =>
   );
   const home = pageLinks(site, '/ru/', '/', countries);
   assert.equal(home.canonical, 'https://radialla.ge/ru/');
-  assert.deepEqual(home.alternates[0], { hreflang: 'x-default', href: 'https://radialla.ge/' });
+  assert.deepEqual(home.alternates[0], { hreflang: 'x-default', href: 'https://radialla.ge/en/' });
   assert.deepEqual(home.alternates[5], {
     hreflang: 'zh-Hans',
     href: 'https://radialla.ge/zh-hans/',
   });
+  // The root shows the Georgian page, so that is its canonical address.
+  assert.deepEqual(pageLinks(site, '/', '/', countries), {
+    canonical: 'https://radialla.ge/ka/',
+    alternates: [],
+  });
   // Below a base path, and nothing for addresses that are not language or country pages.
-  assert.equal(pageLinks(site, '/app/en/', '/app/', countries).alternates[0].href, `${site}/app/`);
-  for (const path of ['/', '/en/radio/georgia/hereti-fm-9616a5b2/', '/en/radio/narnia/', '/de/'])
+  assert.equal(
+    pageLinks(site, '/app/ru/', '/app/', countries).alternates[0].href,
+    `${site}/app/en/`,
+  );
+  for (const path of ['/en/radio/georgia/hereti-fm-9616a5b2/', '/en/radio/narnia/', '/de/'])
     assert.equal(pageLinks(site, path, '/', countries), null, path);
 });

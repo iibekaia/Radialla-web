@@ -1,4 +1,9 @@
 export const COUNTRY_SEGMENT: string;
+export const ROOT_LANGUAGE: string;
+export function countryTitleKey(
+  language: string,
+  code: string | null | undefined,
+): 'seoLocalCountryTitle' | 'seoCountryTitle';
 export function countrySlug(name: string | null | undefined): string;
 export function countryPagePath(
   basePath: string,

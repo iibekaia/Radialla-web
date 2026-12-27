@@ -22,6 +22,10 @@ export function resolveLanguage(preference, countryCode) {
   const code = typeof countryCode === 'string' ? countryCode.trim().toUpperCase() : '';
   return /^[A-Z]{2}$/.test(code) ? countryLanguages[code] || 'en' : 'en';
 }
+/** The country whose language this is (Georgia for Georgian), or null: English has none. */
+export function languageCountry(language) {
+  return Object.keys(countryLanguages).find((code) => countryLanguages[code] === language) ?? null;
+}
 /** Language pages live at <base>/<lowercase id>/, e.g. /ru/ or /zh-hans/. */
 export function languageFromPath(pathname, basePath = '/') {
   if (typeof pathname !== 'string' || typeof basePath !== 'string') return null;

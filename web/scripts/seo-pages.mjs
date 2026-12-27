@@ -3,18 +3,32 @@
  * indexable copy of index.html per interface language (/en/, /ka/, ...) plus the
  * language-neutral root, one per language and country (/ka/radio/georgia/) and one per
  * popular station (/ka/radio/georgia/hereti-fm-9616a5b2/), each with its own title,
- * description, canonical URL, hreflang alternates, structured data and a no-JavaScript text
- * fallback. Angular replaces the initial loading screen when it starts.
+ * description, canonical URL, hreflang alternates, structured data and text.
+ *
+ * Search engines index what is left once the app has started, and may not fetch what the app
+ * loads from elsewhere (Radio Browser's robots.txt turns every crawler away). So a page's text
+ * and links are in a guide next to <app-root>, which the app shows at the end of its station
+ * list (features/stations/page-guide.component.ts). Only the main heading and the country list,
+ * which the app has of its own, are a no-JavaScript fallback inside the loading screen Angular
+ * replaces when it starts.
  */
 import {
   DISPLAYED_LANGUAGE_KEY,
   LANGUAGE_KEY,
 } from '../src/app/core/localization/language-storage.mjs';
-import { resolveLanguage, translateCountry } from '../src/app/core/localization/localization.mjs';
-import { countryPagePath, stationPagePath } from '../src/app/core/routing/country-page.mjs';
+import {
+  languageCountry,
+  resolveLanguage,
+  translateCountry,
+} from '../src/app/core/localization/localization.mjs';
+import {
+  ROOT_LANGUAGE,
+  countryPagePath,
+  countryTitleKey,
+  stationPagePath,
+} from '../src/app/core/routing/country-page.mjs';
 
 export const SITE_URL = 'https://radialla.ge';
-export const DEFAULT_CONTENT_LANGUAGE = 'ka';
 const OG_LOCALES = {
   en: 'en_US',
   ka: 'ka_GE',
@@ -72,10 +86,11 @@ export function stationLanguages(languages, countryCode) {
 }
 
 /**
- * Root (x-default, Georgian content) first, then one page per language, then one page per
- * language for every given country, then the given stations' pages (see stationLanguages) for
- * stations whose country has pages. Each page lists the versions of itself in other languages;
- * a country's or station's English page is its x-default.
+ * Root first, then one page per language, then one page per language for every given country,
+ * then the given stations' pages (see stationLanguages) for stations whose country has pages.
+ * Each page lists the versions of itself in other languages, with English as its x-default.
+ * The root repeats the Georgian page, so that page is its canonical address: two addresses for
+ * the same text would compete with each other in search results.
  */
 export function seoPages(
   languages,
@@ -84,24 +99,24 @@ export function seoPages(
   countryNames = {},
   stations = [],
 ) {
-  const homes = [
-    {
-      kind: 'home',
-      path: '',
-      url: `${site}/`,
-      language: DEFAULT_CONTENT_LANGUAGE,
-      hreflang: 'x-default',
-    },
-    ...languages.map(({ id }) => ({
+  const root = {
+    kind: 'home',
+    path: '',
+    url: `${site}/`,
+    canonical: `${site}/${languageSegment(ROOT_LANGUAGE)}/`,
+    language: ROOT_LANGUAGE,
+    hreflang: null,
+    alternates: [],
+  };
+  const homes = linkVersions(
+    languages.map(({ id }) => ({
       kind: 'home',
       path: `${languageSegment(id)}/`,
       url: `${site}/${languageSegment(id)}/`,
       language: id,
       hreflang: id,
     })),
-  ];
-  const homeAlternates = homes.map(alternate);
-  for (const page of homes) page.alternates = homeAlternates;
+  );
   const countryIn = (country, id) => ({
     code: country.code,
     name: translateCountry(countryNames, id, country.code, country.name),
@@ -141,7 +156,7 @@ export function seoPages(
       }),
     );
   });
-  return [...homes, ...countryPages, ...stationPages];
+  return [root, ...homes, ...countryPages, ...stationPages];
 }
 
 /**
@@ -222,46 +237,34 @@ export function notFoundPage() {
   };
 }
 
-/** The page's title and description in its language. */
+/**
+ * The page's title, main heading and description in its language, and its topic: the title
+ * without the site's name.
+ */
 export function pageText(page, dictionaries) {
-  if (page.kind === 'privacy')
-    return {
-      title: `${text(dictionaries, page.language, 'privacyTitle')} · Radialla`,
-      heading: text(dictionaries, page.language, 'privacyTitle'),
-      description: text(dictionaries, page.language, 'privacyDescription'),
-    };
-  if (page.kind === 'notfound')
-    return {
-      title: `${text(dictionaries, page.language, 'seoNotFoundTitle')} · Radialla`,
-      heading: text(dictionaries, page.language, 'seoNotFoundTitle'),
-      description: text(dictionaries, page.language, 'seoNotFoundDescription'),
-    };
+  const t = (key, ...args) => text(dictionaries, page.language, key, ...args);
+  const named = (topic, description, heading = topic) => ({
+    title: `${topic} · Radialla`,
+    topic,
+    heading,
+    description,
+  });
+  if (page.kind === 'privacy') return named(t('privacyTitle'), t('privacyDescription'));
+  if (page.kind === 'notfound') return named(t('seoNotFoundTitle'), t('seoNotFoundDescription'));
   if (page.kind === 'station') {
-    const { name } = page.station;
-    return {
-      title: `${text(dictionaries, page.language, 'seoStationTitle', name, page.country.name)} · Radialla`,
-      heading: name,
-      description: text(
-        dictionaries,
-        page.language,
-        'seoStationDescription',
-        name,
-        page.country.name,
-      ),
-    };
+    const names = [page.station.name, page.country.name];
+    return named(
+      t('seoStationTitle', ...names),
+      t('seoStationDescription', ...names),
+      page.station.name,
+    );
   }
   if (page.kind === 'country')
-    return {
-      title: `${text(dictionaries, page.language, 'seoCountryTitle', page.country.name)} · Radialla`,
-      heading: text(dictionaries, page.language, 'seoCountryTitle', page.country.name),
-      description: text(dictionaries, page.language, 'seoCountryDescription', page.country.name),
-    };
-  const title = `Radialla · ${text(dictionaries, page.language, 'seoTitle')}`;
-  return {
-    title,
-    heading: title,
-    description: text(dictionaries, page.language, 'seoDescription'),
-  };
+    return named(
+      t(countryTitleKey(page.language, page.country.code), page.country.name),
+      t('seoCountryDescription', page.country.name),
+    );
+  return named(t('seoTitle'), t('seoDescription'));
 }
 
 function languageHome(pages, language, site) {
@@ -277,7 +280,7 @@ function siteLanguages(pages) {
   if (!siteLanguageLists.has(pages))
     siteLanguageLists.set(
       pages,
-      pages.filter((p) => p.kind === 'home' && p.hreflang !== 'x-default').map((p) => p.language),
+      pages.filter((p) => p.kind === 'home' && p.hreflang).map((p) => p.language),
     );
   return siteLanguageLists.get(pages);
 }
@@ -311,6 +314,11 @@ function stationData(page) {
   };
 }
 
+/** The address search engines should show the page's text under: its own, except for the root. */
+export function canonicalUrl(page) {
+  return page.canonical || page.url;
+}
+
 function structuredData(page, pages, dictionaries, site) {
   const { title, description } = pageText(page, dictionaries);
   const shared = [
@@ -319,6 +327,7 @@ function structuredData(page, pages, dictionaries, site) {
       '@id': `${site}/#website`,
       url: `${site}/`,
       name: 'Radialla',
+      alternateName: ['Radialla Radio', new URL(site).host],
       inLanguage: siteLanguages(pages),
       publisher: { '@id': `${site}/#organization` },
     },
@@ -388,19 +397,21 @@ function structuredData(page, pages, dictionaries, site) {
         breadcrumb(page, pages, site, [{ name: page.country.name, item: page.url }]),
       ],
     };
+  const address = canonicalUrl(page);
   return {
     '@context': 'https://schema.org',
     '@graph': [
       ...shared,
       {
         '@type': 'WebApplication',
-        '@id': `${page.url}#app`,
-        name: title,
-        url: page.url,
+        '@id': `${address}#app`,
+        name: 'Radialla',
+        url: address,
         description,
         inLanguage: page.language,
         applicationCategory: 'MultimediaApplication',
         operatingSystem: 'Any',
+        isAccessibleForFree: true,
         isPartOf: { '@id': `${site}/#website` },
       },
     ],
@@ -419,7 +430,7 @@ export function seoHead(page, pages, dictionaries, site = SITE_URL) {
     .map((p) => `<link rel="alternate" hreflang="${p.hreflang}" href="${p.url}">`)
     .join('\n    ');
   const address = indexable
-    ? `\n    <link rel="canonical" href="${page.url}">\n    ${alternates}`
+    ? `\n    <link rel="canonical" href="${canonicalUrl(page)}">\n    ${alternates}`
     : '';
   const localeAlternates = Object.values(OG_LOCALES)
     .filter((value) => value !== locale)
@@ -437,7 +448,7 @@ export function seoHead(page, pages, dictionaries, site = SITE_URL) {
     <meta property="og:type" content="${page.kind === 'station' ? 'music.radio_station' : 'website'}">
     <meta property="og:site_name" content="Radialla">
     <meta property="og:title" content="${escapeHtml(title)}">
-    <meta property="og:description" content="${escapeHtml(description)}">${indexable ? `\n    <meta property="og:url" content="${page.url}">` : ''}
+    <meta property="og:description" content="${escapeHtml(description)}">${indexable ? `\n    <meta property="og:url" content="${canonicalUrl(page)}">` : ''}
     <meta property="og:image" content="${site}${PREVIEW_IMAGE.path}">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="${PREVIEW_IMAGE.width}">
@@ -458,12 +469,14 @@ export function seoHead(page, pages, dictionaries, site = SITE_URL) {
       .app-loading-spinner{width:24px;height:24px;border:3px solid #f15a2233;border-top-color:#f15a22;border-radius:50%;animation:app-loading-spin 1s linear infinite}
       @keyframes app-loading-spin{to{transform:rotate(360deg)}}
       @media(prefers-reduced-motion:reduce){.app-loading-spinner{animation:none}}
-      .seo-shell{max-width:36rem;margin:12vh auto;padding:0 1.5rem;font:16px/1.55 'Noto Sans Georgian',system-ui,sans-serif;color:#1d1d1f}
+      .seo-shell,body>#page-guide{max-width:36rem;margin:12vh auto 0;padding:0 1.5rem;font:16px/1.55 'Noto Sans Georgian',system-ui,sans-serif;color:#1d1d1f}
       .seo-shell h1{font-size:1.5rem;margin:.75rem 0 .25rem}
-      .seo-shell h2{font-size:1.125rem;margin:1.5rem 0 .25rem}
-      .seo-shell ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1rem}
-      .seo-shell a{color:#f15a22}
-      @media(prefers-color-scheme:dark){.app-loading{background:#0d0e0f;color:#f6f6f7}.seo-shell{color:#f6f6f7}}
+      :is(.seo-shell,body>#page-guide) h2{font-size:1.125rem;margin:1.5rem 0 .25rem}
+      :is(.seo-shell,body>#page-guide) ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5rem 1rem}
+      :is(.seo-shell,body>#page-guide) a{color:#f15a22}
+      body>#page-guide{margin:0 auto 12vh}
+      @media(scripting:enabled){body>#page-guide{display:none}}
+      @media(prefers-color-scheme:dark){.app-loading{background:#0d0e0f;color:#f6f6f7}.seo-shell,body>#page-guide{color:#f6f6f7}}
     </style>`;
 }
 
@@ -519,14 +532,35 @@ function countryLinks(page, pages, dictionaries) {
 /** How many of its country's other stations a station page links. */
 const RELATED_STATIONS = 20;
 
-/** A country page links all its station pages; a station page links some of the others. */
+/** How many stations a home page links. */
+const HOME_STATIONS = 40;
+
+/** The country whose stations a page links: a home page's is the one its language is from. */
+function linkedCountry(page, pages) {
+  if (page.kind !== 'home') return page.country;
+  const code = languageCountry(page.language);
+  return pages.find(
+    (p) => p.kind === 'country' && p.language === page.language && p.country.code === code,
+  )?.country;
+}
+
+/**
+ * A country page links all its station pages, a station page some of the others, and a home
+ * page the country its language is from and some of its stations.
+ */
 function stationLinks(page, pages, dictionaries) {
-  if (page.kind !== 'country' && page.kind !== 'station') return '';
-  const all = countryStations(pages, page.country.code, page.language);
+  const country = linkedCountry(page, pages);
+  if (!country) return '';
+  const all = countryStations(pages, country.code, page.language);
   const links =
-    page.kind === 'station' ? neighbourStations(all, page.station.id, RELATED_STATIONS) : all;
+    page.kind === 'station'
+      ? neighbourStations(all, page.station.id, RELATED_STATIONS)
+      : page.kind === 'home'
+        ? all.slice(0, HOME_STATIONS)
+        : all;
   if (!links.length) return '';
-  const label = escapeHtml(text(dictionaries, page.language, 'seoStationsIn', page.country.name));
+  const name = escapeHtml(text(dictionaries, page.language, 'seoStationsIn', country.name));
+  const label = page.kind === 'home' ? `<a href="${escapeHtml(country.path)}">${name}</a>` : name;
   const items = links
     .map((p) => {
       const language = p.language === page.language ? '' : ` hreflang="${p.language}"`;
@@ -554,22 +588,54 @@ function stationFacts(page, dictionaries) {
   return `<p>${facts}</p>${website}`;
 }
 
-/** A loading screen for script-enabled browsers and real content when scripts are disabled. */
+/** The pages whose text the app shows: a policy page has its own, the 404 page none. */
+const hasGuide = (page) => page.kind !== 'privacy' && page.kind !== 'notfound';
+
+/** Links to the page in its other languages. */
+function languageNav(page, languages, dictionaries) {
+  const label = escapeHtml(text(dictionaries, page.language, 'chooseLanguage'));
+  return `<nav aria-label="${label}"><ul>${languageLinks(page, languages)}</ul></nav>`;
+}
+
+/**
+ * What the page is about, for readers and search engines alike: its description, a station's
+ * facts, and links to stations and to its other languages. It is next to <app-root>, so
+ * starting the app does not remove it; the app shows it at the end of its station list, headed
+ * by the page's topic (its label). Until then, or without scripts, it follows the loading
+ * screen's fallback.
+ */
+export function seoGuide(page, languages, dictionaries, pages = []) {
+  if (!hasGuide(page)) return '';
+  const { topic, description } = pageText(page, dictionaries);
+  const about =
+    page.kind === 'home'
+      ? `<p>${escapeHtml(text(dictionaries, page.language, 'seoAbout'))}</p>`
+      : '';
+  return `<section id="page-guide" lang="${page.language}" aria-label="${escapeHtml(topic)}"><p>${escapeHtml(description)}</p>${about}${stationFacts(page, dictionaries)}${stationLinks(page, pages, dictionaries)}${languageNav(page, languages, dictionaries)}</section>`;
+}
+
+/**
+ * A loading screen for script-enabled browsers and, when scripts are disabled, what the app
+ * itself would show: the page's main heading and the countries. Pages without a guide have all
+ * their text here.
+ */
 export function seoShell(page, languages, dictionaries, pages = []) {
   const { heading, description } = pageText(page, dictionaries);
   const loading = escapeHtml(
     text(dictionaries, page.language, page.kind === 'privacy' ? 'loading' : LOADING_KEY),
   );
+  const root = page.kind === 'home' && !page.path;
   const script =
-    page.kind !== 'privacy' && (page.hreflang === 'x-default' || page.kind === 'notfound')
-      ? loadingLanguageScript(languages, dictionaries)
-      : '';
+    root || page.kind === 'notfound' ? loadingLanguageScript(languages, dictionaries) : '';
   const tagline = escapeHtml(text(dictionaries, page.language, 'tagline'));
   const intro =
     page.kind === 'home'
       ? `<p><strong>${tagline}</strong></p>`
       : `<p><a href="${languageSegment(page.language)}/">Radialla</a> · ${tagline}</p>`;
-  return `<main class="app-loading" role="status"><img src="radio-logo-128.png" alt="" width="56" height="56"><strong>Radialla</strong><span class="app-loading-spinner" aria-hidden="true"></span><p>${loading}</p></main>${script}<noscript><style>.app-loading{display:none}</style><main class="seo-shell"><img src="radio-logo-128.png" alt="" width="56" height="56"><h1>${escapeHtml(heading)}</h1>${intro}<p>${escapeHtml(description)}</p>${stationFacts(page, dictionaries)}<nav aria-label="${escapeHtml(text(dictionaries, page.language, 'chooseLanguage'))}"><ul>${languageLinks(page, languages)}</ul></nav>${countryLinks(page, pages, dictionaries)}${stationLinks(page, pages, dictionaries)}</main></noscript>`;
+  const rest = hasGuide(page)
+    ? ''
+    : `<p>${escapeHtml(description)}</p>${languageNav(page, languages, dictionaries)}`;
+  return `<main class="app-loading" role="status"><img src="radio-logo-128.png" alt="" width="56" height="56"><strong>Radialla</strong><span class="app-loading-spinner" aria-hidden="true"></span><p>${loading}</p></main>${script}<noscript><style>.app-loading{display:none}</style><main class="seo-shell"><img src="radio-logo-128.png" alt="" width="56" height="56"><h1>${escapeHtml(heading)}</h1>${intro}${rest}${countryLinks(page, pages, dictionaries)}</main></noscript>`;
 }
 
 const SEO_TAGS = [
@@ -579,10 +645,11 @@ const SEO_TAGS = [
   /[ \t]*<link\s+rel="(?:canonical|alternate)"[^>]*>\s*/g,
   /[ \t]*<script\s+type="application\/ld\+json">[\s\S]*?<\/script>\s*/g,
   /[ \t]*<style\s+id="seo-shell-style">[\s\S]*?<\/style>\s*/g,
+  /\s*<section\s+id="page-guide"[\s\S]*?<\/section>/g,
 ];
 
 /** Replaces any earlier SEO tags, so it can run on its own output. */
-export function applySeo(html, { language, head, shell }) {
+export function applySeo(html, { language, head, shell, guide = '' }) {
   let output = html.replace(/<html\b[^>]*>/, (tag) =>
     /\slang="[^"]*"/.test(tag)
       ? tag.replace(/\slang="[^"]*"/, ` lang="${language}"`)
@@ -595,5 +662,10 @@ export function applySeo(html, { language, head, shell }) {
   output = output.replace(anchor, (tag) => `${tag}\n    ${head}\n    `);
   if (!/<app-root\b[^>]*>[\s\S]*?<\/app-root>/.test(output))
     throw Error('index.html has no <app-root> element');
-  return output.replace(/<app-root\b[^>]*>[\s\S]*?<\/app-root>/, `<app-root>${shell}</app-root>`);
+  const after = guide && `\n    ${guide}`;
+  // A function, because station names may contain replacement patterns such as "$&".
+  return output.replace(
+    /<app-root\b[^>]*>[\s\S]*?<\/app-root>/,
+    () => `<app-root>${shell}</app-root>${after}`,
+  );
 }

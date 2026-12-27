@@ -5,11 +5,16 @@
       <div>
         <!-- On a country or station page, the list or the player names the page's topic instead. -->
         @if (route.topic() === 'site') {
-          <h1 class="brand-name">Radialla</h1>
+          <h1 class="brand-title">
+            <span class="brand-name">Radialla</span>&ngsp;
+            <span class="brand-caption">{{ vm.i18n.t('tagline') }}</span>
+          </h1>
         } @else {
-          <p class="brand-name">Radialla</p>
+          <p class="brand-title">
+            <span class="brand-name">Radialla</span>&ngsp;
+            <span class="brand-caption">{{ vm.i18n.t('tagline') }}</span>
+          </p>
         }
-        <p class="brand-caption">{{ vm.i18n.t('tagline') }}</p>
         <a class="privacy-link" [href]="privacyUrl()" target="_blank" rel="noopener">{{
           vm.i18n.t('privacyPolicy')
         }}</a>

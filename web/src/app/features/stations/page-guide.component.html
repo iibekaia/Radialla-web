@@ -1,0 +1,6 @@
+@if (visible()) {
+  <section class="page-guide" [attr.aria-label]="heading">
+    <h2>{{ heading }}</h2>
+    <div #slot></div>
+  </section>
+}

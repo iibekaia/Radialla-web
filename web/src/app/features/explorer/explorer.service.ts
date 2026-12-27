@@ -225,7 +225,7 @@ export class ExplorerService {
       if (!id || !this.catalog.playbackReady() || this.resolvingSharedStation) return;
       this.resolvingSharedStation = true;
       this.sharedStationNotice.set('sharedStationLoading');
-      void this.catalog.findStation(id).then((station) => {
+      void this.catalog.findStation(id, this.route.initialCountry).then((station) => {
         if (this.sharedStationId() !== id) return;
         this.sharedStationId.set(null);
         this.manualPlayback = true;
