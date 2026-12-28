@@ -53,6 +53,29 @@ describe('CatalogService', () => {
     expect(georgia(catalog)).toBe(32);
   });
 
+  it('keeps those stations when the demo list arrives after them', async () => {
+    const demo = { ...copied, id: '1', name: 'Midnight Jazz', country: 'France', streamUrl: null };
+    let answerDemo = () => {};
+    const site = network(false);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: string) =>
+        input === 'stations.json'
+          ? new Promise<Response>((resolve) => {
+              answerDemo = () => resolve(new Response(JSON.stringify([demo])));
+            })
+          : site(input),
+      ),
+    );
+    const catalog = TestBed.inject(CatalogService);
+    const loaded = catalog.load();
+    catalog.setViewport(null, 'GE');
+    await vi.waitFor(() => expect(names(catalog)).toEqual(['Hereti FM']));
+    answerDemo();
+    await loaded;
+    expect(names(catalog)).toEqual(['Hereti FM']);
+  });
+
   it('finds the station of a page the same way', async () => {
     vi.stubGlobal('fetch', network(false));
     const catalog = TestBed.inject(CatalogService);

@@ -149,7 +149,8 @@ export class CatalogService {
       if (!this.stations().length) {
         try {
           const demo = await this.json('stations.json');
-          if (validStationCatalog(demo)) this.catalogStations.set(demo);
+          // The site's own copy of a country may have arrived first; the demo never replaces it.
+          if (validStationCatalog(demo) && !this.stations().length) this.catalogStations.set(demo);
         } catch {}
       }
       try {
