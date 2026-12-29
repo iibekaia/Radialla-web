@@ -60,6 +60,14 @@ describe('Studio home', () => {
     expect(latest.querySelector('a')?.getAttribute('href')).toBe('/radios/radialla-two/live');
   });
 
+  it('leaves hidden radios out of the map figure', () => {
+    const { stat } = setup([
+      radio('radialla-one', 'Voice FM', { publicLocation: true, hidden: true }),
+      radio('radialla-two', 'Talk FM', { publicLocation: true }),
+    ]);
+    expect(stat('რუკაზე').querySelector('.home-stat-value')?.textContent).toBe('1');
+  });
+
   it('hides the way to add a radio once the limit is reached', () => {
     const radios = Array.from({ length: RADIO_LIMIT }, (_, i) => radio(`radialla-${i}`, `FM ${i}`));
     const { element, stat } = setup(radios);

@@ -42,8 +42,9 @@ export class HomePageComponent {
   readonly streaming = computed(
     () => this.store.radios().filter((radio) => radio.status === 'broadcasting').length,
   );
+  /** Hidden radios leave the public map until they are shown again. */
   readonly onMap = computed(
-    () => this.store.radios().filter((radio) => radio.publicLocation).length,
+    () => this.store.radios().filter((radio) => radio.publicLocation && !radio.hidden).length,
   );
   readonly latest = computed(() => {
     const changed = (radio: { createdAt: string; updatedAt?: string }) =>
