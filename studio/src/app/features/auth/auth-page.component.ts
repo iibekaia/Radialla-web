@@ -4,6 +4,7 @@ import { AuthComponent, AuthMode } from './auth.component';
 
 @Component({
   selector: 'studio-auth-page',
+  host: { class: 'flex flex-1 flex-col' },
   imports: [AuthComponent],
   templateUrl: './auth-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

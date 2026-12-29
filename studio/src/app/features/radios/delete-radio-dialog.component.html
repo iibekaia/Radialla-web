@@ -1,15 +1,15 @@
 <dialog
   #dialog
-  class="delete-dialog panel max-w-md p-7"
+  class="delete-dialog panel max-w-md p-6"
   aria-labelledby="delete-radio-title"
   (cancel)="store.busy() ? $event.preventDefault() : pending.set(null)"
 >
-  <h2 id="delete-radio-title" class="text-xl font-semibold">წავშალოთ რადიო?</h2>
-  <p class="mt-4 text-sm leading-7 text-stone-600">
+  <h2 id="delete-radio-title" class="section-title">წავშალოთ რადიო?</h2>
+  <p class="mt-3 text-sm leading-6 text-muted">
     „{{ pending()?.name }}“ წაიშლება შენი კაბინეტიდან, საჯარო სიიდან და რუკიდან. ამ მოქმედების
     გაუქმება შეუძლებელია.
   </p>
-  <div class="mt-7 flex justify-end gap-3">
+  <div class="mt-6 flex justify-end gap-2">
     <button type="button" class="secondary-button" [disabled]="store.busy()" (click)="close()">
       გაუქმება</button
     ><button type="button" class="danger-button" [disabled]="store.busy()" (click)="confirm()">

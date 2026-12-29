@@ -6,39 +6,27 @@
   (dragleave)="dragLeave($event)"
   (drop)="drop($event)"
 >
-  <header class="flex flex-wrap items-center justify-between gap-4 px-5 pt-5 sm:px-6 sm:pt-6">
-    <div class="flex min-w-0 items-center gap-3">
-      <span class="deck-badge">
-        <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
-          <path
-            d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
-          />
-        </svg>
-      </span>
-      <div class="min-w-0">
-        <h2 id="deck-title" class="text-base font-semibold">მუსიკა</h2>
-        <p class="truncate text-sm text-stone-500">
-          @if (deck.tracks().length) {
-            {{ deck.tracks().length }} სიმღერა
-            @if (total()) {
-              · {{ clock(total()) }}
-            }
-          } @else {
-            სიმღერები შენი კომპიუტერიდან
+  <header class="deck-header">
+    <div class="flex min-w-0 flex-wrap items-baseline gap-x-3">
+      <h2 id="deck-title" class="section-title">მუსიკა</h2>
+      <p class="truncate text-sm text-muted">
+        @if (deck.tracks().length) {
+          {{ deck.tracks().length }} სიმღერა
+          @if (total()) {
+            · {{ clock(total()) }}
           }
-        </p>
-      </div>
+        } @else {
+          სიმღერები შენი კომპიუტერიდან
+        }
+      </p>
     </div>
-    <label class="file-button secondary-button min-h-10 gap-2 py-2">
-      <svg viewBox="0 0 24 24" class="stroke-icon size-4" aria-hidden="true">
-        <path d="M12 5v14M5 12h14" />
-      </svg>
+    <label class="file-button secondary-button min-h-10">
       დამატება
       <input type="file" class="sr-only" multiple [accept]="accept" (change)="pick($event)" />
     </label>
   </header>
 
-  <div class="deck-player mx-5 mt-5 sm:mx-6">
+  <div class="deck-player">
     <button
       type="button"
       class="deck-play"
@@ -48,8 +36,8 @@
     >
       @if (deck.playing()) {
         <svg viewBox="0 0 24 24" class="size-5 fill-current" aria-hidden="true">
-          <rect x="6.5" y="5" width="4" height="14" rx="1.2" />
-          <rect x="13.5" y="5" width="4" height="14" rx="1.2" />
+          <rect x="6.5" y="5" width="4" height="14" rx="0.6" />
+          <rect x="13.5" y="5" width="4" height="14" rx="0.6" />
         </svg>
       } @else {
         <svg viewBox="0 0 24 24" class="ml-0.5 size-5 fill-current" aria-hidden="true">
@@ -61,7 +49,7 @@
     </button>
     <div class="min-w-0 flex-1 basis-48">
       <div class="flex items-center gap-2">
-        <p class="truncate text-sm font-semibold text-stone-900">
+        <p class="truncate text-sm font-semibold">
           {{ deck.current()?.name ?? 'სიმღერა არ უკრავს' }}
         </p>
         @if (deck.playing()) {
@@ -82,7 +70,7 @@
         [style.--fill]="progress() + '%'"
         (input)="deck.seek(value($event))"
       />
-      <div class="mt-1.5 flex justify-between text-xs tabular-nums text-stone-400">
+      <div class="mt-1.5 flex justify-between text-xs tabular-nums text-muted">
         <span>{{ clock(deck.position()) }}</span>
         <span>{{ deck.duration() ? clock(deck.duration()) : '—' }}</span>
       </div>
@@ -128,7 +116,7 @@
     </div>
   </div>
 
-  <div class="grid gap-3 px-5 pt-4 sm:grid-cols-2 sm:px-6">
+  <div class="deck-channels">
     <div class="deck-channel">
       <button
         type="button"
@@ -149,8 +137,8 @@
       </button>
       <div class="min-w-0 flex-1">
         <div class="flex items-baseline justify-between gap-2">
-          <label for="mic-volume" class="text-sm font-medium text-stone-700">მიკროფონი</label>
-          <span class="text-xs tabular-nums text-stone-400">
+          <label for="mic-volume" class="text-sm font-medium">მიკროფონი</label>
+          <span class="text-xs tabular-nums text-muted">
             {{ mixer.micOn() ? mixer.micVolume() + '%' : 'გამორთულია' }}
           </span>
         </div>
@@ -179,8 +167,8 @@
       </span>
       <div class="min-w-0 flex-1">
         <div class="flex items-baseline justify-between gap-2">
-          <label for="music-volume" class="text-sm font-medium text-stone-700">მუსიკა</label>
-          <span class="text-xs tabular-nums text-stone-400">{{ mixer.musicVolume() }}%</span>
+          <label for="music-volume" class="text-sm font-medium">მუსიკა</label>
+          <span class="text-xs tabular-nums text-muted">{{ mixer.musicVolume() }}%</span>
         </div>
         <input
           id="music-volume"
@@ -197,7 +185,7 @@
     </div>
   </div>
 
-  <label class="mx-5 mt-4 flex cursor-pointer items-center gap-3 text-sm text-stone-600 sm:mx-6">
+  <label class="deck-ducking">
     <input
       type="checkbox"
       role="switch"
@@ -207,11 +195,7 @@
     />
     როცა ლაპარაკობ, მუსიკა თავისით ჩაიწევს
     @if (mixer.ducked()) {
-      <span
-        class="ml-auto rounded-full bg-orange-50 px-2 py-0.5 text-xs font-medium text-orange-700"
-      >
-        ჩაწეულია
-      </span>
+      <span class="ml-auto text-xs font-semibold text-accent-text">ჩაწეულია</span>
     }
   </label>
 
@@ -238,7 +222,7 @@
               }
             </span>
             <span class="min-w-0 flex-1 truncate">{{ track.name }}</span>
-            <span class="shrink-0 text-xs tabular-nums text-stone-400">
+            <span class="shrink-0 text-xs tabular-nums text-muted">
               @if (track.failed) {
                 ვერ დაიკრა
               } @else if (track.duration) {
@@ -263,15 +247,11 @@
   } @else {
     <label class="file-button deck-drop">
       <input type="file" class="sr-only" multiple [accept]="accept" (change)="pick($event)" />
-      <span class="deck-badge">
-        <svg viewBox="0 0 24 24" class="stroke-icon" aria-hidden="true">
-          <path d="M12 15V4M7 9l5-5 5 5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" />
-        </svg>
-      </span>
-      <span class="text-sm font-medium text-stone-800">
-        ჩააგდე სიმღერები აქ ან აირჩიე კომპიუტერიდან
-      </span>
-      <span class="text-xs leading-5 text-stone-400">
+      <svg viewBox="0 0 24 24" class="stroke-icon size-6 text-muted" aria-hidden="true">
+        <path d="M12 15V4M7 9l5-5 5 5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" />
+      </svg>
+      <span class="text-sm font-medium"> ჩააგდე სიმღერები აქ ან აირჩიე კომპიუტერიდან </span>
+      <span class="text-xs leading-5 text-muted">
         MP3, AAC, WAV, OGG, FLAC. ფაილები შენს კომპიუტერზე რჩება, სია კი მხოლოდ ამ ჩანართში ინახება.
       </span>
     </label>

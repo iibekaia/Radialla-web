@@ -1,16 +1,60 @@
 @import 'tailwindcss';
 @source './app';
 
+/*
+ * Titles use Dachi The Lynx by Mariam Chachanidze (typeface.ge, free for personal and
+ * commercial use), as on the listener site; all other text uses Noto Sans Georgian.
+ */
+@font-face {
+  font-family: 'Dachi The Lynx';
+  src: url('./fonts/dachi-the-lynx.otf') format('opentype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* The listener site's palette. Orange marks the main action; the accent text is its readable shade. */
 @theme {
   --font-sans: 'Noto Sans Georgian', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --color-orange-600: #e85220;
+  --font-title: 'Dachi The Lynx', var(--font-sans);
+  --color-accent: #f15a22;
+  --color-accent-text: #c23f0c;
+  --color-page: #f2f2f0;
+  --color-surface: #fff;
+  --color-ink: #18181a;
+  --color-muted: #6a6a6e;
+  --color-line: #e2e2e0;
+  --color-line-strong: #b9b9b6;
+  --color-hover: #f5f5f3;
+  --color-danger: #b42318;
+  --color-on-air: #cc1f1f;
+  --color-ok: #21835a;
+  --radius-control: 5px;
+  --radius-panel: 8px;
 }
 
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-accent-text: #ff8455;
+      --color-page: #0f0f10;
+      --color-surface: #19191b;
+      --color-ink: #f1f1f0;
+      --color-muted: #a2a2a6;
+      --color-line: #303033;
+      --color-line-strong: #5b5b60;
+      --color-hover: #232326;
+      --color-danger: #ff8f87;
+      --color-ok: #57c596;
+      color-scheme: dark;
+    }
+  }
   body {
     margin: 0;
-    background: #f8f9fb;
-    color: #202125;
+    background: var(--color-surface);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     font-optical-sizing: auto;
     font-style: normal;
@@ -36,79 +80,62 @@
     opacity: 0.45;
   }
   :focus-visible {
-    outline: 3px solid #f5a17c;
-    outline-offset: 3px;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
   a {
     text-decoration: none;
   }
+  radialla-notifications {
+    --radialla-notification-border: var(--color-line);
+    --radialla-notification-surface: var(--color-surface);
+    --radialla-notification-text: var(--color-ink);
+    --radialla-notification-muted: var(--color-muted);
+    --radialla-notification-hover: var(--color-hover);
+  }
 }
 
 @layer components {
+  .page-title {
+    @apply font-title text-2xl leading-tight font-semibold sm:text-3xl;
+  }
+  .section-title {
+    @apply font-title text-lg leading-snug font-semibold;
+  }
   .panel {
-    @apply rounded-2xl border border-stone-200/80 bg-white shadow-[0_2px_8px_0_#17171703];
+    @apply rounded-panel border border-line bg-surface;
+  }
+  .primary-button,
+  .secondary-button,
+  .danger-button {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control border px-4 py-2 text-sm font-semibold;
   }
   .primary-button {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-orange-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-700;
+    @apply border-accent bg-accent text-black hover:not-disabled:border-[#ff6d36] hover:not-disabled:bg-[#ff6d36];
   }
   .secondary-button {
-    @apply inline-flex min-h-12 items-center justify-center rounded-xl border border-stone-200 bg-white px-5 py-3 text-sm font-medium text-stone-700 hover:bg-stone-50;
+    @apply border-line-strong bg-surface text-ink hover:not-disabled:border-ink;
   }
   .danger-button {
-    @apply inline-flex min-h-12 items-center justify-center rounded-xl bg-red-700 px-5 py-3 text-sm font-semibold text-white hover:bg-red-800;
+    @apply border-[#b42318] bg-[#b42318] text-white hover:not-disabled:bg-[#912018];
+  }
+  .text-link {
+    @apply text-sm text-muted underline-offset-4 hover:text-ink hover:underline;
   }
   .field-label {
-    @apply mb-2 block text-sm font-medium text-stone-700;
+    @apply mb-1.5 block text-sm font-medium;
   }
   .field {
-    @apply block min-h-12 w-full rounded-xl border border-stone-200 bg-white px-3.5 py-3 text-base text-stone-900 transition-colors placeholder:text-stone-400 focus:border-orange-400 focus:outline-2 focus:outline-orange-100;
+    @apply block min-h-11 w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-muted/70 hover:not-disabled:border-muted focus:border-ink focus:outline-1 focus:outline-offset-0 focus:outline-ink;
   }
   .field[aria-invalid='true'] {
-    @apply border-red-400;
+    @apply border-danger;
   }
   .field-error {
-    @apply mt-2 text-sm text-red-700;
+    @apply mt-1.5 text-sm text-danger;
   }
-  .eyebrow {
-    @apply text-xs font-semibold tracking-widest text-orange-700;
-  }
-  .nav-item {
-    @apply flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-stone-500 transition-colors hover:bg-stone-50 hover:text-stone-950;
-  }
-  .nav-item.active {
-    @apply bg-orange-50 text-orange-700;
-  }
-  .auth-tab {
-    @apply min-h-10 flex-1 rounded-lg px-3 py-2 text-sm font-medium text-stone-500;
-  }
-  .auth-tab.active {
-    @apply bg-white text-stone-900 shadow-sm;
-  }
-  .section-heading {
-    @apply flex items-start gap-3;
-  }
-  .section-icon {
-    @apply grid size-9 shrink-0 place-items-center rounded-xl bg-stone-100 text-xs font-semibold text-stone-500;
-  }
-  .brand-logo {
-    @apply size-10 shrink-0;
-  }
-  .account-chip {
-    @apply flex min-w-0 items-center gap-2.5 rounded-full border border-stone-200 bg-white p-1 pr-1.5 shadow-[0_1px_2px_#1717170a];
-  }
-  .account-avatar {
-    @apply grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-orange-400 to-orange-600 text-sm font-semibold text-white;
-  }
-  .account-logout {
-    @apply grid size-9 shrink-0 place-items-center rounded-full text-stone-500 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 disabled:opacity-40;
-  }
-  .account-logout svg {
-    @apply size-[18px] fill-none stroke-current stroke-[1.8];
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .card-action {
-    @apply grid size-10 place-items-center rounded-lg transition-colors disabled:opacity-40;
+  .field-hint {
+    @apply mt-1.5 text-sm leading-6;
   }
   .stroke-icon {
     @apply fill-none stroke-current stroke-[1.8];
@@ -116,394 +143,341 @@
     stroke-linejoin: round;
   }
   .back-link {
-    @apply inline-flex min-h-10 items-center gap-2 rounded-full border border-stone-200 bg-white py-2 pr-4 pl-3 text-sm font-medium text-stone-600 shadow-[0_1px_2px_#1717170a] transition-colors hover:border-stone-300 hover:text-stone-950 disabled:hover:border-stone-200 disabled:hover:text-stone-600;
+    @apply inline-flex min-h-9 items-center gap-2 text-sm text-muted hover:not-disabled:text-ink;
   }
   .back-link svg {
-    @apply size-4 transition-transform;
+    @apply size-4;
   }
-  .back-link:not(:disabled):hover svg {
-    @apply -translate-x-0.5;
+
+  /* Brand, matching the listener site's header. */
+  .brand {
+    @apply flex items-center gap-2.5 text-ink;
   }
-  .nav-item svg {
-    @apply size-5 shrink-0;
+  .brand img {
+    @apply size-9 shrink-0 rounded-control;
+  }
+  .brand-name {
+    /* Dachi draws its letters high in the line. */
+    @apply pt-1 font-title text-[22px] leading-none;
+  }
+  .brand-product {
+    @apply text-sm text-muted;
+  }
+
+  /* Account settings share the sidebar's foot on desktops and its top row on phones. */
+  .account-chip {
+    @apply flex min-w-0 items-center gap-2;
+  }
+  .account-avatar {
+    @apply hidden size-9 shrink-0 place-items-center rounded-control border border-line text-sm font-semibold text-muted lg:grid;
+  }
+  .account-logout {
+    @apply grid size-10 shrink-0 place-items-center rounded-control text-muted hover:not-disabled:bg-hover hover:not-disabled:text-ink;
+  }
+  .account-logout svg {
+    @apply size-5 fill-none stroke-current stroke-[1.8];
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .auth-tab {
+    @apply -mb-px min-h-11 border-b-2 border-transparent text-sm font-semibold text-muted hover:not-disabled:text-ink;
+  }
+  .auth-tab.active {
+    @apply border-ink text-ink;
   }
 
   /* Sidebar radios: a row that scrolls on phones, a list beside the page on desktops. */
   .radio-nav-head {
-    @apply hidden items-center justify-between px-3 pb-2.5 text-xs font-semibold tracking-wide text-stone-400 lg:flex;
+    @apply hidden items-baseline justify-between px-4 pt-5 pb-2 text-sm font-semibold lg:flex;
   }
   .radio-nav-count {
-    @apply rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-500 tabular-nums;
+    @apply font-normal text-muted tabular-nums;
   }
   .radio-nav-list {
-    @apply -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:items-stretch lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0;
+    @apply flex items-center overflow-x-auto px-2 lg:flex-col lg:items-stretch lg:overflow-visible lg:px-0;
     scrollbar-width: none;
   }
   .radio-nav-radios {
-    @apply flex items-center gap-1.5 lg:flex-col lg:items-stretch lg:gap-1;
+    @apply flex items-center lg:flex-col lg:items-stretch;
   }
   .radio-nav-add,
   .radio-nav-item {
-    @apply flex min-h-12 min-w-0 shrink-0 items-center gap-3 rounded-xl py-1.5 pr-3 pl-1.5 text-sm font-medium transition-colors;
-  }
-  .radio-nav-add {
-    @apply text-orange-700 hover:bg-orange-50;
-  }
-  .radio-nav-add.active {
-    @apply bg-orange-50;
+    @apply flex min-h-14 min-w-0 shrink-0 items-center gap-3 px-2 py-2 text-sm font-medium hover:bg-hover focus-visible:-outline-offset-2 lg:px-4;
   }
   .radio-nav-add-icon {
-    @apply grid size-9 shrink-0 place-items-center rounded-xl border border-dashed border-orange-300 bg-orange-50/70 text-orange-600 transition-colors;
+    @apply grid size-9 shrink-0 place-items-center rounded-control border border-line-strong;
   }
   .radio-nav-add-icon svg {
     @apply size-4.5;
   }
-  .radio-nav-add:not(.disabled):hover .radio-nav-add-icon,
-  .radio-nav-add.active .radio-nav-add-icon {
-    @apply border-solid border-orange-600 bg-orange-600 text-white;
+  .radio-nav-add.active {
+    @apply bg-hover;
   }
   .radio-nav-add.disabled {
-    @apply cursor-not-allowed text-stone-400 hover:bg-transparent;
-  }
-  .radio-nav-add.disabled .radio-nav-add-icon {
-    @apply border-stone-200 bg-stone-50 text-stone-300;
+    @apply cursor-not-allowed text-muted opacity-60 hover:bg-transparent;
   }
   .radio-nav-divider {
-    @apply h-8 w-px shrink-0 bg-stone-200 lg:mx-3 lg:my-2 lg:h-px lg:w-auto lg:bg-stone-100;
+    @apply mx-1 h-8 w-px shrink-0 bg-line lg:mx-0 lg:h-px lg:w-auto;
   }
   .radio-nav-item {
-    @apply max-w-52 text-stone-600 hover:bg-stone-50 hover:text-stone-950 lg:max-w-none;
+    @apply max-w-52 lg:max-w-none;
   }
   .radio-nav-item.active {
-    @apply bg-orange-50 text-orange-800;
-  }
-  .radio-nav-item.active .radio-logo {
-    @apply border-orange-200 ring-2 ring-orange-500/15;
+    @apply bg-hover text-accent-text;
   }
   .radio-nav-meta {
-    @apply hidden truncate text-xs font-normal text-stone-400 lg:block;
-  }
-  .radio-nav-item.active .radio-nav-meta {
-    @apply text-orange-700/60;
+    @apply hidden truncate text-xs leading-5 font-normal text-muted lg:block;
   }
   .radio-nav-dot {
-    @apply absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-white bg-emerald-500;
+    @apply absolute -right-1 -bottom-1 size-3 rounded-full border-2 border-surface bg-[#21835a];
   }
+  /* Logos come in every shape and colour; one white tile makes them a set. */
   .radio-logo {
-    @apply grid shrink-0 place-items-center overflow-hidden rounded-2xl border border-stone-200/80 bg-white font-bold text-orange-600 shadow-sm;
+    @apply grid shrink-0 place-items-center overflow-hidden rounded-control border border-line bg-white font-semibold text-[#6a6a6e];
   }
+
   .live-header {
-    @apply mt-6 flex min-w-0 items-center gap-4;
+    @apply flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3;
   }
   .header-action {
-    @apply inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-2.5 text-sm font-medium text-stone-700 shadow-[0_1px_2px_#1717170a] transition-colors disabled:cursor-not-allowed disabled:opacity-45 sm:px-4;
+    @apply inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-2.5 text-sm font-medium hover:not-disabled:border-ink disabled:cursor-not-allowed sm:px-3.5;
   }
   .header-action svg {
     @apply size-4.5 shrink-0;
   }
-  .header-action:not(:disabled):hover {
-    @apply border-stone-300 bg-stone-50 text-stone-950;
-  }
   .header-action.visibility-hidden {
-    @apply border-orange-200 bg-orange-50 text-orange-700;
+    @apply border-ink bg-ink text-surface;
   }
   .header-action.danger:not(:disabled):hover {
-    @apply border-red-200 bg-red-50 text-red-700;
+    @apply border-danger text-danger;
   }
 
-  /* Studio home: a dark welcome that matches the live stage, then the radios in numbers. */
-  .home-hero {
-    @apply relative isolate overflow-hidden rounded-3xl bg-[#15110f] px-6 py-10 text-white shadow-[0_24px_48px_-24px_#1c0f0a99] sm:px-10 sm:py-12 lg:px-12 lg:py-14;
-  }
-  .home-hero::before {
-    @apply absolute -top-1/2 -right-40 -z-10 size-[44rem] rounded-full;
-    content: '';
-    background: radial-gradient(closest-side, #e852204d, transparent);
-  }
-  .home-hero::after {
-    @apply absolute inset-0 -z-10;
-    content: '';
-    background-image: radial-gradient(#ffffff14 1px, transparent 1px);
-    background-size: 20px 20px;
-    mask-image: radial-gradient(ellipse 55% 80% at 85% 50%, #000, transparent);
-  }
-  .home-hero-mark {
-    @apply pointer-events-none absolute top-1/2 -right-12 -z-10 hidden size-80 -translate-y-1/2 fill-none stroke-current stroke-[0.55] text-orange-500/30 md:block lg:size-96;
-    stroke-linecap: round;
-  }
-  .home-hero-eyebrow {
-    @apply inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold tracking-wider text-orange-300;
-  }
-  .home-hero-title {
-    @apply mt-6 max-w-2xl text-3xl leading-tight font-semibold tracking-tight sm:text-4xl;
-  }
-  .home-hero-text {
-    @apply mt-4 max-w-xl text-sm leading-7 text-white/60 sm:text-base sm:leading-8;
-  }
-  .home-cta {
-    @apply inline-flex min-h-12 max-w-full items-center gap-2.5 rounded-full bg-orange-600 px-5 py-3 text-sm font-semibold text-white shadow-[0_12px_32px_-12px_#e85220] transition-colors hover:bg-orange-500;
-  }
-  .home-cta-radio {
-    @apply -my-1 -mr-2 ml-1 max-w-40 truncate rounded-full bg-black/20 px-3 py-1 text-xs font-medium text-white/85;
-  }
-  .home-secondary {
-    @apply inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white;
-  }
-  .home-section-title {
-    @apply text-sm font-semibold text-stone-500;
+  /* Studio home: the figures share one ruled strip, the radios one ruled list. */
+  .home-stats {
+    @apply grid grid-cols-2 border-y border-line xl:grid-cols-4;
   }
   .home-stat {
-    @apply flex flex-col p-5;
+    @apply border-line py-4 pr-4 even:border-l even:pl-4 nth-[n+3]:border-t xl:not-first:border-l xl:not-first:pl-5 xl:nth-[n+3]:border-t-0;
   }
   .home-stat-label {
-    @apply flex items-center gap-3 text-sm font-medium text-stone-500;
-  }
-  .home-stat-icon {
-    @apply grid size-9 shrink-0 place-items-center rounded-xl;
-  }
-  .home-stat-icon svg {
-    @apply size-4.5;
+    @apply text-sm text-muted;
   }
   .home-stat-value {
-    @apply mt-4 text-3xl font-semibold tracking-tight text-stone-950 tabular-nums;
+    @apply mt-1 text-2xl leading-9 font-semibold tabular-nums;
   }
   .home-stat-bar {
-    @apply mt-3 h-1.5 overflow-hidden rounded-full bg-stone-100;
+    @apply mt-2 h-1 bg-line;
   }
   .home-stat-bar span {
-    @apply block h-full rounded-full bg-orange-500 transition-[width] duration-500;
+    @apply block h-full bg-ink;
   }
   .home-stat-hint {
-    @apply mt-2 text-sm leading-6 text-stone-500;
+    @apply mt-1.5 text-sm leading-6 text-muted;
   }
   .home-stat-radio {
-    @apply mt-2 inline-flex max-w-full items-center gap-2 text-sm font-medium text-stone-600 transition-colors hover:text-orange-700;
+    @apply mt-1.5 flex min-w-0 items-center text-sm leading-6 text-muted underline-offset-4 hover:text-ink hover:underline;
+  }
+  .home-radio {
+    @apply flex items-center gap-3 border-b border-line py-3;
   }
   .home-step {
-    @apply p-6;
+    @apply flex gap-4 border-b border-line py-4;
   }
   .home-step-number {
-    @apply grid size-9 place-items-center rounded-full bg-orange-50 text-sm font-semibold text-orange-700;
-  }
-  .home-step-text {
-    @apply mt-2 text-sm leading-6 text-stone-500;
+    @apply w-5 shrink-0 font-title text-xl leading-6;
   }
 
-  /* Live studio: a dark console whose glow and halo follow the broadcast and the voice. */
+  /* Live studio: a desk with the sign, the button and the readings in ruled rows. */
   .live-stage {
-    @apply relative isolate flex flex-col items-center overflow-hidden rounded-3xl bg-[#15110f] px-4 pt-4 pb-5 text-center text-white shadow-[0_24px_48px_-24px_#1c0f0a99] sm:px-8 sm:pt-5 sm:pb-8;
+    @apply flex flex-col overflow-hidden text-center;
   }
-  .live-stage::before {
-    @apply absolute inset-x-[5%] -top-1/4 bottom-1/3 -z-10 transition-[background] duration-700;
-    content: '';
-    background: radial-gradient(closest-side, #e8522038, transparent);
-  }
-  .live-stage.on-air::before {
-    background: radial-gradient(closest-side, #ef44444d, transparent);
-  }
-  .live-stage::after {
-    @apply absolute inset-0 -z-10;
-    content: '';
-    background-image: radial-gradient(#ffffff17 1px, transparent 1px);
-    background-size: 20px 20px;
-    mask-image: radial-gradient(ellipse 60% 55% at 50% 40%, #000, transparent);
+  .live-stage-top {
+    @apply flex min-h-14 items-center justify-between gap-3 border-b border-line px-4 py-2 sm:px-5;
   }
   .on-air-sign {
-    @apply inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 text-xs font-semibold tracking-wider text-white/35 transition-all duration-500;
-  }
-  .on-air-sign::before {
-    @apply size-2 rounded-full bg-white/25;
-    content: '';
+    @apply rounded-[3px] border border-line-strong px-2.5 py-1 text-sm font-semibold text-muted;
   }
   .live-stage.on-air .on-air-sign {
-    @apply border-red-400/50 bg-red-600 text-white shadow-[0_0_28px_-4px_#ef4444];
-  }
-  .live-stage.on-air .on-air-sign::before {
-    @apply bg-white motion-safe:animate-pulse;
+    @apply border-on-air bg-on-air text-white;
   }
   .stage-button {
-    @apply grid size-8 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20;
+    @apply grid size-10 shrink-0 place-items-center rounded-control hover:bg-hover;
   }
   .stage-button.muted {
-    @apply border-amber-300/40 bg-amber-400/15 text-amber-100 hover:bg-amber-400/25;
+    @apply bg-ink text-surface;
   }
   .stage-link {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/20;
+    @apply inline-flex min-h-10 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline;
   }
   .live-stage-center {
-    @apply flex w-full flex-1 flex-col items-center justify-center;
+    @apply flex w-full flex-1 flex-col items-center justify-center px-4 py-6 sm:px-6;
   }
   .live-orb {
     --level: 0;
-    @apply mt-2 grid size-64 place-items-center sm:size-72;
+    @apply grid size-48 place-items-center;
   }
   .live-orb > * {
     grid-area: 1 / 1;
   }
+  /* The disc behind the button grows with the voice. */
   .live-halo {
-    @apply size-full rounded-full;
-    background: radial-gradient(closest-side, #e8522066, #e8522000);
-    transform: scale(calc(0.6 + var(--level) * 0.5));
-    transition:
-      transform 90ms linear,
-      background 0.5s;
+    @apply size-full rounded-full bg-accent/20;
+    transform: scale(calc(0.7 + var(--level) * 0.3));
+    transition: transform 90ms linear;
   }
   .live-stage.on-air .live-halo {
-    background: radial-gradient(closest-side, #ef444473, #ef444400);
-  }
-  .live-ring {
-    @apply size-48 rounded-full border border-white/10;
-  }
-  .live-ring.delayed {
-    @apply size-60 border-white/5;
+    @apply bg-on-air/20;
   }
   .live-spinner {
-    @apply size-40 rounded-full border-2 border-transparent border-t-orange-300 motion-safe:animate-spin;
+    @apply size-36 rounded-full border-2 border-transparent border-t-ink motion-safe:animate-spin;
   }
   .live-button {
-    @apply relative grid size-36 place-items-center rounded-full bg-linear-to-b from-[#f36d3b] to-[#d6421a] text-white shadow-[inset_0_1px_0_#ffffff4d,0_18px_40px_-12px_#e85220cc] transition-transform duration-200 hover:scale-[1.03] active:scale-95 disabled:opacity-70 disabled:hover:scale-100;
+    @apply relative grid size-32 place-items-center rounded-full bg-accent text-black hover:not-disabled:bg-[#ff6d36] disabled:opacity-100;
   }
   .live-button.on-air {
-    @apply from-[#f04a4a] to-[#c51f1f] shadow-[inset_0_1px_0_#ffffff4d,0_18px_40px_-12px_#ef4444cc];
+    @apply bg-on-air text-white hover:not-disabled:bg-[#b01919];
   }
   .live-stats {
-    @apply mt-6 grid w-full max-w-xl grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-sm;
+    @apply grid grid-cols-3 divide-x divide-line border-t border-line;
   }
   .live-stats > div {
-    @apply min-w-0 px-2 py-3.5 sm:px-5;
+    @apply min-w-0 px-2 py-3 sm:px-4;
   }
   .live-stats dt {
-    @apply truncate text-xs text-white/45;
+    @apply truncate text-sm text-muted;
   }
   .live-stats dd {
-    @apply mt-1.5 flex h-7 items-center justify-center text-lg font-semibold tabular-nums;
+    @apply mt-0.5 flex h-7 items-center justify-center text-lg font-semibold tabular-nums;
   }
   .live-meter {
     @apply gap-[3px];
   }
   .live-meter i {
-    @apply h-4 w-1 rounded-full bg-white/15 transition-colors duration-75 sm:w-1.5;
+    @apply h-4 w-1 bg-line sm:w-1.5;
   }
   .live-meter i.lit {
-    @apply bg-emerald-400;
+    @apply bg-[#21a06a];
   }
   .live-meter i:nth-child(n + 9).lit {
-    @apply bg-amber-300;
+    @apply bg-[#e5a50a];
   }
   .live-meter i:nth-child(n + 11).lit {
-    @apply bg-red-400;
+    @apply bg-on-air;
   }
+
   /* Music deck: songs, the microphone channel and their faders. */
   .deck {
-    @apply flex h-full flex-col overflow-hidden transition-shadow;
+    @apply flex h-full flex-col overflow-hidden;
   }
   .deck.dragging {
-    @apply ring-2 ring-orange-400 ring-offset-2;
-  }
-  .deck-badge {
-    @apply grid size-10 shrink-0 place-items-center rounded-xl bg-orange-50 text-orange-600;
-  }
-  .deck-badge svg {
-    @apply size-5;
+    @apply outline-2 outline-accent;
   }
   .file-button {
     @apply cursor-pointer;
   }
   .file-button:has(:focus-visible) {
-    outline: 3px solid #f5a17c;
-    outline-offset: 3px;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .deck-header {
+    @apply flex min-h-14 items-center justify-between gap-3 border-b border-line px-4 py-2 sm:px-5;
   }
   .deck-player {
-    @apply flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-stone-50 p-3 sm:p-4;
+    @apply flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-4 sm:px-5;
   }
   .deck-play {
-    @apply grid size-12 shrink-0 place-items-center rounded-full bg-stone-900 text-white shadow-[0_6px_16px_-8px_#1c1917] transition-transform hover:scale-105 active:scale-95 disabled:hover:scale-100;
+    @apply grid size-11 shrink-0 place-items-center rounded-full bg-ink text-surface;
   }
   .deck-where {
-    @apply shrink-0 rounded-full bg-stone-200/70 px-2 py-0.5 text-[11px] font-medium text-stone-600;
+    @apply shrink-0 text-xs text-muted;
   }
   .deck-where.on-air {
-    @apply bg-red-50 text-red-700;
+    @apply font-semibold text-danger;
   }
   .deck-tool {
-    @apply grid size-9 place-items-center rounded-lg text-stone-500 transition-colors hover:bg-white hover:text-stone-900 disabled:hover:bg-transparent;
+    @apply grid size-10 place-items-center rounded-control text-muted hover:not-disabled:bg-hover hover:not-disabled:text-ink;
   }
   .deck-tool svg {
-    @apply size-[18px];
+    @apply size-5;
   }
   .deck-tool.active {
-    @apply bg-white text-orange-600 shadow-sm;
+    @apply text-accent-text;
   }
   .deck-slider {
-    @apply block h-1.5 w-full cursor-pointer appearance-none rounded-full disabled:cursor-default disabled:opacity-50;
-    background: linear-gradient(to right, #e85220 var(--fill, 0%), #e7e5e4 var(--fill, 0%));
+    @apply block h-1 w-full cursor-pointer appearance-none rounded-full disabled:cursor-default disabled:opacity-50;
+    background: linear-gradient(
+      to right,
+      var(--color-ink) var(--fill, 0%),
+      var(--color-line) var(--fill, 0%)
+    );
   }
   .deck-slider::-webkit-slider-thumb {
-    @apply size-4 appearance-none rounded-full border-2 border-[#e85220] bg-white shadow-sm;
+    @apply size-3.5 appearance-none rounded-full bg-ink;
   }
   .deck-slider::-moz-range-thumb {
-    @apply size-3 rounded-full border-2 border-[#e85220] bg-white shadow-sm;
+    @apply size-3.5 rounded-full border-0 bg-ink;
   }
-  .deck-slider:disabled::-webkit-slider-thumb {
-    @apply border-stone-300;
+  .deck-channels {
+    @apply grid gap-px border-b border-line bg-line sm:grid-cols-2;
   }
   .deck-channel {
-    @apply flex items-start gap-3 rounded-2xl border border-stone-200/80 p-3;
+    @apply flex items-start gap-3 bg-surface px-4 py-3.5 sm:px-5;
   }
   .deck-channel-icon {
-    @apply grid size-10 shrink-0 place-items-center rounded-xl bg-stone-100 text-stone-700 transition-colors;
+    @apply grid size-10 shrink-0 place-items-center text-muted;
   }
   button.deck-channel-icon {
-    @apply bg-emerald-50 text-emerald-700 hover:bg-emerald-100;
+    @apply rounded-control border border-line-strong text-ink hover:border-ink;
   }
   button.deck-channel-icon.off {
-    @apply bg-red-50 text-red-700 hover:bg-red-100;
+    @apply border-danger text-danger;
   }
   .deck-channel-icon svg {
     @apply size-5;
   }
   .deck-vu {
-    @apply mt-2 block h-1 overflow-hidden rounded-full bg-stone-100;
+    @apply mt-2.5 block h-1 bg-line;
   }
   .deck-vu > span {
-    @apply block h-full rounded-full bg-emerald-500 transition-[width] duration-75;
+    @apply block h-full bg-[#21a06a];
+  }
+  .deck-ducking {
+    @apply flex min-h-12 cursor-pointer items-center gap-3 border-b border-line px-4 py-2 text-sm sm:px-5;
   }
   .deck-switch {
-    @apply relative h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-stone-200 transition-colors checked:bg-orange-600;
+    @apply relative h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-line-strong checked:bg-ink;
   }
   .deck-switch::after {
-    @apply absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-sm transition-transform;
+    @apply absolute top-0.5 left-0.5 size-4 rounded-full bg-surface transition-transform;
     content: '';
   }
   .deck-switch:checked::after {
     @apply translate-x-4;
   }
   .deck-queue {
-    @apply mt-5 max-h-80 flex-1 overflow-y-auto border-t border-stone-100 p-2 sm:px-3;
+    @apply max-h-80 flex-1 divide-y divide-line overflow-y-auto;
   }
   .deck-track {
-    @apply flex items-center gap-1 rounded-xl transition-colors hover:bg-stone-50;
+    @apply flex items-center pr-2 hover:bg-hover;
   }
   .deck-track.current {
-    @apply bg-orange-50 hover:bg-orange-50;
+    @apply bg-hover;
   }
   .deck-track-main {
-    @apply flex min-h-11 min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left text-sm text-stone-700;
+    @apply flex min-h-11 min-w-0 flex-1 items-center gap-3 px-4 py-2 text-left text-sm focus-visible:-outline-offset-2 sm:pl-5;
   }
   .deck-track.current .deck-track-main {
-    @apply font-medium text-orange-800;
+    @apply font-semibold text-accent-text;
   }
   .deck-track.failed .deck-track-main {
-    @apply text-stone-400 line-through;
+    @apply text-muted line-through;
   }
   .deck-track-index {
-    @apply grid w-5 shrink-0 place-items-center text-xs tabular-nums text-stone-400;
+    @apply grid w-5 shrink-0 place-items-center text-xs text-muted tabular-nums;
   }
   .deck-track-remove {
-    @apply mr-1 grid size-8 shrink-0 place-items-center rounded-lg text-stone-400 opacity-60 transition hover:bg-white hover:text-red-700 hover:opacity-100 focus-visible:opacity-100;
-  }
-  .deck-track:hover .deck-track-remove {
-    @apply opacity-100;
+    @apply grid size-9 shrink-0 place-items-center rounded-control text-muted hover:text-danger;
   }
   .deck-track-remove svg {
     @apply size-4;
@@ -512,59 +486,24 @@
     @apply flex h-3.5 items-end gap-[2px];
   }
   .deck-eq i {
-    @apply block h-full w-[3px] origin-bottom rounded-full bg-orange-600;
+    @apply block h-full w-[3px] origin-bottom bg-accent;
   }
   .deck-drop {
-    @apply m-5 flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-stone-200 px-6 py-8 text-center transition-colors hover:border-orange-300 hover:bg-orange-50/40 sm:m-6;
+    @apply m-4 flex flex-1 flex-col items-center justify-center gap-2 rounded-control border border-dashed border-line-strong px-6 py-8 text-center hover:border-ink sm:m-5;
   }
   .deck.dragging .deck-drop {
-    @apply border-orange-400 bg-orange-50/60;
-  }
-  .card-action svg {
-    @apply size-5 fill-none stroke-current stroke-[1.7];
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    @apply border-accent;
   }
 }
 
-.intro-card {
-  background-color: #fff;
-  border: 1px solid #e7e5e4;
-}
-.waveform {
-  height: 110px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-}
-.waveform i {
-  display: block;
-  flex: 1;
-  max-width: 9px;
-  border-radius: 9px;
-  background: #d9b5a5;
-}
-.radio-art {
-  background-color: #f4f3f2;
-}
 .delete-dialog {
   width: calc(100% - 32px);
   margin: auto;
+  color: var(--color-ink);
+  box-shadow: 0 8px 32px #00000040;
 }
-/* While off air, the rings ripple out from the button as an invitation to press it. */
-@keyframes live-ripple {
-  from {
-    transform: scale(0.75);
-    opacity: 0;
-  }
-  35% {
-    opacity: 1;
-  }
-  to {
-    transform: scale(1.15);
-    opacity: 0;
-  }
+.delete-dialog::backdrop {
+  background: #0000008c;
 }
 @keyframes deck-eq {
   0%,
@@ -585,14 +524,4 @@
   .deck-eq i:nth-child(3) {
     animation-delay: -0.6s;
   }
-  .live-stage:not(.on-air) .live-ring {
-    animation: live-ripple 3.6s ease-out infinite;
-  }
-  .live-stage:not(.on-air) .live-ring.delayed {
-    animation-delay: 1.8s;
-  }
-}
-.delete-dialog::backdrop {
-  background: #10121780;
-  backdrop-filter: blur(4px);
 }

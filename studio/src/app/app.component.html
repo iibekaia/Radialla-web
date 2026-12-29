@@ -1,69 +1,66 @@
 <div
   [class]="
-    store.user() ? 'min-h-screen lg:grid lg:grid-cols-[240px_minmax(0,1fr)]' : 'min-h-screen'
+    store.user()
+      ? 'min-h-dvh lg:grid lg:grid-cols-[280px_minmax(0,1fr)]'
+      : 'flex min-h-dvh flex-col'
   "
 >
-  @if (store.user()) {
+  @if (store.user(); as user) {
     <aside
-      class="flex flex-col border-b border-stone-200/80 bg-white px-5 py-5 lg:sticky lg:top-0 lg:h-screen lg:border-r lg:overflow-y-auto lg:border-b-0 lg:px-6 lg:py-8"
+      class="grid grid-cols-[auto_minmax(0,1fr)] border-b border-line lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0"
     >
-      <a routerLink="/radios" class="flex items-center gap-3 text-stone-950"
-        ><img src="radio-logo-128.png" alt="" width="40" height="40" class="brand-logo" /><span
-          class="text-xl font-bold tracking-tight"
-          >Radialla<span
-            class="ml-2 rounded-md bg-stone-100 px-2 py-1 text-xs font-medium text-stone-600"
-            >STUDIO</span
-          ></span
-        ></a
+      <a routerLink="/radios" class="brand px-4 py-3 lg:border-b lg:border-line lg:py-4">
+        <img src="radio-logo-128.png" alt="" width="36" height="36" />
+        <span class="brand-name">Radialla</span>
+        <span class="brand-product">Studio</span>
+      </a>
+      <studio-radio-nav
+        class="order-last col-span-2 min-w-0 border-t border-line lg:order-none lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:border-t-0"
+      />
+      <div
+        class="account-chip justify-end pr-2 lg:border-t lg:border-line lg:py-3 lg:pl-4"
+        role="group"
+        aria-label="ანგარიში"
+        [title]="user.email"
       >
-      <studio-radio-nav class="mt-5 lg:mt-12" />
-    </aside>
-  }
-  <div class="min-w-0">
-    <header
-      class="flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-stone-200/80 bg-white/75 px-5 py-4 sm:px-9 lg:px-12"
-    >
-      @if (!store.user()) {
-        <a routerLink="/radios" class="flex items-center gap-3 text-stone-950">
-          <img src="radio-logo-128.png" alt="" width="40" height="40" class="brand-logo" />
-          <span class="text-xl font-bold tracking-tight"
-            >Radialla <span class="ml-2 text-xs font-medium text-stone-500">STUDIO</span></span
-          >
-        </a>
-        <a [href]="store.listenerBaseUrl()" class="text-sm text-stone-500 hover:text-stone-950"
-          >რადიოების მოსმენა</a
+        <span class="account-avatar" aria-hidden="true">{{
+          user.email.slice(0, 1).toUpperCase()
+        }}</span>
+        <span class="min-w-0 truncate text-sm text-muted lg:flex-1">{{ user.email }}</span>
+        <button
+          type="button"
+          class="account-logout"
+          [disabled]="store.busy()"
+          (click)="logout()"
+          title="გასვლა"
+          aria-label="გასვლა"
         >
-      }
-      @if (store.user(); as user) {
-        <div class="account-chip ml-auto" role="group" aria-label="ანგარიში" [title]="user.email">
-          <span class="account-avatar" aria-hidden="true">{{
-            user.email.slice(0, 1).toUpperCase()
-          }}</span>
-          <span class="flex min-w-0 flex-col leading-tight">
-            <span class="text-[11px] font-medium text-stone-400">შესული ხარ</span>
-            <span class="max-w-32 truncate text-sm font-medium text-stone-800 sm:max-w-52">{{
-              user.email
-            }}</span>
-          </span>
-          <span class="h-6 w-px bg-stone-200" aria-hidden="true"></span>
-          <button
-            type="button"
-            class="account-logout"
-            [disabled]="store.busy()"
-            (click)="logout()"
-            title="გასვლა"
-            aria-label="გასვლა"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3M16 16l4-4-4-4M20 12H10" />
-            </svg>
-          </button>
-        </div>
-      }
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3M16 16l4-4-4-4M20 12H10" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+  } @else {
+    <header
+      class="flex min-h-16 items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-8"
+    >
+      <a routerLink="/radios" class="brand">
+        <img src="radio-logo-128.png" alt="" width="36" height="36" />
+        <span class="brand-name">Radialla</span>
+        <span class="brand-product">Studio</span>
+      </a>
+      <a [href]="store.listenerBaseUrl()" class="text-link text-right">რადიოების მოსმენა</a>
     </header>
-    <main class="mx-auto max-w-7xl px-5 py-8 sm:px-9 lg:px-12 lg:py-10">
-      <router-outlet />
-    </main>
-  </div>
+  }
+  <main
+    [class]="
+      store.user()
+        ? 'w-full min-w-0 max-w-[1180px] px-4 py-6 sm:px-8 lg:px-10 lg:py-8'
+        : 'flex min-w-0 flex-1 flex-col'
+    "
+  >
+    <router-outlet />
+  </main>
 </div>
 <radialla-notifications label="შეტყობინებები" closeLabel="დახურვა" />

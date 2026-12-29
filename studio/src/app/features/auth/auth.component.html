@@ -1,5 +1,5 @@
-<section class="panel p-6 sm:p-8" aria-labelledby="auth-heading">
-  <div class="mb-7 flex rounded-xl bg-stone-100 p-1">
+<section aria-labelledby="auth-heading">
+  <div class="mb-7 flex gap-6 border-b border-line">
     <button
       type="button"
       class="auth-tab"
@@ -19,17 +19,17 @@
       შესვლა
     </button>
   </div>
-  <h2 id="auth-heading" class="text-2xl font-semibold tracking-tight">
-    {{ mode() === 'register' ? 'დაიწყე შენი ისტორია' : 'კეთილი დაბრუნება' }}
+  <h2 id="auth-heading" class="section-title text-2xl">
+    {{ mode() === 'register' ? 'შექმენი ანგარიში' : 'შედი ანგარიშზე' }}
   </h2>
-  <p class="mt-2 text-sm leading-6 text-stone-500">
+  <p class="mt-1 text-sm leading-6 text-muted">
     {{
       mode() === 'register'
         ? 'ერთი ანგარიში შენი რადიოების სამართავად.'
-        : 'შედი და გააგრძელე შენი რადიოს მართვა.'
+        : 'განაგრძე შენი რადიოების მართვა.'
     }}
   </p>
-  <form [formGroup]="form" (ngSubmit)="submit()" class="mt-7 space-y-5">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 space-y-5">
     <fieldset [disabled]="store.busy() || !store.ready()" class="space-y-5">
       <div>
         <label for="account-email" class="field-label">ელფოსტა</label
@@ -56,7 +56,7 @@
           />
           <button
             type="button"
-            class="password-toggle absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-stone-400 transition-colors hover:text-stone-700 focus-visible:text-stone-700 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-400 disabled:pointer-events-none disabled:opacity-50"
+            class="password-toggle absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-control text-muted hover:text-ink focus-visible:text-ink focus-visible:-outline-offset-2 disabled:pointer-events-none disabled:opacity-50"
             aria-controls="account-password"
             aria-label="პაროლის ჩვენება"
             [attr.aria-pressed]="passwordShown()"
@@ -75,10 +75,10 @@
             </svg>
           </button>
         </div>
-        <p id="password-hint" class="mt-2 text-sm text-stone-500">მინიმუმ 12 სიმბოლო.</p>
+        <p id="password-hint" class="field-hint text-muted">მინიმუმ 12 სიმბოლო.</p>
       </div>
       @if (submitted() && form.invalid) {
-        <p class="text-sm text-red-700" role="alert">
+        <p class="text-sm text-danger" role="alert">
           შეავსე ყველა ველი სწორად. პაროლი უნდა შეიცავდეს 12–128 სიმბოლოს.
         </p>
       }

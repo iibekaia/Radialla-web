@@ -1,25 +1,25 @@
 <form
   [formGroup]="form"
   (ngSubmit)="submit()"
-  class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_280px]"
+  class="max-w-4xl"
   [attr.aria-label]="radio() ? 'რადიოს რედაქტირება' : 'ახალი რადიოს რეგისტრაცია'"
 >
-  <fieldset class="space-y-6" [disabled]="store.busy()">
-    <section class="panel p-6 sm:p-8" aria-labelledby="identity-title">
-      <div class="section-heading">
-        <span class="section-icon" aria-hidden="true">01</span>
-        <div>
-          <h2 id="identity-title" class="font-semibold">რადიოს ვინაობა</h2>
-          <p class="mt-1 text-sm text-stone-500">გააცანი შენი რადიო მომავალ მსმენელს.</p>
-        </div>
+  <fieldset [disabled]="store.busy()">
+    <section
+      class="grid gap-x-10 gap-y-5 border-t border-line py-7 lg:grid-cols-[230px_minmax(0,1fr)]"
+      aria-labelledby="identity-title"
+    >
+      <div>
+        <h2 id="identity-title" class="section-title">რადიოს ვინაობა</h2>
+        <p class="mt-1 text-sm leading-6 text-muted">გააცანი შენი რადიო მომავალ მსმენელს.</p>
       </div>
-      <div class="mt-7 grid gap-5 sm:grid-cols-2">
+      <div class="grid gap-5 sm:grid-cols-2">
         @for (field of identityFields; track field.key) {
           <div>
             <label [for]="field.key" class="field-label"
               >{{ field.label }}
               @if (field.required) {
-                <span class="text-orange-600">*</span>
+                <span class="text-accent-text">*</span>
               }</label
             ><input
               [id]="field.key"
@@ -38,7 +38,7 @@
         }
         <div class="sm:col-span-2">
           <label for="description" class="field-label"
-            >აღწერა <span class="text-orange-600">*</span></label
+            >აღწერა <span class="text-accent-text">*</span></label
           ><textarea
             id="description"
             formControlName="description"
@@ -52,27 +52,30 @@
           ></textarea>
           <p
             id="description-hint"
-            class="mt-2 text-sm"
-            [class.text-red-700]="invalid('description')"
-            [class.text-stone-500]="!invalid('description')"
+            class="field-hint"
+            [class.text-danger]="invalid('description')"
+            [class.text-muted]="!invalid('description')"
           >
             20–2000 სიმბოლო.
           </p>
         </div>
       </div>
     </section>
-    <section class="panel p-6 sm:p-8" aria-labelledby="location-title">
-      <div class="section-heading">
-        <span class="section-icon" aria-hidden="true">02</span>
-        <div>
-          <h2 id="location-title" class="font-semibold">ადგილი რუკაზე</h2>
-          <p class="mt-1 text-sm text-stone-500">აქ გამოჩნდება შენი რადიო Radialla-ს რუკაზე.</p>
-        </div>
+    <section
+      class="grid gap-x-10 gap-y-5 border-t border-line py-7 lg:grid-cols-[230px_minmax(0,1fr)]"
+      aria-labelledby="location-title"
+    >
+      <div>
+        <h2 id="location-title" class="section-title">ადგილი რუკაზე</h2>
+        <p class="mt-1 text-sm leading-6 text-muted">
+          აქ გამოჩნდება შენი რადიო Radialla-ს რუკაზე. კოორდინატებისთვის გამოიყენე შენი სტუდიის ან
+          არჩეული საჯარო მდებარეობის წერტილი.
+        </p>
       </div>
-      <div class="mt-7 grid gap-5 sm:grid-cols-2">
+      <div class="grid gap-5 sm:grid-cols-2">
         <div class="sm:col-span-2">
           <label for="countryCode" class="field-label"
-            >ქვეყანა <span class="text-orange-600">*</span></label
+            >ქვეყანა <span class="text-accent-text">*</span></label
           ><select id="countryCode" formControlName="countryCode" class="field">
             @for (country of countries; track country.code) {
               <option [value]="country.code">{{ country.name }}</option>
@@ -84,7 +87,7 @@
             <label [for]="field.key" class="field-label"
               >{{ field.label }}
               @if (field.required) {
-                <span class="text-orange-600">*</span>
+                <span class="text-accent-text">*</span>
               }</label
             ><input
               [id]="field.key"
@@ -103,7 +106,7 @@
         }
         <div>
           <label for="latitude" class="field-label"
-            >განედი (Latitude) <span class="text-orange-600">*</span></label
+            >განედი (Latitude) <span class="text-accent-text">*</span></label
           ><input
             id="latitude"
             type="number"
@@ -118,16 +121,16 @@
           />
           <p
             id="latitude-hint"
-            class="mt-2 text-sm"
-            [class.text-red-700]="invalid('latitude')"
-            [class.text-stone-500]="!invalid('latitude')"
+            class="field-hint"
+            [class.text-danger]="invalid('latitude')"
+            [class.text-muted]="!invalid('latitude')"
           >
             −90-დან 90-მდე.
           </p>
         </div>
         <div>
           <label for="longitude" class="field-label"
-            >გრძედი (Longitude) <span class="text-orange-600">*</span></label
+            >გრძედი (Longitude) <span class="text-accent-text">*</span></label
           ><input
             id="longitude"
             type="number"
@@ -142,47 +145,46 @@
           />
           <p
             id="longitude-hint"
-            class="mt-2 text-sm"
-            [class.text-red-700]="invalid('longitude')"
-            [class.text-stone-500]="!invalid('longitude')"
+            class="field-hint"
+            [class.text-danger]="invalid('longitude')"
+            [class.text-muted]="!invalid('longitude')"
           >
             −180-დან 180-მდე.
           </p>
         </div>
       </div>
-      <label
-        class="mt-6 flex cursor-pointer items-start gap-3 rounded-xl bg-stone-50 p-4 text-sm leading-6"
+      <label class="flex cursor-pointer items-start gap-3 text-sm leading-6 lg:col-start-2"
         ><input
           type="checkbox"
           formControlName="publicLocation"
-          class="mt-1 size-4 shrink-0 accent-orange-600"
+          class="mt-1 size-4 shrink-0 accent-ink"
           [attr.aria-invalid]="invalid('publicLocation')"
         /><span
           >ვეთანხმები, რომ რადიოს მდებარეობა, სახელი და აღწერა საჯაროდ გამოჩნდეს Radialla-ზე.
-          <span class="text-orange-600">*</span></span
+          <span class="text-accent-text">*</span></span
         ></label
       >
       @if (invalid('publicLocation')) {
-        <p class="field-error">გასაგრძელებლად საჭიროა თანხმობა.</p>
+        <p class="field-error lg:col-start-2">გასაგრძელებლად საჭიროა თანხმობა.</p>
       }
     </section>
-    <section class="panel p-6 sm:p-8" aria-labelledby="contact-title">
-      <div class="section-heading">
-        <span class="section-icon" aria-hidden="true">03</span>
-        <div>
-          <h2 id="contact-title" class="font-semibold">კონტაქტი და ლოგო</h2>
-          <p class="mt-1 text-sm text-stone-500">
-            ელფოსტა და მისამართი მხოლოდ შენს კაბინეტში ჩანს.
-          </p>
-        </div>
+    <section
+      class="grid gap-x-10 gap-y-5 border-t border-line py-7 lg:grid-cols-[230px_minmax(0,1fr)]"
+      aria-labelledby="contact-title"
+    >
+      <div>
+        <h2 id="contact-title" class="section-title">კონტაქტი და ლოგო</h2>
+        <p class="mt-1 text-sm leading-6 text-muted">
+          ელფოსტა და მისამართი მხოლოდ შენს კაბინეტში ჩანს.
+        </p>
       </div>
-      <div class="mt-7 space-y-5">
+      <div class="space-y-5">
         @for (field of contactFields; track field.key) {
           <div>
             <label [for]="field.key" class="field-label"
               >{{ field.label }}
               @if (field.required) {
-                <span class="text-orange-600">*</span>
+                <span class="text-accent-text">*</span>
               }</label
             ><input
               [id]="field.key"
@@ -206,17 +208,17 @@
         }
       </div>
     </section>
-    <section class="panel p-6 sm:p-8" aria-labelledby="broadcast-title">
-      <div class="section-heading">
-        <span class="section-icon" aria-hidden="true">04</span>
-        <div>
-          <h2 id="broadcast-title" class="font-semibold">ეთერი</h2>
-          <p class="mt-1 text-sm text-stone-500">
-            თუ უკვე მაუწყებლობ, დააკავშირე შენი სტრიმი და Radialla-ზე მოგისმენენ.
-          </p>
-        </div>
+    <section
+      class="grid gap-x-10 gap-y-5 border-t border-line py-7 lg:grid-cols-[230px_minmax(0,1fr)]"
+      aria-labelledby="broadcast-title"
+    >
+      <div>
+        <h2 id="broadcast-title" class="section-title">ეთერი</h2>
+        <p class="mt-1 text-sm leading-6 text-muted">
+          თუ უკვე მაუწყებლობ, დააკავშირე შენი სტრიმი და Radialla-ზე მოგისმენენ.
+        </p>
       </div>
-      <div class="mt-7">
+      <div>
         <label for="streamUrl" class="field-label">სტრიმის ბმული</label
         ><input
           id="streamUrl"
@@ -230,9 +232,9 @@
         />
         <p
           id="streamUrl-hint"
-          class="mt-2 text-sm leading-6"
-          [class.text-red-700]="invalid('streamUrl')"
-          [class.text-stone-500]="!invalid('streamUrl')"
+          class="field-hint"
+          [class.text-danger]="invalid('streamUrl')"
+          [class.text-muted]="!invalid('streamUrl')"
         >
           @if (invalid('streamUrl')) {
             {{ streamError() }}
@@ -244,29 +246,13 @@
       </div>
     </section>
     @if (form.touched && (form.invalid || errors()['publicLocation'])) {
-      <p class="text-sm text-stone-600">ვარსკვლავით მონიშნული ველები სავალდებულოა.</p>
+      <p class="text-sm text-muted">ვარსკვლავით მონიშნული ველები სავალდებულოა.</p>
     }
-    <div class="flex flex-wrap justify-end gap-3 pb-5">
+    <div class="flex flex-wrap justify-end gap-2 border-t border-line py-5">
       <button type="button" class="secondary-button" (click)="cancel.emit()">გაუქმება</button
       ><button type="submit" class="primary-button">
         {{ store.busy() ? 'ინახება…' : radio() ? 'ცვლილებების შენახვა' : 'რადიოს რეგისტრაცია' }}
       </button>
     </div>
   </fieldset>
-  <aside class="panel p-6 xl:sticky xl:top-8" aria-label="რეგისტრაციის შესახებ">
-    <span class="eyebrow">როგორ მუშაობს</span>
-    <h3 class="mt-4 text-lg font-semibold">პროფილი და<br />შენი ეთერი.</h3>
-    <p class="mt-4 text-sm leading-7 text-stone-500">
-      შენახვისთანავე რადიო გამოჩნდება ჩვენს კატალოგსა და რუკაზე.
-    </p>
-    <div
-      class="mt-5 rounded-xl border border-orange-100 bg-orange-50 p-4 text-sm leading-7 text-orange-900"
-    >
-      სტრიმის ბმულით მსმენელები რადიოს Radialla-ზე ჩართავენ. აუდიოს ატვირთვა და ეთერის განრიგი
-      შემდეგ ეტაპზე დაემატება.
-    </div>
-    <p class="mt-5 text-sm leading-6 text-stone-500">
-      კოორდინატებისთვის გამოიყენე შენი სტუდიის ან არჩეული საჯარო მდებარეობის წერტილი.
-    </p>
-  </aside>
 </form>
