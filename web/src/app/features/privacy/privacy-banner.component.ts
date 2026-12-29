@@ -3,17 +3,12 @@ import { AnalyticsConsentService } from '../../core/privacy/analytics-consent.se
 import { type AnalyticsConsent } from '../../core/privacy/analytics-consent.mjs';
 import { LocalizationService } from '../../core/localization/localization.service';
 import { privacyPolicyPath } from '../../core/privacy/privacy-policy.mjs';
-import {
-  ANALYTICS_BANNER_ID,
-  ANALYTICS_SETTINGS_BUTTON_ID,
-  PrivacyIconComponent,
-} from './privacy-icon.component';
+import { ANALYTICS_BANNER_ID, ANALYTICS_SETTINGS_BUTTON_ID } from './analytics-element-ids';
 
 /** Non-blocking analytics consent banner; never takes focus on its own. */
 @Component({
   selector: 'app-privacy-banner',
   standalone: true,
-  imports: [PrivacyIconComponent],
   templateUrl: './privacy-banner.component.html',
   styleUrl: './privacy-banner.component.css',
 })

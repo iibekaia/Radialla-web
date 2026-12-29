@@ -147,8 +147,13 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
       }
     });
     this.observer = new ResizeObserver(() => {
-      this.map?.invalidateSize();
-      this.map?.setMinZoom(worldZoom(canvas.clientWidth, canvas.clientHeight));
+      const map = this.map;
+      if (!map) return;
+      map.invalidateSize();
+      const zoom = worldZoom(canvas.clientWidth, canvas.clientHeight);
+      // Hiding the panel widens the map; a zoom this forces is not the visitor browsing.
+      if (map.getZoom() < zoom) this.setAutomaticView(map.getCenter(), zoom);
+      map.setMinZoom(zoom);
     });
     this.observer.observe(canvas);
     this.renderMarkers(this.stations(), this.activeId());
@@ -221,8 +226,9 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
         ],
         {
           animate: false,
-          paddingTopLeft: [this.canvas().nativeElement.clientWidth > 700 ? 400 : 60, 100],
-          paddingBottomRight: [50, 120],
+          // Clear of the toolbar above and the zoom buttons beside the area.
+          paddingTopLeft: [30, 60],
+          paddingBottomRight: [60, 30],
           maxZoom: FOCUS_ZOOM,
         },
       );
@@ -252,6 +258,7 @@ export class StationMapComponent implements AfterViewInit, OnDestroy {
     this.tiles = L.tileLayer(layer.url, {
       maxZoom: 18,
       attribution: layer.attribution,
+      className: `map-tiles-${layer.id}`,
       crossOrigin: true,
     })
       .on('tileerror', () => this.notice.set('mapError'))

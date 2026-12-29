@@ -1,5 +1,5 @@
 <section class="passport">
-  <h3>{{ i18n.t('radioPassport') }} · {{ discovered() }}/{{ countries.length }}</h3>
+  <p class="progress">{{ discovered() }}/{{ countries.length }}</p>
   <p>{{ i18n.t('passportHint') }}</p>
   <div class="badges">
     @for (country of badges(); track country.code) {

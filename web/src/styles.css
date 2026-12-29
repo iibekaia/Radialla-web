@@ -3,13 +3,24 @@
 @import './typography.css';
 @import './app/features/map/map-station-picker.css';
 :root {
+  /* Orange marks what plays or is chosen; --accent-text is its readable shade for text. */
   --accent: #f15a22;
-  --background: #f4f4f4;
+  --accent-text: #c23f0c;
+  --background: #f2f2f0;
   --surface: #fff;
-  --text: #171719;
-  --secondary: #737376;
-  --material: #ffffffe6;
-  --line: #00000012;
+  --text: #18181a;
+  --secondary: #6a6a6e;
+  --line: #e2e2e0;
+  --line-strong: #b9b9b6;
+  --hover: #f5f5f3;
+  --marker: #18181a;
+  --marker-text: #fff;
+  --backdrop: #0000008c;
+  --radius: 5px;
+  --radius-large: 8px;
+  /* Only menus, popups and dialogs, which sit above the page, cast a shadow. */
+  --shadow: 0 2px 8px #0000002e;
+  --shadow-dialog: 0 8px 32px #00000040;
   font-family: var(--font-text);
   color: var(--text);
   background: var(--background);
@@ -19,18 +30,32 @@
   font-synthesis: none;
   color-scheme: light;
 }
+/* The street map stays quieter than the stations drawn on it. */
+.map-tiles-standard {
+  filter: saturate(0.45);
+}
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0d0e0f;
-    --surface: #2b2c2e;
-    --text: #f6f6f7;
-    --secondary: #a3a3a8;
-    --material: #2b2c2ee8;
-    --line: #ffffff16;
+    --accent-text: #ff8455;
+    --background: #0f0f10;
+    --surface: #19191b;
+    --text: #f1f1f0;
+    --secondary: #a2a2a6;
+    --line: #303033;
+    --line-strong: #5b5b60;
+    --hover: #232326;
+    --marker: #f1f1f0;
+    --marker-text: #18181a;
     color-scheme: dark;
   }
   .leaflet-tile-pane {
     filter: brightness(0.75) saturate(0.65);
+  }
+  .leaflet-tile-pane:has(.map-tiles-standard) {
+    filter: none;
+  }
+  .map-tiles-standard {
+    filter: invert(1) hue-rotate(180deg) saturate(0.35) brightness(0.95) contrast(0.85);
   }
 }
 * {
@@ -45,6 +70,7 @@ body.floating-player-document {
 }
 button {
   font: inherit;
+  color: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -52,269 +78,206 @@ button:disabled {
   cursor: default;
   opacity: 0.35;
 }
-button:focus-visible,
-a:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-button {
-  color: inherit;
+:is(button, a, input, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 h1,
 h2,
 p {
   margin: 0;
 }
-.explorer-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 20px;
-  flex-shrink: 0;
-  min-height: 72px;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.brand img {
-  border-radius: 12px;
-}
-.brand-name {
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-}
 .icon-button {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
   width: 44px;
   height: 44px;
-  display: inline-grid;
-  place-items: center;
-  border: 0;
-  background: none;
   padding: 10px;
-  flex-shrink: 0;
-}
-.station-list {
-  margin: 0 10px;
-  padding: 0 18px 8px;
-  background: var(--surface);
-  border-radius: 28px;
-  flex-shrink: 0;
-}
-.list-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.list-heading :is(h1, h2) {
-  font-size: 17px;
-  font-weight: 650;
-}
-.count {
-  font-size: 12px;
-  padding: 5px 10px;
-  border-radius: 20px;
-  color: var(--accent);
-  background: #f15a221a;
-  white-space: nowrap;
-}
-.catalog-status {
-  font-size: 11px;
-  color: var(--secondary);
-  margin: 8px 0 4px;
-  line-height: 1.5;
-}
-.station-scroll {
-  overflow: auto;
-  max-height: calc(100dvh - 420px);
-  min-height: 75px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--secondary) transparent;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
 }
 .station-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 62px;
+  gap: 4px;
+  min-height: 60px;
 }
 .station-select {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 12px;
+  min-width: 0;
+  padding: 9px 0;
   border: 0;
   background: none;
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-  padding: 6px 0;
+  text-align: start;
 }
 .station-info {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: flex-start;
-  gap: 5px;
+  gap: 2px;
   min-width: 0;
 }
 .station-info :is(strong, h1) {
+  max-width: 100%;
+  overflow: hidden;
   font-size: 14px;
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
+  line-height: 1.45;
   text-overflow: ellipsis;
-  max-width: 100%;
+  white-space: nowrap;
 }
 .station-detail {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 12px;
+  gap: 8px;
+  max-width: 100%;
   color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.4;
 }
+/* Frequencies line up in a column, like the marks on a tuner. */
 .frequency {
-  font:
-    700 11px ui-monospace,
-    SFMono-Regular,
-    monospace;
-  background: var(--line);
-  color: var(--text);
-  border-radius: 12px;
-  padding: 3px 6px;
+  flex-shrink: 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.frequency.live-now {
-  background: #dc2626;
-  color: #fff;
+.frequency small {
+  color: var(--secondary);
+  font-size: 11px;
+}
+.live-now {
+  color: #cc1f1f;
+  font-weight: 600;
 }
 .favorite {
+  color: var(--line-strong);
+}
+.favorite app-icon {
+  width: 20px;
+  height: 20px;
+}
+.favorite:hover {
+  color: var(--text);
+}
+.favorite.is-favorite {
   color: var(--accent);
 }
 .is-favorite svg {
   fill: var(--accent);
 }
-.mini-player {
-  margin: 8px 10px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: var(--material);
-  border-radius: 22px;
-  flex-shrink: 0;
-  box-shadow: 0 1px 0 var(--line);
-}
-.player-summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-  border: 0;
-  background: none;
-  padding: 0;
-}
-.player-summary img {
-  border-radius: 8px;
-  flex-shrink: 0;
-}
-.playback-status {
-  font-size: 10px;
-  color: var(--secondary);
-  text-wrap: pretty;
-  line-height: 1.4;
-}
-.transport {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-.transport .icon-button svg {
+/* Playback symbols are solid, unlike the outlined icons. */
+.transport svg {
   fill: currentColor;
-  stroke-width: 1;
+  stroke-width: 1.2;
 }
-.play-button {
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #000;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-.play-button svg {
-  fill: currentColor;
-  stroke-width: 1;
+.transport .play-button svg {
+  stroke-width: 2.6;
 }
 .empty {
-  padding: 20px 0;
-  font-size: 12px;
+  padding: 20px 16px;
   color: var(--secondary);
-  line-height: 1.8;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.load-more {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+.load-more:hover {
+  background: var(--hover);
 }
 .station-pin {
   display: grid !important;
   place-items: center;
-  background: #f15a2229;
-  border-radius: 50%;
 }
 .station-pin span {
   display: block;
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 1px 4px #0003;
-}
-.station-pin.active {
-  border: 2px solid #f15a2277;
-}
-.station-pin.community {
-  background: #c2410c29;
+  box-shadow: 0 0 0 1px #0003;
 }
 .station-pin.community span {
-  background: #c2410c;
+  background: #a3330a;
+}
+.station-pin.cluster span {
+  display: grid;
+  place-items: center;
+  width: auto;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--marker);
+  box-shadow: 0 0 0 1.5px var(--marker-text);
+  color: var(--marker-text);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.station-pin.cluster.community span {
+  background: #a3330a;
+  color: #fff;
+}
+.station-pin.active {
+  z-index: 1000 !important;
 }
 .station-pin.active span {
-  width: 20px;
-  height: 20px;
-  border: 3px solid #fff;
+  width: 22px;
+  height: 22px;
+  border: 4px solid #fff;
+}
+.station-pin.cluster.active span {
+  width: auto;
+  height: 28px;
+  border: 0;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px #fff;
+  color: #000;
+}
+.station-pin.approximate span {
+  outline: 1.5px dashed var(--marker);
+  outline-offset: 3px;
 }
 .leaflet-container {
   font: inherit;
-  background: #d9e3e8;
+  background: #d9dcdb;
 }
-.leaflet-control-attribution {
-  font-size: 9px !important;
+.leaflet-tooltip {
+  padding: 5px 9px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--marker);
+  box-shadow: none;
+  color: var(--marker-text);
+  font-size: 12px;
 }
-@media (max-width: 500px) {
-  .mini-player {
-    gap: 4px;
-  }
-  .transport {
-    gap: 0;
-  }
-  .transport .icon-button {
-    width: 36px;
-    padding: 8px;
-  }
-  .mini-player .playback-status {
-    max-width: 180px;
-  }
-  .station-detail {
-    font-size: 11px;
-  }
-  .station-info :is(strong, h1) {
-    font-size: 13px;
-  }
-  .list-heading :is(h1, h2) {
-    font-size: 15px;
-  }
+.leaflet-tooltip-top::before {
+  border-top-color: var(--marker);
+}
+.leaflet-container .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  color: var(--secondary);
+  font-size: 10px;
+}
+.leaflet-control-attribution a {
+  color: inherit;
 }
 @media (prefers-reduced-motion: reduce) {
   /* Playback indicators define their own gentler reduced-motion animations. */
@@ -325,40 +288,16 @@ p {
     scroll-behavior: auto !important;
   }
 }
-.station-pin.cluster span {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  color: #000;
-  font-size: 11px;
-  font-weight: 750;
-  box-shadow: 0 2px 8px #0003;
-}
-.load-more {
-  grid-column: 1/-1;
-  background: #f15a221a;
-  border: 0;
-  color: var(--accent);
-  padding: 12px;
-  border-radius: 12px;
-  width: 100%;
-  margin: 6px 0;
-}
 
-.station-pin.approximate span {
-  outline: 2px dashed #8a5a00;
-  outline-offset: 3px;
-}
 /* Shared select styling follows the app's light and dark palettes. */
 .ng-select .ng-select-container {
+  border: 0;
+  border-radius: 0;
   background: transparent;
   color: var(--text);
-  border: 0;
-  border-radius: 10px;
 }
 .ng-select.ng-select-single .ng-select-container {
-  min-height: 42px;
+  min-height: 48px;
 }
 .ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
   border: 0;
@@ -372,152 +311,79 @@ p {
   font: inherit;
 }
 .ng-dropdown-panel {
-  background: var(--surface);
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px #0002;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
   color: var(--text);
+}
+.ng-dropdown-panel:is(.ng-select-bottom, .ng-select-top) {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.ng-dropdown-panel.ng-select-bottom {
+  margin-top: 4px;
+}
+.ng-dropdown-panel.ng-select-top {
+  margin-bottom: 4px;
+}
+.ng-dropdown-panel .ng-dropdown-panel-items {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
 .ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
+  min-height: 40px;
+  padding: 10px 12px;
   background: var(--surface);
   color: var(--text);
-  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 20px;
 }
-.ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-marked,
-.ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-selected,
-.ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-selected.ng-option-marked {
-  background: var(--line);
-  color: var(--accent);
+.ng-dropdown-panel
+  .ng-dropdown-panel-items
+  .ng-option:is(.ng-option-marked, .ng-option-selected, .ng-option-selected.ng-option-marked) {
+  background: var(--hover);
+  color: var(--text);
 }
-.language-select .ng-arrow-wrapper {
-  display: none;
+.ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-selected {
+  font-weight: 600;
 }
+
 .language-select .ng-select-container .ng-value-container {
-  padding-left: 7px;
+  padding-left: 10px;
 }
 .language-select .ng-value {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
 }
 .language-select .ng-dropdown-panel {
-  width: min(220px, calc(100vw - 152px));
-  left: auto;
   right: 0;
+  left: auto;
+  width: 200px;
 }
-/* Give all three header controls the same quiet, rounded surface. */
-.header-actions .device-button,
-.header-actions .panel-toggle,
-.header-actions .language-select.ng-select .ng-select-container {
-  width: 34px;
-  height: 38px;
-  min-height: 38px;
-  border: 0;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--text) 5%, var(--surface));
-  color: var(--text);
-}
-.header-actions .device-button:hover,
-.header-actions .panel-toggle:hover,
-.header-actions .language-select.ng-select:hover .ng-select-container,
-.header-actions .language-select.ng-select-opened .ng-select-container {
-  background: color-mix(in srgb, var(--text) 9%, var(--surface));
-}
-.header-actions .language-select.ng-select-focused .ng-select-container {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-
-/* Direct map controls share the map toolbar's circular buttons. */
-app-settings-controls.map-settings .device-button,
-app-settings-controls.map-settings .language-picker,
-app-settings-controls.map-settings .language-select.ng-select .ng-select-container {
-  width: 48px;
-  height: 48px;
-  min-height: 48px;
-}
-app-settings-controls.map-settings .device-button,
-app-settings-controls.map-settings .language-select.ng-select .ng-select-container {
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--material);
-  color: var(--text);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 2px 12px #0002;
-}
-app-settings-controls.map-settings .device-button:hover,
-app-settings-controls.map-settings .language-select.ng-select:hover .ng-select-container {
-  background: var(--surface);
-}
-app-settings-controls.map-settings .language-select .ng-select-container .ng-value-container {
-  justify-content: center;
-  padding: 0;
-}
-app-settings-controls.map-settings .language-select.ng-select-focused .ng-select-container {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-
-app-settings-controls.map-settings .language-picker,
-app-settings-controls.map-settings .language-select.ng-select .ng-select-container {
-  width: 180px;
-}
-app-settings-controls.map-settings .language-select.ng-select .ng-select-container {
-  border-radius: 24px;
-}
-.language-select .ng-dropdown-panel.ng-select-bottom {
-  margin-top: 8px;
-  border-radius: 14px;
-  overflow: hidden;
-}
-.language-select .ng-dropdown-panel.ng-select-top {
-  margin-bottom: 8px;
-  border-radius: 14px;
-  overflow: hidden;
-}
-
-/* Ten language rows fit before scrolling; short viewports keep the list on screen. */
+/* All language rows fit before scrolling; short viewports keep the list on screen. */
 .language-select .ng-dropdown-panel .ng-dropdown-panel-items {
   max-height: min(400px, calc(100dvh - 176px));
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
-.language-select .ng-dropdown-panel .ng-option {
+/* On the map, the language menu and pairing button join the toolbar's single row. */
+.map-settings .language-select.ng-select .ng-select-container {
   height: 40px;
-  padding: 10px 12px;
-  line-height: 20px;
+  min-height: 40px;
+}
+.map-settings .language-select.ng-select-focused .ng-select-container {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
-/* The country menu owns its scroll area, inside the rounded outer frame. */
-.country-select .ng-dropdown-panel.ng-select-bottom,
-.country-select .ng-dropdown-panel.ng-select-top {
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 6px;
-  overflow: hidden;
-}
-.country-select .ng-dropdown-panel.ng-select-bottom {
-  margin-top: 6px;
-}
-.country-select .ng-dropdown-panel.ng-select-top {
-  margin-bottom: 6px;
-}
+/* The country menu owns its scroll area, inside the outer frame. */
 .country-select .ng-dropdown-panel .ng-dropdown-panel-items {
-  max-height: min(280px, max(120px, calc(100dvh - 240px)));
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--secondary) transparent;
-  scrollbar-gutter: stable;
-}
-.country-select .ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
-  border-radius: 8px;
-  min-height: 38px;
-  padding: 10px 12px;
-  font-size: 12px;
+  max-height: min(400px, max(120px, calc(100dvh - 240px)));
 }
 .country-select .country-option {
   display: flex;
@@ -526,31 +392,8 @@ app-settings-controls.map-settings .language-select.ng-select .ng-select-contain
   gap: 12px;
 }
 .country-select .country-option-count {
-  font-size: 10px;
   color: var(--secondary);
+  font-size: 13px;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
-}
-.country-select .ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-marked,
-.country-select .ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-selected,
-.country-select
-  .ng-dropdown-panel
-  .ng-dropdown-panel-items
-  .ng-option.ng-option-selected.ng-option-marked {
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  color: var(--accent);
-}
-.country-select .ng-dropdown-panel .ng-dropdown-panel-items::-webkit-scrollbar {
-  width: 8px;
-}
-.country-select .ng-dropdown-panel .ng-dropdown-panel-items::-webkit-scrollbar-track {
-  background: transparent;
-}
-.country-select .ng-dropdown-panel .ng-dropdown-panel-items::-webkit-scrollbar-thumb {
-  background: var(--secondary);
-  background-clip: padding-box;
-  border: 2px solid transparent;
-  border-radius: 8px;
-}
-.country-select .ng-dropdown-panel .ng-dropdown-panel-items::-webkit-scrollbar-button {
-  display: none;
 }

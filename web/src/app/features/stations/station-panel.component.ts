@@ -14,6 +14,8 @@ import { ExplorerService } from '../explorer/explorer.service';
 import { PageRouteService } from '../../core/routing/page-route.service';
 import { StationImageComponent } from '../../shared/ui/station-image.component';
 import { IconComponent } from '../../shared/ui/icon.component';
+import { privacyPolicyPath } from '../../core/privacy/privacy-policy.mjs';
+import { AnalyticsSettingsButtonComponent } from '../privacy/analytics-settings-button.component';
 
 @Component({
   selector: 'app-station-panel',
@@ -25,6 +27,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
     PageGuideComponent,
     StationImageComponent,
     IconComponent,
+    AnalyticsSettingsButtonComponent,
     FormsModule,
     NgSelectComponent,
     NgOptionComponent,
@@ -36,6 +39,7 @@ import { IconComponent } from '../../shared/ui/icon.component';
 export class StationPanelComponent {
   readonly vm = inject(ExplorerService);
   readonly route = inject(PageRouteService);
+  readonly privacyUrl = computed(() => privacyPolicyPath(this.vm.i18n.textLanguage()));
   readonly displayLimit = signal(100);
   /** Each country's name and station count (0 until Radio Browser's counts arrive) for the menu. */
   readonly options = computed(() => {

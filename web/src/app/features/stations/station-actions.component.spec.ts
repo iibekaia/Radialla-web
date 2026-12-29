@@ -63,7 +63,7 @@ describe('StationActionsComponent', () => {
     expect(vm.discover).toHaveBeenCalledTimes(1);
     vm.discovering.set(false);
   });
-  it('shows icon-only actions with accessible names, ending with a link to create a radio', () => {
+  it('shows a visible label on every action, ending with a link to create a radio', () => {
     const { fixture } = setup();
     const actions = [...fixture.nativeElement.querySelectorAll('.action-bar > *')] as HTMLElement[];
     expect(actions.map((action) => action.getAttribute('aria-label'))).toEqual([
@@ -72,7 +72,12 @@ describe('StationActionsComponent', () => {
       'radioPassport',
       'creatorStudio',
     ]);
-    expect(actions.every((action) => action.querySelector('span') === null)).toBe(true);
+    expect(actions.map((action) => action.querySelector('.action-label')?.textContent)).toEqual([
+      'ფავორიტები',
+      'discover',
+      'radioPassport',
+      'creatorStudio',
+    ]);
     const create = actions[3] as HTMLAnchorElement;
     expect(create.tagName).toBe('A');
     expect(create.href).toBe('https://studio.example/');

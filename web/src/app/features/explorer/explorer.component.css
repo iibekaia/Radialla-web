@@ -1,126 +1,89 @@
 :host {
   display: block;
 }
+/* The header, station panel, map and player are docked regions; nothing floats over the map. */
 .explorer {
-  --explorer-header-top: 24px;
-  position: relative;
-  display: block;
+  display: grid;
+  grid-template:
+    'header map' auto
+    'panel map' minmax(0, 1fr)
+    'player player' auto / 400px minmax(0, 1fr);
   height: 100dvh;
   min-height: 400px;
-  max-width: none;
-  padding: 0;
   overflow: hidden;
-  background: #d5e0e5;
+  background: var(--surface);
 }
-.explorer > app-station-map {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  border-radius: 0;
-  min-height: 0;
+app-station-map {
+  grid-area: map;
 }
-.explorer > .explorer-header {
-  position: absolute;
-  top: var(--explorer-header-top);
-  left: 24px;
-  /* Keep header menus above the station panel and player stacking contexts. */
-  z-index: 20;
-  width: 400px;
-  min-height: 76px;
-  padding: 16px 18px;
-  background: var(--material);
-  backdrop-filter: blur(24px);
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  box-shadow: 0 8px 32px #17252c12;
+.list-collapsed app-station-map {
+  grid-area: 1 / 1 / 3 / -1;
 }
-.brand {
+.explorer-header {
+  grid-area: header;
+  z-index: 5;
+  display: flex;
+  align-items: center;
   gap: 10px;
+  min-width: 0;
+  padding: 14px 8px 14px 16px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.explorer-header img {
+  flex-shrink: 0;
+  border-radius: var(--radius);
 }
 .brand-title {
+  flex: 1;
+  min-width: 0;
   font: inherit;
 }
 .brand-name {
   display: block;
+  /* Dachi draws its letters high in the line. */
+  padding-top: 5px;
   font-size: 22px;
-  letter-spacing: -0.6px;
+  line-height: 1;
 }
 .brand-caption {
   display: block;
-  font-size: 9px;
-  margin-top: 4px;
+  margin-top: 2px;
+  overflow: hidden;
   color: var(--secondary);
-  letter-spacing: 0.2px;
+  font-size: 12px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.privacy-link {
-  display: inline-block;
-  margin-top: 4px;
+.panel-toggle {
+  width: 40px;
   color: var(--secondary);
-  font-size: 10px;
-  text-underline-offset: 3px;
 }
-.privacy-link:hover {
+.panel-toggle:hover {
   color: var(--text);
 }
-.header-actions .icon-button {
-  width: 34px;
-  height: 38px;
-  padding: 7px;
-}
 .panel-toggle app-icon {
-  width: 18px;
-  height: 18px;
-  transition: transform 0.2s;
+  width: 20px;
+  height: 20px;
 }
 .panel-toggle[aria-expanded='true'] app-icon {
   transform: rotate(180deg);
 }
 @media (max-width: 700px) {
   .explorer {
-    --explorer-header-top: 16px;
+    grid-template:
+      'header' auto
+      'map' minmax(0, 1fr)
+      'panel' auto
+      'player' auto / minmax(0, 1fr);
   }
-  .explorer > .explorer-header {
-    left: 16px;
-    width: min(340px, calc(100% - 32px));
-    padding: 12px;
-    min-height: 68px;
-    border-radius: 20px;
+  .list-collapsed app-station-map {
+    grid-area: map;
   }
-  .brand-name {
-    font-size: 20px;
-  }
-  .brand-caption {
-    display: none;
-  }
-  .brand img {
-    width: 36px;
-    height: 36px;
-  }
-}
-@media (max-width: 430px) {
-  .brand-name {
-    font-size: 18px;
-  }
-  .brand {
-    gap: 7px;
-  }
-}
-@media (max-height: 550px) {
-  .explorer {
-    --explorer-header-top: 12px;
-  }
-  .explorer > .explorer-header {
-    min-height: 64px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
+  .explorer-header {
+    padding-block: 8px;
+    border-right: 0;
   }
 }

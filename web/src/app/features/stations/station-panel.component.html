@@ -61,16 +61,16 @@
             ><span class="station-detail"
               >{{ vm.i18n.country(s.country, s.countryCode) }}
               @if (s.liveUrl) {
-                <span class="frequency live-now">{{ vm.i18n.t('liveNow') }}</span>
+                <span class="live-now">{{ vm.i18n.t('liveNow') }}</span>
               }
               @if (s.status === 'not-broadcasting') {
-                <span class="frequency">{{ vm.i18n.t('notBroadcasting') }}</span>
-              }
-              @if (s.frequency) {
-                <span class="frequency">{{ s.frequency }} FM</span>
+                <span>{{ vm.i18n.t('notBroadcasting') }}</span>
               }
             </span></span
-          ></button
+          >
+          @if (s.frequency) {
+            <span class="frequency">{{ s.frequency }} <small>FM</small></span>
+          }</button
         ><button
           class="icon-button favorite"
           [class.is-favorite]="vm.isFavorite(s)"
@@ -100,4 +100,8 @@
   @if (vm.favorites.notice()) {
     <p role="status" class="catalog-status">{{ vm.i18n.t(vm.favorites.notice()) }}</p>
   }
+  <footer class="panel-footer">
+    <a [href]="privacyUrl()" target="_blank" rel="noopener">{{ vm.i18n.t('privacyPolicy') }}</a>
+    <app-analytics-settings-button />
+  </footer>
 </section>

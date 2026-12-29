@@ -1,23 +1,24 @@
 dialog {
   width: min(440px, calc(100vw - 32px));
-  padding: 24px;
+  padding: 12px 20px 20px;
   margin: auto;
   box-sizing: border-box;
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: var(--radius-large);
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 20px 80px #0004;
+  box-shadow: var(--shadow-dialog);
 }
 dialog::backdrop {
-  background: #10252c66;
-  backdrop-filter: blur(4px);
+  margin: 4px 0 20px;
+  background: var(--backdrop);
 }
 header {
   display: flex;
   align-items: center;
   gap: 12px;
   justify-content: space-between;
+  margin-right: -8px;
 }
 h2 {
   font-size: 18px;
@@ -27,6 +28,7 @@ header button {
   flex-shrink: 0;
 }
 p {
+  margin: 4px 0 20px;
   font-size: 14px;
   line-height: 1.6;
   color: var(--secondary);
@@ -44,17 +46,18 @@ p {
   gap: 8px;
   min-height: 44px;
   padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
   font: inherit;
-  font-size: 13px;
-  background: var(--line);
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--surface);
   color: var(--text);
   cursor: pointer;
 }
 .actions .primary {
   background: var(--accent);
-  color: white;
+  color: #000;
   border-color: var(--accent);
 }
 button:focus-visible {

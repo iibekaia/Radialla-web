@@ -4,7 +4,7 @@ import {
   NgOptionComponent,
   NgLabelTemplateDirective,
 } from '@ng-select/ng-select';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { IconComponent } from '../../shared/ui/icon.component';
 import { LocalizationService } from '../../core/localization/localization.service';
 @Component({
@@ -22,4 +22,8 @@ import { LocalizationService } from '../../core/localization/localization.servic
 })
 export class LanguagePickerComponent {
   readonly i18n = inject(LocalizationService);
+  /** The language in use, written in that language. */
+  readonly current = computed(
+    () => this.i18n.languages.find((l) => l.id === this.i18n.language())?.name ?? '',
+  );
 }

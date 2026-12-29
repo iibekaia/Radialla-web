@@ -36,6 +36,8 @@ export class CountryBrowserComponent {
     this.vm.chooseCountry(code);
     const link = event.currentTarget as HTMLElement;
     link.closest('details')?.removeAttribute('open');
-    link.closest('.station-scroll')?.scrollTo({ top: 0 });
+    // Short panels scroll as a whole instead of the list alone.
+    for (const scroller of ['.station-scroll', '.station-list'])
+      link.closest(scroller)?.scrollTo({ top: 0 });
   }
 }

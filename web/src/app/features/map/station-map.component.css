@@ -1,113 +1,114 @@
 :host {
   display: block;
   position: relative;
-  min-height: 180px;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
-  border-radius: 0;
   isolation: isolate;
-  background: #cbd6dc;
+  background: var(--background);
 }
 .map-canvas {
   position: absolute;
   inset: 0;
   z-index: 0;
 }
-.map-toolbar {
+.map-toolbar,
+.navigation-controls {
   position: absolute;
-  right: 24px;
-  top: 24px;
+  right: 12px;
   z-index: 3;
   display: flex;
-  align-items: center;
-  gap: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.map-toolbar {
+  top: 12px;
+}
+.map-toolbar > * + * {
+  border-left: 1px solid var(--line);
+}
+.navigation-controls {
+  bottom: 32px;
+  flex-direction: column;
+}
+.navigation-controls > * + * {
+  border-top: 1px solid var(--line);
+}
+.map-button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+}
+.map-toolbar > .map-button:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.map-button:hover {
+  background: var(--hover);
+}
+.map-button:focus-visible {
+  outline-offset: -2px;
+}
+.map-button app-icon {
+  width: 20px;
+  height: 20px;
+}
+.map-button.chosen {
+  background: var(--text);
+  color: var(--surface);
 }
 .layer-control {
   position: relative;
 }
-
-.map-button {
-  width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--material);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 2px 12px #0002;
-  color: var(--text);
-}
-.favorites-control {
-  position: absolute;
-  top: 84px;
-  right: 24px;
-}
-.chosen {
-  color: var(--accent) !important;
-}
-.navigation-controls {
-  position: absolute;
-  right: 24px;
-  bottom: 130px;
-  display: grid;
-  gap: 10px;
-}
-.zoom-controls {
-  border-radius: 16px;
-  background: var(--material);
-  backdrop-filter: blur(20px);
-  box-shadow: 0 2px 12px #0002;
-}
-.zoom-controls button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  background: none;
-  color: var(--text);
-}
-.zoom-controls button + button {
-  border-top: 1px solid var(--line);
-}
 .layer-menu {
   position: absolute;
-  right: 0;
-  top: 55px;
-  width: 175px;
-  padding: 6px;
+  top: 45px;
+  right: -1px;
+  width: 170px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: var(--surface);
-  border-radius: 16px;
-  box-shadow: 0 8px 30px #0003;
+  box-shadow: var(--shadow);
 }
 .layer-menu button {
   display: block;
   width: 100%;
-  text-align: left;
+  padding: 11px 12px;
   border: 0;
   background: none;
-  padding: 12px;
   color: var(--text);
+  font-size: 14px;
+  text-align: start;
+}
+.layer-menu button:hover {
+  background: var(--hover);
+}
+.layer-menu .chosen {
+  font-weight: 600;
 }
 .map-notice {
   position: absolute;
-  top: 24px;
-  left: max(410px, 35%);
-  right: 90px;
-  margin: 0;
-  padding: 10px 14px;
-  background: var(--material);
-  border-radius: 14px;
-  font-size: 12px;
+  top: 12px;
+  left: 12px;
+  max-width: min(360px, calc(100% - 24px));
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 13px;
+  line-height: 1.5;
 }
-
-@media (max-width: 700px) {
-  .map-toolbar {
-    top: 96px;
-    right: 16px;
-  }
-  .favorites-control {
-    top: 156px;
-    right: 16px;
+/* Below the toolbar where they would overlap. */
+@media (max-width: 1100px) {
+  .map-notice {
+    top: 62px;
+    right: 62px;
   }
 }

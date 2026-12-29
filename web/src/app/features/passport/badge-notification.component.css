@@ -11,26 +11,24 @@
   align-items: center;
   gap: 12px;
   padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  border-radius: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 10px 40px #0003;
+  box-shadow: var(--shadow);
   pointer-events: auto;
   animation: badge-arrive 0.2s ease-out;
 }
 img {
   flex-shrink: 0;
   object-fit: contain;
-  filter: drop-shadow(0 2px 2px #0002);
 }
 strong {
   font-size: 14px;
-  color: var(--accent);
 }
 p {
   margin: 5px 0 0;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 @keyframes badge-arrive {

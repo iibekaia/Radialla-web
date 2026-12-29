@@ -1,17 +1,12 @@
 import { Component, Injector, afterNextRender, inject } from '@angular/core';
 import { AnalyticsConsentService } from '../../core/privacy/analytics-consent.service';
 import { LocalizationService } from '../../core/localization/localization.service';
-import {
-  ANALYTICS_BANNER_ID,
-  ANALYTICS_SETTINGS_BUTTON_ID,
-  PrivacyIconComponent,
-} from './privacy-icon.component';
+import { ANALYTICS_BANNER_ID, ANALYTICS_SETTINGS_BUTTON_ID } from './analytics-element-ids';
 
-/** Header button that reopens the analytics choice. */
+/** Panel footer button that reopens the analytics choice. */
 @Component({
   selector: 'app-analytics-settings-button',
   standalone: true,
-  imports: [PrivacyIconComponent],
   templateUrl: './analytics-settings-button.component.html',
   styleUrl: './analytics-settings-button.component.css',
 })

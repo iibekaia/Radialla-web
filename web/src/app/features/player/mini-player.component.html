@@ -58,7 +58,7 @@
       }
       @if (vm.selected(); as s) {
         @if (s.frequency) {
-          <span class="frequency">{{ s.frequency }} FM</span>
+          <span class="frequency">{{ s.frequency }} <small>FM</small></span>
         }
       }
       @if (vm.sharedStationNotice(); as notice) {
@@ -83,6 +83,38 @@
   </div>
   <div class="player-actions">
     <div class="transport">
+      <button
+        class="icon-button"
+        [attr.aria-label]="vm.i18n.t('წინა რადიოსადგური')"
+        aria-keyshortcuts="ArrowLeft P"
+        [disabled]="vm.visible().length < 2"
+        (click)="vm.skip(-1)"
+      >
+        <app-icon name="previous" /></button
+      ><button
+        class="play-button"
+        aria-keyshortcuts="Space K"
+        [attr.aria-label]="
+          vm.i18n.t(vm.player.playing() || vm.player.loading() ? 'პაუზა' : 'დაკვრა')
+        "
+        [disabled]="!vm.selected() || vm.selected()?.status === 'not-broadcasting'"
+        (click)="vm.togglePlayback()"
+      >
+        @if (vm.player.loading()) {
+          <span class="playback-spinner" aria-hidden="true"></span>
+        }
+        <app-icon [name]="vm.player.playing() || vm.player.loading() ? 'pause' : 'play'" /></button
+      ><button
+        class="icon-button"
+        [attr.aria-label]="vm.i18n.t('შემდეგი რადიოსადგური')"
+        aria-keyshortcuts="ArrowRight N"
+        [disabled]="vm.visible().length < 2"
+        (click)="vm.skip(1)"
+      >
+        <app-icon name="next" />
+      </button>
+    </div>
+    <div class="player-extras">
       <div
         class="station-sharing"
         (keydown.escape)="shareOptions.hidePopover(); shareToggle.focus()"
@@ -144,58 +176,30 @@
           </button>
         </div>
       </div>
-      <button
-        class="icon-button"
-        [attr.aria-label]="vm.i18n.t('წინა რადიოსადგური')"
-        aria-keyshortcuts="ArrowLeft P"
-        [disabled]="vm.visible().length < 2"
-        (click)="vm.skip(-1)"
-      >
-        <app-icon name="previous" /></button
-      ><button
-        class="play-button"
-        aria-keyshortcuts="Space K"
-        [attr.aria-label]="
-          vm.i18n.t(vm.player.playing() || vm.player.loading() ? 'პაუზა' : 'დაკვრა')
-        "
-        [disabled]="!vm.selected() || vm.selected()?.status === 'not-broadcasting'"
-        (click)="vm.togglePlayback()"
-      >
-        @if (vm.player.loading()) {
-          <span class="playback-spinner" aria-hidden="true"></span>
-        }
-        <app-icon [name]="vm.player.playing() || vm.player.loading() ? 'pause' : 'play'" /></button
-      ><button
-        class="icon-button"
-        [attr.aria-label]="vm.i18n.t('შემდეგი რადიოსადგური')"
-        aria-keyshortcuts="ArrowRight N"
-        [disabled]="vm.visible().length < 2"
-        (click)="vm.skip(1)"
-      >
-        <app-icon name="next" />
-      </button>
-    </div>
-    <div class="volume-controls" role="group" [attr.aria-label]="vm.i18n.t('volume')">
-      <button
-        class="icon-button"
-        [attr.aria-label]="vm.i18n.t(vm.player.muted() ? 'unmute' : 'mute')"
-        [attr.title]="vm.i18n.t(vm.player.muted() ? 'unmute' : 'mute')"
-        [attr.aria-pressed]="vm.player.muted()"
-        aria-keyshortcuts="M"
-        (click)="vm.player.toggleMute()"
-      >
-        <app-icon [name]="vm.player.muted() ? 'muted' : 'volume'" />
-      </button>
-      <input
-        type="range"
-        min="0"
-        max="100"
-        step="1"
-        [value]="vm.player.muted() ? 0 : vm.player.volume() * 100"
-        [attr.aria-label]="vm.i18n.t('volume')"
-        [attr.aria-valuetext]="(vm.player.muted() ? 0 : vm.player.volume() * 100).toFixed(0) + '%'"
-        (input)="changeVolume($event)"
-      />
+      <div class="volume-controls" role="group" [attr.aria-label]="vm.i18n.t('volume')">
+        <button
+          class="icon-button"
+          [attr.aria-label]="vm.i18n.t(vm.player.muted() ? 'unmute' : 'mute')"
+          [attr.title]="vm.i18n.t(vm.player.muted() ? 'unmute' : 'mute')"
+          [attr.aria-pressed]="vm.player.muted()"
+          aria-keyshortcuts="M"
+          (click)="vm.player.toggleMute()"
+        >
+          <app-icon [name]="vm.player.muted() ? 'muted' : 'volume'" />
+        </button>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          [value]="vm.player.muted() ? 0 : vm.player.volume() * 100"
+          [attr.aria-label]="vm.i18n.t('volume')"
+          [attr.aria-valuetext]="
+            (vm.player.muted() ? 0 : vm.player.volume() * 100).toFixed(0) + '%'
+          "
+          (input)="changeVolume($event)"
+        />
+      </div>
     </div>
   </div>
 </aside>

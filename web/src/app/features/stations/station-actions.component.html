@@ -6,9 +6,8 @@
     [title]="vm.i18n.t('ფავორიტები')"
     [attr.aria-label]="vm.i18n.t('ფავორიტები') + ' (' + vm.i18n.number(vm.favoriteCount()) + ')'"
   >
-    <app-icon name="heart" /><small aria-hidden="true">{{
-      vm.i18n.number(vm.favoriteCount())
-    }}</small>
+    <app-icon name="heart" /><span class="action-label">{{ vm.i18n.t('ფავორიტები') }}</span
+    ><small aria-hidden="true">{{ vm.i18n.number(vm.favoriteCount()) }}</small>
   </button>
   <button
     type="button"
@@ -23,6 +22,7 @@
     } @else {
       <app-icon name="shuffle" />
     }
+    <span class="action-label">{{ vm.i18n.t(vm.discovering() ? 'discovering' : 'discover') }}</span>
   </button>
   <button
     type="button"
@@ -31,7 +31,7 @@
     [title]="vm.i18n.t('radioPassport')"
     [attr.aria-label]="vm.i18n.t('radioPassport')"
   >
-    <app-icon name="passport" />
+    <app-icon name="passport" /><span class="action-label">{{ vm.i18n.t('radioPassport') }}</span>
   </button>
   <a
     class="create-radio"
@@ -39,7 +39,7 @@
     [title]="vm.i18n.t('creatorStudio')"
     [attr.aria-label]="vm.i18n.t('creatorStudio')"
   >
-    <app-icon name="plus" />
+    <app-icon name="plus" /><span class="action-label">{{ vm.i18n.t('creatorStudio') }}</span>
   </a>
 </div>
 @if (vm.discoveryNotice()) {
