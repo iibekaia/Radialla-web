@@ -1,5 +1,6 @@
 @import 'leaflet/dist/leaflet.css';
 @import '@ng-select/ng-select/themes/default.theme.css';
+@import './typography.css';
 @import './app/features/map/map-station-picker.css';
 :root {
   --accent: #f15a22;
@@ -9,12 +10,7 @@
   --secondary: #737376;
   --material: #ffffffe6;
   --line: #00000012;
-  font-family:
-    'Noto Sans Georgian',
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+  font-family: var(--font-text);
   color: var(--text);
   background: var(--background);
   font-optical-sizing: auto;

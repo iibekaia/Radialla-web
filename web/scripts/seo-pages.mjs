@@ -464,7 +464,7 @@ export function seoHead(page, pages, dictionaries, site = SITE_URL) {
     <style id="seo-shell-style">
       .app-loading{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#f4f4f4;color:#171719;font:16px/1.55 system-ui,sans-serif}
       .app-loading img,.seo-shell img{object-fit:contain}
-      .app-loading strong{font-size:22px}
+      .app-loading strong{font:22px 'Dachi The Lynx',system-ui,sans-serif}
       .app-loading p{margin:0}
       .app-loading-spinner{width:24px;height:24px;border:3px solid #f15a2233;border-top-color:#f15a22;border-radius:50%;animation:app-loading-spin 1s linear infinite}
       @keyframes app-loading-spin{to{transform:rotate(360deg)}}

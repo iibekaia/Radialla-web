@@ -1,0 +1,32 @@
+/*
+ * Titles use Dachi The Lynx by Mariam Chachanidze (typeface.ge, free for personal and
+ * commercial use); all other text uses Noto Sans Georgian. Dachi has only Georgian and basic
+ * Latin letters in one weight, so titles in the other languages stay in the text font.
+ */
+@font-face {
+  font-family: 'Dachi The Lynx';
+  src: url('./fonts/dachi-the-lynx.otf') format('opentype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --font-text: 'Noto Sans Georgian', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-title: var(--font-text);
+}
+:root:is(:lang(ka), :lang(en)) {
+  --font-title: 'Dachi The Lynx', var(--font-text);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-title);
+}
+/* The name is the same in every language. */
+.brand-name {
+  font-family: 'Dachi The Lynx', var(--font-text);
+}
+/* Station names come from the catalog in any script; a station's guide is headed by its name. */
+.station-info h1,
+.page-guide h2 {
+  font-family: var(--font-text);
+}
