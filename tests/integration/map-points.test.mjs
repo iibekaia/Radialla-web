@@ -55,12 +55,24 @@ test('decoding rejects malformed indexes and counts unlocated stations per count
   assert.equal(decodeMapPoints({ ...valid, points: [0, 0, 1, 1] }), null);
   assert.equal(decodeMapPoints({ ...valid, points: [0, 0, 0, 0] }), null);
   assert.equal(decodeMapPoints({ ...valid, countries: ['usa'], points: [] }), null);
-  const index = decodeMapPoints({ ...valid, points: [100, 200, 0, 7] });
+  const index = decodeMapPoints({ ...valid, points: [3891, -7704, 0, 7] });
   assert.equal(unlocatedCount({ code: 'US', count: 10 }, index), 3);
   // Counts and positions refresh separately; never show a negative remainder.
   assert.equal(unlocatedCount({ code: 'US', count: 5 }, index), 0);
   assert.equal(unlocatedCount({ code: 'GE', count: 4 }, index), 4);
   assert.equal(unlocatedCount({ code: 'GE', count: -1 }, index), 0);
+});
+
+test('positions outside their country count as unlocated stations of that country', () => {
+  const payload = encodeMapPoints([
+    row('a', 'NE', 13.51, 2.11),
+    row('b', 'NE', 61.87, 130.94),
+    row('c', 'RU', 62.03, 129.73),
+  ]);
+  const index = decodeMapPoints(payload);
+  assert.deepEqual(index.located, { NE: 1, RU: 1 });
+  assert.equal(index.points.length, 2);
+  assert.equal(unlocatedCount({ code: 'NE', count: 2 }, index), 1);
 });
 
 test('geo stations are paged with mirror failover and trimmed to map fields', async () => {
@@ -152,7 +164,7 @@ test('map-points route serves compressed, cacheable positions with CORS', async 
   const mapPoints = createMapPointsIndex({
     load: async () => {
       if (!ready) throw Error('not yet');
-      return [row('a', 'US', 1, 2)];
+      return [row('a', 'US', 38.91, -77.04)];
     },
   });
   const server = createApp([], { webOrigin: 'https://radialla.example', mapPoints });

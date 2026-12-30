@@ -1,3 +1,4 @@
+import { outsideCountry } from './country-area.mjs';
 import { stationInArea } from './station-area.mjs';
 
 /** Country lookups by code and name, built once per country list (it runs for every station). */
@@ -18,16 +19,20 @@ function findCountry(countries, station) {
     : lookup.names.get(station.country);
 }
 
-/** Display-only placement: never store capital placements as broadcaster coordinates. */
+/**
+ * Display-only placement: never store capital placements as broadcaster coordinates.
+ * Coordinates outside the station's own country are a mistake, so the country wins.
+ */
 export function mapLocation(station, countries) {
+  const country = findCountry(countries, station);
   if (
     Number.isFinite(station.latitude) &&
     Number.isFinite(station.longitude) &&
     Math.abs(station.latitude) <= 85 &&
-    Math.abs(station.longitude) <= 180
+    Math.abs(station.longitude) <= 180 &&
+    !outsideCountry(station.latitude, station.longitude, country?.code)
   )
     return { latitude: station.latitude, longitude: station.longitude, approximate: false };
-  const country = findCountry(countries, station);
   if (!country) return null;
   const capital = country.capital;
   if (

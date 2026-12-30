@@ -21,6 +21,13 @@ test('real catalog normalization preserves IDs, stream and coordinates without i
   assert.equal(normalizeStation({ ...raw, geo_long: 181 }).longitude, undefined);
   assert.equal(normalizeStation({ ...raw, url_resolved: 'javascript:alert(1)' }).streamUrl, null);
 });
+test('coordinates outside the station country are dropped and the country is kept', () => {
+  const niger = normalizeStation({ ...raw, countrycode: 'NE', geo_lat: 61.87, geo_long: 130.94 });
+  assert.equal(niger.countryCode, 'NE');
+  assert.equal(niger.latitude, undefined);
+  assert.equal(niger.longitude, undefined);
+  assert.equal(normalizeStation({ ...raw, countrycode: 'GE' }).latitude, 41.7);
+});
 test('pagination uses raw row count and fails over between mirrors', async () => {
   const requests = [];
   const result = await fetchRadioPage(500, 500, 'GE', async (url) => {

@@ -42,6 +42,20 @@ test('precise positions are preserved and unknown countries do not invent a map 
   );
 });
 
+test('coordinates outside the station country give way to its capital', () => {
+  const yakutsk = Object.freeze({ countryCode: 'NE', latitude: 61.87, longitude: 130.94 });
+  const location = mapLocation(yakutsk, countries);
+  assert.equal(location.approximate, true);
+  assert.equal(location.capital, 'Niamey');
+  assert.equal(yakutsk.latitude, 61.87, 'catalog data is unchanged');
+  // The country can also be known by name only.
+  const named = { country: 'Niger', latitude: 61.87, longitude: 130.94 };
+  assert.equal(mapLocation(named, countries).capital, 'Niamey');
+  assert.equal(mapLocation({ ...yakutsk, countryCode: 'RU' }, countries).approximate, false);
+  // Nothing to compare with: keep the only position there is.
+  assert.equal(mapLocation({ ...yakutsk, countryCode: 'XX' }, countries).approximate, false);
+});
+
 test('every supported country has a fallback marker visible in its focused map bounds', () => {
   for (const country of countries) {
     const station = Object.freeze({ countryCode: country.code });

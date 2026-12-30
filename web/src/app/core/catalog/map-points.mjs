@@ -1,6 +1,11 @@
+import { outsideCountry } from '../../shared/stations/country-area.mjs';
+
 export const MAP_POINTS_TTL = 60 * 60 * 1000;
 
-/** Validates the API's compact position index; returns null for anything unexpected. */
+/**
+ * Validates the API's compact position index; returns null for anything unexpected. Positions
+ * outside their own country are left out, so those stations count as unlocated at its capital.
+ */
 export function decodeMapPoints(value) {
   if (
     value?.version !== 1 ||
@@ -28,7 +33,9 @@ export function decodeMapPoints(value) {
     )
       return null;
     const countryCode = value.countries[country];
-    points.push({ latitude: latitude / 100, longitude: longitude / 100, countryCode, count });
+    const point = { latitude: latitude / 100, longitude: longitude / 100, countryCode, count };
+    if (outsideCountry(point.latitude, point.longitude, countryCode)) continue;
+    points.push(point);
     located[countryCode] = (located[countryCode] || 0) + count;
   }
   return { generatedAt: value.generatedAt, points, located };

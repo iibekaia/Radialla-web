@@ -1,3 +1,5 @@
+import { outsideCountry } from '../../shared/stations/country-area.mjs';
+
 /**
  * Radio Browser runs a single server today (de1); all.api resolves to whichever servers it runs,
  * so the second attempt still reaches one after a stall and keeps working if de1 is renamed.
@@ -12,13 +14,19 @@ export function normalizeStation(raw) {
     !raw.name.trim()
   )
     return null;
+  const countryCode =
+    typeof raw.countrycode === 'string' && /^[A-Z]{2}$/.test(raw.countrycode)
+      ? raw.countrycode
+      : undefined;
   const latitude = raw.geo_lat,
     longitude = raw.geo_long;
   const hasCoordinates =
     Number.isFinite(latitude) &&
     Number.isFinite(longitude) &&
     Math.abs(latitude) <= 90 &&
-    Math.abs(longitude) <= 180;
+    Math.abs(longitude) <= 180 &&
+    // A position in another part of the world is a catalog mistake; the country is kept.
+    !outsideCountry(latitude, longitude, countryCode);
   let streamUrl = null;
   try {
     const url = new URL(raw.url_resolved || raw.url);
@@ -39,10 +47,7 @@ export function normalizeStation(raw) {
   return {
     id: raw.stationuuid,
     name: raw.name.trim(),
-    countryCode:
-      typeof raw.countrycode === 'string' && /^[A-Z]{2}$/.test(raw.countrycode)
-        ? raw.countrycode
-        : undefined,
+    countryCode,
     country: typeof raw.country === 'string' ? raw.country : '',
     genre: typeof raw.tags === 'string' ? raw.tags.split(',').slice(0, 2).join(', ') : '',
     frequency,
