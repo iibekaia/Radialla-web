@@ -9,7 +9,7 @@
           "options": {
             "browser": "src/main.ts", "index": "src/index.html", "tsConfig": "tsconfig.json",
             "baseHref": "/studio/", "outputPath": "dist/studio", "outputHashing": "all",
-            "assets": [{ "glob": "**/*", "input": "public" }], "styles": ["src/styles.css"]
+            "assets": [{ "glob": "**/*", "input": "public" }, { "glob": "*.otf", "input": "src/fonts", "output": "fonts" }], "styles": ["src/styles.css"]
           },
           "configurations": {
             "production": { "optimization": true, "budgets": [{ "type": "initial", "maximumWarning": "600kB", "maximumError": "800kB" }] },

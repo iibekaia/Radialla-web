@@ -33,12 +33,16 @@ const live =
     ? { secret: liveSecret, broadcasterUrl }
     : undefined;
 if (!live) console.warn('Studio live broadcasting is off: set LIVE_SECRET and BROADCASTER_URL.');
+// The public Studio is closed until payments are connected; it stays open in local development.
+const studioClosed = production && process.env.STUDIO_OPEN !== 'true';
+if (studioClosed) console.warn('Studio is closed: set STUDIO_OPEN=true to open it.');
 const server = createApp(stations, {
   webOrigin: process.env.WEB_ORIGIN || 'http://localhost:4200',
   staticRoot: fileURLToPath(new URL('../web/dist/web/browser', import.meta.url)),
   mapPoints,
   studioRoot: fileURLToPath(new URL('../studio/dist/studio/browser', import.meta.url)),
   studioRepository,
+  studioClosed,
   live,
   studioOrigin:
     process.env.STUDIO_ORIGIN ||

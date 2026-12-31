@@ -19,6 +19,8 @@ import { createLiveRegistry } from './live/live-registry.mjs';
 import { createLiveStatusRoute, createLiveTickets } from './live/live-routes.mjs';
 export function createApp(stations, config = {}) {
   const repository = config.studioRepository || createStudioRepository();
+  // Closing Studio signs everyone out, so old sessions do not return when it reopens.
+  if (config.studioClosed) repository.removeSessions();
   // Live broadcasting runs in the separate broadcaster service; config.live pairs the two.
   const live = createLiveRegistry(config.live);
   const studio = createStudioService(repository, {
@@ -29,6 +31,7 @@ export function createApp(stations, config = {}) {
     webOrigin: config.webOrigin,
     studioOrigin: config.studioOrigin,
     secureCookies: config.secureCookies ?? true,
+    closed: config.studioClosed,
   });
   const communityRoutes = createCommunityRoutes({
     publicStations: () => studio.publicStations(live.url),
@@ -46,6 +49,7 @@ export function createApp(stations, config = {}) {
     studioOrigin: config.studioOrigin,
     listenerOrigin: config.siteUrl || config.webOrigin,
     legacyOrigin: config.legacyOrigin,
+    closed: config.studioClosed,
     serveStudio,
   });
   // Studio radios play their owner's saved stream; other IDs resolve through Radio Browser.

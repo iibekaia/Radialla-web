@@ -3,7 +3,7 @@ import { StudioError, SESSION_SECONDS } from './service.mjs';
 const COOKIE = 'radialla_studio';
 export function createStudioRoutes(
   service,
-  { webOrigin, studioOrigin, secureCookies = true } = {},
+  { webOrigin, studioOrigin, secureCookies = true, closed = false } = {},
 ) {
   const limits = new Map();
   function rateLimit(req, auth) {
@@ -42,6 +42,13 @@ export function createStudioRoutes(
       });
       res.end();
       return;
+    }
+    if (closed) {
+      res.setHeader('Set-Cookie', cookie('', 0));
+      // An open tab treats 401 as an ended session and leaves its workspace.
+      return ['/api/studio/register', '/api/studio/login'].includes(path)
+        ? send({ error: 'maintenance' }, 503)
+        : send({ error: 'signInRequired' }, 401);
     }
     const token =
       (req.headers.cookie || '')

@@ -4,6 +4,18 @@ Angular 21 listener app and creator Studio, a Node.js 22 HTTP API, and shared co
 
 ## Creator Studio
 
+### Studio is closed in production
+
+The public Studio is closed until payments are connected. With `NODE_ENV=production` the server
+answers every Studio address with `studio/public/maintenance.html` and does not serve the Studio
+app. Each start removes all Studio sessions. Sign-in and registration answer
+`503 maintenance`, and every other `/api/studio/*` request answers `401`. Accounts and radios are
+kept, and public radios stay on the listener site.
+
+Studio stays open locally with `npm run dev:all`, which uses the local database. `dev:railway`
+cannot sign in while Studio is closed, because it uses the production API. To reopen Studio, set
+`STUDIO_OPEN=true` on the Railway API service and redeploy it.
+
 ### Dedicated Studio domain
 
 The production API serves Studio directly at `https://studio.radialla.ge/`. `STUDIO_ORIGIN` defaults to that origin in production (set it explicitly to the same value in Railway Variables if an older value is present). The application still builds assets under `/studio/`; the server serves that same index at the domain root and keeps `/studio/*` assets and API paths working. `/studio/` on this host redirects to `/`. Runtime Studio configuration sends listener/navigation links to `WEB_ORIGIN` (normally `https://radialla.ge`), while authentication stays on the Studio origin.

@@ -1,12 +1,26 @@
 /** App routes (/radios/new, /login) have no file extension; built assets always do. */
 const isAppRoute = (path) => !/\.[^/]*$/.test(path);
 
+/** While Studio is closed, one page answers for it; only that page's own assets are served. */
+const CLOSED_PAGE = '/maintenance.html';
+const CLOSED_ASSETS = new Set(['/radio-logo-128.png', '/fonts/dachi-the-lynx.otf']);
+
 /** Selects the creator application by its configured host; API URLs are never redirected. */
-export function createStudioSite({ studioOrigin, listenerOrigin, legacyOrigin, serveStudio }) {
+export function createStudioSite({
+  studioOrigin,
+  listenerOrigin,
+  legacyOrigin,
+  serveStudio,
+  closed = false,
+}) {
   const studioHost = studioOrigin ? new URL(studioOrigin).host.toLowerCase() : null;
   const legacyHost = legacyOrigin ? new URL(legacyOrigin).host.toLowerCase() : null;
   const listener = listenerOrigin ? new URL(listenerOrigin) : null;
-  const serveIndex = (url, res) => serveStudio(new URL('/', url), res);
+  const serveIndex = (url, res) => {
+    // Never cached, so reopening Studio reaches visitors at once.
+    if (closed) res.setHeader('Cache-Control', 'no-store');
+    return serveStudio(new URL(closed ? CLOSED_PAGE : '/', url), res);
+  };
   return async (req, res, url) => {
     const host = (req.headers.host || '').toLowerCase();
     const path = url.pathname;
@@ -32,6 +46,8 @@ export function createStudioSite({ studioOrigin, listenerOrigin, legacyOrigin, s
           return redirect(new URL(studioOrigin).origin + route + url.search);
       }
       if (path === '/studio') return redirect('/studio/' + url.search);
+      if (closed && !CLOSED_ASSETS.has(route))
+        return isAppRoute(route) ? serveIndex(url, res) : false;
       const asset = new URL(url);
       asset.pathname = route;
       if (await serveStudio(asset, res)) return true;

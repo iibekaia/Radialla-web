@@ -43,6 +43,7 @@ export function createStudioRepository(filename = ':memory:') {
         )
         .get(hash, now),
     removeSession: (hash) => db.prepare('DELETE FROM studio_sessions WHERE hash = ?').run(hash),
+    removeSessions: () => db.prepare('DELETE FROM studio_sessions').run(),
     radios: () =>
       db
         .prepare('SELECT data FROM studio_radios ORDER BY rowid DESC LIMIT 10000')
